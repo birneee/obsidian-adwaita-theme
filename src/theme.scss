@@ -19,15 +19,28 @@ settings:
 @use '../generated/adwaita_colors' as *;
 @use '../generated/adwaita_metrics' as *;
 
-// Window buttons, derived from libadwaita's windowcontrols: a 16px icon in a
+// Window buttons, derived from libadwaita's windowcontrols: an icon in a
 // circle with padding, buttons spaced by their padding and border-spacing,
 // the last one header bar padding + button padding from the window edge.
-$wc-circle: 16px + 2 * $adw-windowcontrols-image-padding;
-$wc-gap: 2 * $adw-windowcontrols-button-padding + $adw-windowcontrols-spacing;
-$wc-edge: list.nth($adw-headerbar-padding, 2) + $adw-windowcontrols-button-padding;
+$window-button-size: $adw-icon-size + 2 * $adw-windowcontrols-image-padding;
+$window-button-gap: 2 * $adw-windowcontrols-button-padding + $adw-windowcontrols-spacing;
+$window-buttons-inset: list.nth($adw-headerbar-padding, 2) + $adw-windowcontrols-button-padding;
+
+// header bar buttons: libadwaita's button
+$button-size: $adw-button-min-height + 2 * list.nth($adw-button-padding, 1);
+
+// empty header space to drag the window: before and after back/forward, and
+// after the tabs
+$drag-space: 30px;
+
+// back + forward with drag space on both sides; the tab bar starts after it,
+// minus Obsidian's padding before the first tab
+$nav-area: 2 * $drag-space + 2 * $button-size;
+$tab-margin-start: 2px;
+$tab-bar-padding: 'var(--size-4-2) + var(--size-2-3) + #{$tab-margin-start}';
 
 // a libadwaita state color (a currentColor mix) based on another color
-@function mix-on($state-color, $color) {
+@function state-color-on($state-color, $color) {
     $value: meta.inspect($state-color);
     $i: string.index($value, 'currentColor');
 
@@ -51,10 +64,12 @@ $wc-edge: list.nth($adw-headerbar-padding, 2) + $adw-windowcontrols-button-paddi
 
     &::after {
         content: '';
+
+        // Obsidian clears ::after backgrounds of some buttons (tab close)
         background-color: currentColor !important;
         mask-image: $icon-url;
-        width: 16px;
-        height: 16px;
+        width: $adw-icon-size;
+        height: $adw-icon-size;
         margin: auto;
     }
 }
@@ -79,28 +94,39 @@ body {
     --titlebar-text-color-focused: var(--adwaita-headerbar-fg-color);
     --text-normal: var(--adwaita-view-fg-color);
 
-    &.is-focused {
-        .workspace-tabs.mod-top .workspace-tab-header-container,
-        .sidebar-toggle-button {
-            --icon-color: var(--adwaita-headerbar-fg-color);
-            --icon-color-hover: var(--adwaita-headerbar-fg-color);
-            --icon-color-focused: var(--adwaita-headerbar-fg-color);
-            --tab-text-color-focused: var(--adwaita-headerbar-fg-color);
-            --tab-text-color-focused-active-current: var(--adwaita-headerbar-fg-color);
+    // icons and tabs outside the header bar: dimmed, the header bar text color
+    // at the backdrop opacity, same for both schemes
+    $header-colors: icon-color, icon-color-hover, icon-color-focused, tab-text-color-focused, tab-text-color-focused-active-current;
+    $dimmed: color-mix(in srgb, var(--adwaita-headerbar-fg-color) math.percentage($adw-headerbar-backdrop-opacity), transparent);
+
+    @each $property in $header-colors {
+        --#{$property}: #{$dimmed};
+    }
+
+    // header bar content (tab bars, sidebar toggles, back/forward, window
+    // buttons): full color; unfocused windows dim all of it, like libadwaita's
+    // header bar and tab bar
+    $header-content: '.workspace-tabs.mod-top .workspace-tab-header-container, .sidebar-toggle-button, .view-header-nav-buttons, .titlebar-button-container';
+
+    #{$header-content} {
+        @each $property in $header-colors {
+            --#{$property}: var(--adwaita-headerbar-fg-color);
+        }
+
+        transition: filter $adw-backdrop-transition;
+    }
+
+    &:not(.is-focused) {
+        #{$header-content} {
+            // Obsidian dims the tabs of an unfocused window itself: the filter does
+            --tab-text-color: var(--adwaita-headerbar-fg-color);
+
+            filter: opacity($adw-headerbar-backdrop-opacity);
         }
     }
 
-    // dimmed header content (and the hover color) as in libadwaita: the
-    // header bar text color at the backdrop opacity, same for both schemes
-    $dimmed: color-mix(in srgb, var(--adwaita-headerbar-fg-color) math.percentage($adw-headerbar-backdrop-opacity), transparent);
-
     --titlebar-text-color: #{$dimmed};
-    --icon-color: #{$dimmed};
-    --icon-color-hover: #{$dimmed};
-    --icon-color-focused: #{$dimmed};
     --tab-text-color: #{$dimmed};
-    --tab-text-color-focused: #{$dimmed};
-    --tab-text-color-focused-active-current: #{$dimmed};
     --background-modifier-hover: #{$adw-hover-color};
 
     .titlebar-button.mod-logo:hover {
@@ -114,6 +140,8 @@ body {
 // the GNOME Integration plugin wins over both (white text on it, like
 // libadwaita). Obsidian wants the hue without unit (it calculates with it).
 @include adwaita {
+    // the GNOME Integration plugin leaves accent and window buttons to us
+    --gnome-integration: supported;
     --accent-h: #{math.round(math.div(color.channel($adwaita-accent-default, 'hue', $space: hsl), 1deg))};
     --accent-s: #{math.round(color.channel($adwaita-accent-default, 'saturation', $space: hsl))};
     --accent-l: #{math.round(color.channel($adwaita-accent-default, 'lightness', $space: hsl))};
@@ -149,10 +177,10 @@ $check-mark: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 #{math.div($a
 
     input[type='checkbox'] {
         border: none;
-        box-shadow: inset 0 0 0 2px $adw-trough-color;
+        box-shadow: $adw-check-ring;
 
         &:hover {
-            box-shadow: inset 0 0 0 2px $adw-trough-hover-color;
+            box-shadow: $adw-check-ring-hover;
         }
 
         &:active:not(:checked) {
@@ -198,6 +226,46 @@ $check-mark: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 #{math.div($a
     }
 }
 
+// Scrollbars like libadwaita's overlay scrollbars: a thin indicator at the
+// edge that widens to the full slider when hovered, no trough. Obsidian draws
+// the thumb inside a transparent border, so its width is the scrollbar width
+// minus that border.
+$scrollbar-size: $adw-scrollbar-indicator-width + 2 * $adw-scrollbar-indicator-margin;
+
+@include adwaita {
+    --scrollbar-width: #{$scrollbar-size};
+    --scrollbar-height: #{$scrollbar-size};
+    --scrollbar-border-width: #{$adw-scrollbar-indicator-margin};
+    --scrollbar-radius: #{$adw-scrollbar-slider-radius};
+    --scrollbar-thumb-bg: #{state-color-on($adw-scrollbar-slider-color, 'var(--text-normal)')};
+    --scrollbar-active-thumb-bg: #{state-color-on($adw-scrollbar-slider-hover-color, 'var(--text-normal)')};
+
+    ::-webkit-scrollbar-thumb {
+        min-height: $adw-scrollbar-slider-min-length;
+
+        &:hover,
+        &:active {
+            border-width: math.div($scrollbar-size - $adw-scrollbar-slider-width, 2);
+        }
+
+        &:active {
+            background-color: state-color-on($adw-scrollbar-slider-active-color, 'var(--text-normal)');
+        }
+    }
+
+    // tooltips like libadwaita: dark and translucent in light and dark mode
+    --tooltip-background: #{$adw-tooltip-bg-color};
+    --tooltip-color: #{$adw-tooltip-fg-color};
+    --tooltip-padding: #{$adw-tooltip-padding};
+    --tooltip-radius: #{$adw-tooltip-radius};
+    --tooltip-shadow: none;
+
+    .tooltip {
+        border: $adw-tooltip-border;
+        background-clip: padding-box;
+    }
+}
+
 // Layout like GNOME apps with a split view: the sidebar has its own
 // background and the header bar blends into the content.
 @include adwaita {
@@ -238,7 +306,7 @@ $check-mark: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 #{math.div($a
         .mod-sidedock .mod-top {
             --tab-container-background: var(--sidebar-background);
 
-            background-color: var(--sidebar-background) !important;
+            background-color: var(--sidebar-background);
             border-right: none;
 
             .workspace-tab-header-container {
@@ -256,26 +324,25 @@ $check-mark: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 #{math.div($a
                 background-color: inherit;
             }
 
-            // resize handle between stacked panes: short rounded bar
+            // resize handle between stacked panes: libadwaita's drag handle
             .workspace-tabs > hr.workspace-leaf-resize-handle {
                 border: none;
                 display: flex;
                 justify-content: center;
-                opacity: 0.5;
+                align-items: center;
 
                 &:hover {
                     background-color: transparent;
-                    opacity: 1;
                 }
 
                 &::before {
                     content: '';
                     position: absolute;
-                    height: 2px;
-                    width: calc(100% - 20px);
-                    border-radius: 1px;
-                    background-color: var(--adwaita-sidebar-fg-color);
-                    opacity: 0.3;
+                    width: $adw-drag-handle-width;
+                    height: $adw-drag-handle-height;
+                    border-radius: $adw-drag-handle-radius;
+                    color: var(--adwaita-sidebar-fg-color);
+                    background-color: $adw-drag-handle-color;
                 }
             }
 
@@ -290,14 +357,15 @@ $check-mark: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 #{math.div($a
         }
     }
 
+    // the window buttons show what is below them (sidebar or content)
     .titlebar-button-container {
-        background-color: inherit !important;
+        --titlebar-background: transparent;
+        --titlebar-background-focused: transparent;
     }
 }
 
-// Settings window (a popout in Obsidian 1.15+): the window buttons come from
-// the main rules; only give its navigation the sidebar color, like the main
-// window.
+// Settings window (a popout in Obsidian 1.15+): its navigation gets the
+// sidebar color, like the main window.
 @include adwaita {
     &.is-popout-modal .vertical-tab-header {
         background-color: var(--sidebar-background);
@@ -309,17 +377,20 @@ $check-mark: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 #{math.div($a
 // has it in each note's view header. Pull the view header's left part (nav
 // buttons) up into the tab bar row of the main area.
 @include adwaita {
-    // leave room on the left of the tab bar for the nav buttons below it,
-    // and some empty space on the right to drag the window
+    // leave room on the left of the tab bar for the nav buttons below it
     .mod-root .workspace-tab-header-container {
         z-index: 2;
-        margin-left: 80px;
+        margin-left: calc(#{$nav-area} - (#{$tab-bar-padding}));
     }
 
-    .mod-root .mod-top .workspace-tab-header-container-inner {
-        padding-right: 30px;
+    // the drag space gives way first when the window is narrow
+    .mod-root .mod-top .workspace-tab-header-container-inner::after {
+        content: '';
+        flex: 0 1 $drag-space;
     }
 
+    // Obsidian clips each leaf (contain: strict): the leaf reaches up into the
+    // tab bar row, its content moves back down, only the nav buttons stay up
     .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-container {
         margin-top: calc(-1 * var(--header-height));
 
@@ -330,20 +401,14 @@ $check-mark: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 #{math.div($a
             .view-header-left {
                 app-region: drag;
                 margin-top: calc(-1 * var(--header-height));
-                margin-left: -21px;
-                padding: 0 21px;
+
+                // from the content's edge (without Obsidian's view header padding)
+                margin-left: calc(-1 * var(--size-4-3));
+                padding: 0 $drag-space;
                 height: var(--header-height);
 
                 .view-header-nav-buttons {
                     app-region: no-drag;
-
-                    button:nth-child(1) {
-                        @include replace-svg(var(--adwaita-icon-go-previous-symbolic));
-                    }
-
-                    button:nth-child(2) {
-                        @include replace-svg(var(--adwaita-icon-go-next-symbolic));
-                    }
                 }
             }
         }
@@ -379,23 +444,18 @@ $check-mark: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 #{math.div($a
 // on the right; the GNOME Integration plugin sets classes for GNOME's button
 // layout: which buttons are hidden, and on which side.
 @include adwaita {
-    // space for the visible buttons
-    --adwaita-window-buttons-space: calc(#{$wc-edge} + (var(--wc-minimize, 1) + var(--wc-maximize, 1) + var(--wc-close, 1)) * #{$wc-circle + $wc-gap});
+    // space for the visible buttons (--adwaita-window-button-<name>: 1 shown, 0 hidden)
+    --adwaita-window-buttons-space: calc(#{$window-buttons-inset} + (var(--adwaita-window-button-minimize, 1) + var(--adwaita-window-button-maximize, 1) + var(--adwaita-window-button-close, 1)) * #{$window-button-size + $window-button-gap});
     --frame-right-space: var(--adwaita-window-buttons-space);
 
     @each $button in minimize, maximize, close {
         &.gnome-hide-#{$button} {
-            --wc-#{$button}: 0;
+            --adwaita-window-button-#{$button}: 0;
 
             .titlebar-button.mod-#{$button} {
                 display: none;
             }
         }
-    }
-
-    // unfocused windows dim the header bar content, like libadwaita
-    &:not(.is-focused) .titlebar-button-container .titlebar-button {
-        opacity: $adw-headerbar-backdrop-opacity;
     }
 
     // window buttons on the left (based on PR #28 by 7system7)
@@ -407,23 +467,10 @@ $check-mark: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 #{math.div($a
             position: absolute;
             left: 0;
             right: auto;
-            margin: 0 0 0 $wc-edge;
+            margin: 0 0 0 $window-buttons-inset;
 
             .titlebar-button {
-                margin: auto $wc-gap auto 0;
-
-                // GNOME order on the left: close, minimize, maximize
-                &.mod-close {
-                    order: 0;
-                }
-
-                &.mod-minimize {
-                    order: 1;
-                }
-
-                &.mod-maximize {
-                    order: 2;
-                }
+                margin: auto $window-button-gap auto 0;
             }
         }
 
@@ -443,35 +490,32 @@ $check-mark: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 #{math.div($a
             }
         }
 
-        // sidebar open: its tab header starts after buttons + toggle
-        .mod-left-split .workspace-tabs.mod-top .workspace-tab-header-container {
-            padding-left: calc(var(--adwaita-window-buttons-space) + 8px);
-        }
-
-        // sidebar collapsed: the main tab bar and nav buttons start after them
+        // sidebar open: Obsidian moves the top-left tab bar after them itself
+        // (--frame-left-space); sidebar collapsed: the main tab bar and nav
+        // buttons start after them
         .workspace:not(.is-left-sidedock-open) .mod-root {
             .workspace-tab-header-container {
-                margin-left: calc(80px + var(--adwaita-window-buttons-space));
+                margin-left: calc(#{$nav-area} - (#{$tab-bar-padding}) + var(--adwaita-window-buttons-space));
             }
 
             .workspace-tabs:not(.mod-stacked) .view-header-left {
-                padding-left: calc(21px + var(--adwaita-window-buttons-space));
+                padding-left: calc(#{$drag-space} + var(--adwaita-window-buttons-space));
             }
         }
     }
 
     .titlebar-button-container.mod-right {
-        margin-right: $wc-edge;
+        margin-right: $window-buttons-inset;
 
         .titlebar-button {
-            height: $wc-circle;
-            width: $wc-circle;
-            border-radius: 50%;
-            padding: 0;
-            margin: auto 0 auto $wc-gap;
+            margin: auto 0 auto $window-button-gap;
 
             @each $button in minimize, maximize, close {
                 &.mod-#{$button} {
+                    // in the order of GNOME's button layout (GNOME Integration
+                    // plugin), else Obsidian's
+                    order: var(--gnome-window-button-#{$button}-order, 0);
+
                     @include replace-svg(var(--adwaita-icon-window-#{$button}-symbolic));
                 }
             }
@@ -482,27 +526,28 @@ $check-mark: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 #{math.div($a
     // the header button with an x icon, from PR #29 by nemofq)
     $close-buttons: '.modal-close-button, .modal-header-button:has(> .lucide-x)';
 
-    // window buttons and the close button of dialogs: libadwaita button colors
+    // window buttons and the close button of dialogs: round libadwaita buttons
     .titlebar-button-container.mod-right .titlebar-button,
     #{$close-buttons} {
+        height: $window-button-size;
+        width: $window-button-size;
+        padding: 0;
+        border-radius: 50%;
         color: var(--adwaita-headerbar-fg-color);
         background: $adw-button-color;
 
         &:hover {
-            background: $adw-button-hover-color !important;
+            background: $adw-button-hover-color;
         }
 
         &:active {
-            background: $adw-button-active-color !important;
+            background: $adw-button-active-color;
         }
     }
 
     #{$close-buttons} {
         display: flex;
-        height: $wc-circle;
-        width: $wc-circle;
-        padding: 0;
-        border-radius: 50%;
+        opacity: 1;
 
         @include replace-svg(var(--adwaita-icon-window-close-symbolic));
     }
@@ -510,15 +555,18 @@ $check-mark: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 #{math.div($a
 
 // Adwaita tabs
 @include adwaita {
+    // hover and pressed are drawn on the inner element (--tab-radius), the
+    // selected tab on the outer one: same corners for all
     --tab-radius-active: #{$adw-button-radius};
+    --tab-radius: #{$adw-button-radius};
 
     // tabs share the full width, like AdwTabBar
-    --tab-width: 10000px; /* infinite width */
+    --tab-width: 10000px; // infinite width
     --tab-max-width: none;
 
     // selected tab, hover and pressed tabs like AdwTabBar
     // from the header bar text color, so it stays visible in inactive panes
-    --tab-background-active: #{mix-on($adw-selected-color, 'var(--adwaita-headerbar-fg-color)')};
+    --tab-background-active: #{state-color-on($adw-selected-color, 'var(--adwaita-headerbar-fg-color)')};
 
     // hover comes from --background-modifier-hover (Obsidian's own rule);
     // pressing a tab selects it, like AdwTabBar: selected + active
@@ -532,12 +580,9 @@ $check-mark: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 #{math.div($a
         }
 
         .workspace-tab-header-new-tab {
+            order: 1;
             margin-right: var(--size-4-1);
         }
-    }
-
-    .workspace-tab-header-new-tab {
-        order: 1;
     }
 
     .workspace-tab-header-tab-list,
@@ -545,9 +590,11 @@ $check-mark: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 #{math.div($a
         order: 2;
     }
 
+    // AdwTabBar's tab height, centered in the header (its tab box padding)
     .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header {
+        height: $adw-tab-min-height;
         padding: 0;
-        margin: 5px 3px 5px 2px;
+        margin: auto 3px auto $tab-margin-start;
 
         &.is-active {
             color: var(--tab-text-color-focused);
@@ -562,8 +609,25 @@ $check-mark: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 #{math.div($a
             right: -6px;
         }
 
+        // Obsidian rounds this corner less, as a joint to the selected tab
+        &.is-before-active .workspace-tab-header-inner {
+            border-bottom-right-radius: var(--tab-radius);
+        }
+
+        // no separators next to the selected and the hovered tab, like AdwTabBar
+        &.is-active,
+        &:hover,
+        &:has(+ .is-active),
+        &:has(+ :hover) {
+            .workspace-tab-header-inner::after {
+                opacity: 0;
+            }
+        }
+
+        // as wide as the close button on the other side (Obsidian's icon and
+        // padding), so the title is centered in the tab
         .workspace-tab-header-inner-title {
-            padding-left: 20px;
+            padding-left: calc(var(--icon-s) + 2 * var(--size-2-1));
             text-align: center;
         }
 
@@ -573,16 +637,14 @@ $check-mark: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 #{math.div($a
             }
         }
 
-        .workspace-tab-header-inner-close-button {
-            opacity: 0;
+        // keep its space when hidden (Obsidian removes it from inactive tabs),
+        // so the centered title doesn't shift on hover
+        &:not(.is-active) .workspace-tab-header-inner-close-button {
             display: flex;
         }
 
-        &.is-active,
-        :hover {
-            .workspace-tab-header-inner-close-button {
-                opacity: 1;
-            }
+        &:not(.is-active, :hover) .workspace-tab-header-inner-close-button {
+            opacity: 0;
         }
     }
 }
@@ -591,14 +653,18 @@ $check-mark: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 #{math.div($a
 @include adwaita {
     --font-interface-theme: system-ui;
     --font-monospace-theme: monospace;
-    --font-ui-small: 15px;
-    --h1-weight: 900;
+
+    // GNOME's default interface font size (Adwaita Sans 11)
+    --font-ui-small: 11pt;
+    --h1-weight: #{$adw-title1-weight};
 }
 
 // Header bar layout and Adwaita icons
 @include adwaita {
-    --titlebar-height: 45px;
-    --header-height: 46px;
+    // as high as AdwTabBar: a tab and the tab box padding around it; the
+    // title bar without the header's 1px bottom border
+    --header-height: #{$adw-tab-min-height + 2 * $adw-tabbox-padding};
+    --titlebar-height: calc(var(--header-height) - 1px);
 
     svg.logo-wireframe {
         stroke-width: 45;
@@ -626,8 +692,8 @@ $check-mark: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 #{math.div($a
     .sidebar-toggle-button .clickable-icon,
     .view-header-nav-buttons .clickable-icon,
     .workspace-tabs .workspace-tab-header-container .clickable-icon {
-        height: 34px;
-        min-width: 34px;
+        height: $button-size;
+        min-width: $button-size;
         margin-top: auto;
         margin-bottom: auto;
     }
@@ -659,9 +725,12 @@ $check-mark: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 #{math.div($a
         lucide-edit: document-new,
         lucide-folder-plus: folder-new,
         lucide-sort-asc: view-sort-ascending,
-        // not mapped: lucide-settings (Adwaita has no current gear icon,
-         // preferences-system is a wrench/screwdriver; emblem-system is legacy)
+        lucide-arrow-left: go-previous,
+        lucide-arrow-right: go-next,
     );
+
+    // not mapped: lucide-settings (Adwaita has no current gear icon,
+    // preferences-system is a wrench/screwdriver; emblem-system is legacy)
 
     @each $lucide, $adwaita in $icon-map {
         .clickable-icon:has(> svg.#{$lucide}),

@@ -185,26 +185,36 @@ body.adwaita-all-platforms {
   --file-header-justify: center;
   --titlebar-text-color-focused: var(--adwaita-headerbar-fg-color);
   --text-normal: var(--adwaita-view-fg-color);
+  --icon-color: color-mix(in srgb, var(--adwaita-headerbar-fg-color) 50%, transparent);
+  --icon-color-hover: color-mix(in srgb, var(--adwaita-headerbar-fg-color) 50%, transparent);
+  --icon-color-focused: color-mix(in srgb, var(--adwaita-headerbar-fg-color) 50%, transparent);
+  --tab-text-color-focused: color-mix(in srgb, var(--adwaita-headerbar-fg-color) 50%, transparent);
+  --tab-text-color-focused-active-current: color-mix(in srgb, var(--adwaita-headerbar-fg-color) 50%, transparent);
 }
-body.mod-linux.is-focused .workspace-tabs.mod-top .workspace-tab-header-container,
-body.mod-linux.is-focused .sidebar-toggle-button,
-body.adwaita-all-platforms.is-focused .workspace-tabs.mod-top .workspace-tab-header-container,
-body.adwaita-all-platforms.is-focused .sidebar-toggle-button {
+body.mod-linux .workspace-tabs.mod-top .workspace-tab-header-container, body.mod-linux .sidebar-toggle-button, body.mod-linux .view-header-nav-buttons, body.mod-linux .titlebar-button-container,
+body.adwaita-all-platforms .workspace-tabs.mod-top .workspace-tab-header-container,
+body.adwaita-all-platforms .sidebar-toggle-button,
+body.adwaita-all-platforms .view-header-nav-buttons,
+body.adwaita-all-platforms .titlebar-button-container {
   --icon-color: var(--adwaita-headerbar-fg-color);
   --icon-color-hover: var(--adwaita-headerbar-fg-color);
   --icon-color-focused: var(--adwaita-headerbar-fg-color);
   --tab-text-color-focused: var(--adwaita-headerbar-fg-color);
   --tab-text-color-focused-active-current: var(--adwaita-headerbar-fg-color);
+  transition: filter 200ms ease-out;
+}
+body.mod-linux:not(.is-focused) .workspace-tabs.mod-top .workspace-tab-header-container, body.mod-linux:not(.is-focused) .sidebar-toggle-button, body.mod-linux:not(.is-focused) .view-header-nav-buttons, body.mod-linux:not(.is-focused) .titlebar-button-container,
+body.adwaita-all-platforms:not(.is-focused) .workspace-tabs.mod-top .workspace-tab-header-container,
+body.adwaita-all-platforms:not(.is-focused) .sidebar-toggle-button,
+body.adwaita-all-platforms:not(.is-focused) .view-header-nav-buttons,
+body.adwaita-all-platforms:not(.is-focused) .titlebar-button-container {
+  --tab-text-color: var(--adwaita-headerbar-fg-color);
+  filter: opacity(0.5);
 }
 body.mod-linux,
 body.adwaita-all-platforms {
   --titlebar-text-color: color-mix(in srgb, var(--adwaita-headerbar-fg-color) 50%, transparent);
-  --icon-color: color-mix(in srgb, var(--adwaita-headerbar-fg-color) 50%, transparent);
-  --icon-color-hover: color-mix(in srgb, var(--adwaita-headerbar-fg-color) 50%, transparent);
-  --icon-color-focused: color-mix(in srgb, var(--adwaita-headerbar-fg-color) 50%, transparent);
   --tab-text-color: color-mix(in srgb, var(--adwaita-headerbar-fg-color) 50%, transparent);
-  --tab-text-color-focused: color-mix(in srgb, var(--adwaita-headerbar-fg-color) 50%, transparent);
-  --tab-text-color-focused-active-current: color-mix(in srgb, var(--adwaita-headerbar-fg-color) 50%, transparent);
   --background-modifier-hover: color-mix(in srgb, currentColor 7%, transparent);
 }
 body.mod-linux .titlebar-button.mod-logo:hover,
@@ -214,6 +224,7 @@ body.adwaita-all-platforms .titlebar-button.mod-logo:hover {
 
 body.mod-linux,
 body.adwaita-all-platforms {
+  --gnome-integration: supported;
   --accent-h: 213;
   --accent-s: 76%;
   --accent-l: 55%;
@@ -294,6 +305,42 @@ body.adwaita-all-platforms .checkbox-container.is-enabled::after {
 
 body.mod-linux,
 body.adwaita-all-platforms {
+  --scrollbar-width: 11px;
+  --scrollbar-height: 11px;
+  --scrollbar-border-width: 4px;
+  --scrollbar-radius: 99px;
+  --scrollbar-thumb-bg: color-mix(in srgb, var(--text-normal) 20%, transparent);
+  --scrollbar-active-thumb-bg: color-mix(in srgb, var(--text-normal) 40%, transparent);
+}
+body.mod-linux ::-webkit-scrollbar-thumb,
+body.adwaita-all-platforms ::-webkit-scrollbar-thumb {
+  min-height: 40px;
+}
+body.mod-linux ::-webkit-scrollbar-thumb:hover, body.mod-linux ::-webkit-scrollbar-thumb:active,
+body.adwaita-all-platforms ::-webkit-scrollbar-thumb:hover,
+body.adwaita-all-platforms ::-webkit-scrollbar-thumb:active {
+  border-width: 1.5px;
+}
+body.mod-linux ::-webkit-scrollbar-thumb:active,
+body.adwaita-all-platforms ::-webkit-scrollbar-thumb:active {
+  background-color: color-mix(in srgb, var(--text-normal) 60%, transparent);
+}
+body.mod-linux,
+body.adwaita-all-platforms {
+  --tooltip-background: rgba(0, 0, 6, 0.8);
+  --tooltip-color: white;
+  --tooltip-padding: 6px 10px;
+  --tooltip-radius: 9px;
+  --tooltip-shadow: none;
+}
+body.mod-linux .tooltip,
+body.adwaita-all-platforms .tooltip {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background-clip: padding-box;
+}
+
+body.mod-linux,
+body.adwaita-all-platforms {
   --background-primary: var(--adwaita-view-bg-color);
   --titlebar-background: var(--adwaita-view-bg-color);
   --titlebar-background-focused: var(--adwaita-view-bg-color);
@@ -329,7 +376,7 @@ body.adwaita-all-platforms .workspace .side-dock-ribbon,
 body.adwaita-all-platforms .workspace .mod-sidedock,
 body.adwaita-all-platforms .workspace .mod-sidedock .mod-top {
   --tab-container-background: var(--sidebar-background);
-  background-color: var(--sidebar-background) !important;
+  background-color: var(--sidebar-background);
   border-right: none;
 }
 body.mod-linux .workspace .side-dock-ribbon .workspace-tab-header-container,
@@ -367,7 +414,7 @@ body.adwaita-all-platforms .workspace .mod-sidedock .mod-top .workspace-tabs > h
   border: none;
   display: flex;
   justify-content: center;
-  opacity: 0.5;
+  align-items: center;
 }
 body.mod-linux .workspace .side-dock-ribbon .workspace-tabs > hr.workspace-leaf-resize-handle:hover,
 body.mod-linux .workspace .mod-sidedock .workspace-tabs > hr.workspace-leaf-resize-handle:hover,
@@ -376,7 +423,6 @@ body.adwaita-all-platforms .workspace .side-dock-ribbon .workspace-tabs > hr.wor
 body.adwaita-all-platforms .workspace .mod-sidedock .workspace-tabs > hr.workspace-leaf-resize-handle:hover,
 body.adwaita-all-platforms .workspace .mod-sidedock .mod-top .workspace-tabs > hr.workspace-leaf-resize-handle:hover {
   background-color: transparent;
-  opacity: 1;
 }
 body.mod-linux .workspace .side-dock-ribbon .workspace-tabs > hr.workspace-leaf-resize-handle::before,
 body.mod-linux .workspace .mod-sidedock .workspace-tabs > hr.workspace-leaf-resize-handle::before,
@@ -386,11 +432,11 @@ body.adwaita-all-platforms .workspace .mod-sidedock .workspace-tabs > hr.workspa
 body.adwaita-all-platforms .workspace .mod-sidedock .mod-top .workspace-tabs > hr.workspace-leaf-resize-handle::before {
   content: "";
   position: absolute;
-  height: 2px;
-  width: calc(100% - 20px);
-  border-radius: 1px;
-  background-color: var(--adwaita-sidebar-fg-color);
-  opacity: 0.3;
+  width: 54px;
+  height: 6px;
+  border-radius: 99px;
+  color: var(--adwaita-sidebar-fg-color);
+  background-color: color-mix(in srgb, currentColor 25%, transparent);
 }
 body.mod-linux .workspace .side-dock-ribbon .workspace-tabs:last-child > hr.workspace-leaf-resize-handle,
 body.mod-linux .workspace .mod-sidedock .workspace-tabs:last-child > hr.workspace-leaf-resize-handle,
@@ -406,7 +452,8 @@ body.adwaita-all-platforms .workspace .mod-sidedock > hr.workspace-leaf-resize-h
 }
 body.mod-linux .titlebar-button-container,
 body.adwaita-all-platforms .titlebar-button-container {
-  background-color: inherit !important;
+  --titlebar-background: transparent;
+  --titlebar-background-focused: transparent;
 }
 
 body.mod-linux.is-popout-modal .vertical-tab-header,
@@ -418,11 +465,12 @@ body.adwaita-all-platforms.is-popout-modal .vertical-tab-header {
 body.mod-linux .mod-root .workspace-tab-header-container,
 body.adwaita-all-platforms .mod-root .workspace-tab-header-container {
   z-index: 2;
-  margin-left: 80px;
+  margin-left: calc(128px - (var(--size-4-2) + var(--size-2-3) + 2px));
 }
-body.mod-linux .mod-root .mod-top .workspace-tab-header-container-inner,
-body.adwaita-all-platforms .mod-root .mod-top .workspace-tab-header-container-inner {
-  padding-right: 30px;
+body.mod-linux .mod-root .mod-top .workspace-tab-header-container-inner::after,
+body.adwaita-all-platforms .mod-root .mod-top .workspace-tab-header-container-inner::after {
+  content: "";
+  flex: 0 1 30px;
 }
 body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-container,
 body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-container {
@@ -437,39 +485,13 @@ body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-contai
 body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-container .workspace-leaf-content .view-header-left {
   app-region: drag;
   margin-top: calc(-1 * var(--header-height));
-  margin-left: -21px;
-  padding: 0 21px;
+  margin-left: calc(-1 * var(--size-4-3));
+  padding: 0 30px;
   height: var(--header-height);
 }
 body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-container .workspace-leaf-content .view-header-left .view-header-nav-buttons,
 body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-container .workspace-leaf-content .view-header-left .view-header-nav-buttons {
   app-region: no-drag;
-}
-body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-container .workspace-leaf-content .view-header-left .view-header-nav-buttons button:nth-child(1) svg,
-body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-container .workspace-leaf-content .view-header-left .view-header-nav-buttons button:nth-child(1) svg {
-  display: none;
-}
-body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-container .workspace-leaf-content .view-header-left .view-header-nav-buttons button:nth-child(1)::after,
-body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-container .workspace-leaf-content .view-header-left .view-header-nav-buttons button:nth-child(1)::after {
-  content: "";
-  background-color: currentColor !important;
-  mask-image: var(--adwaita-icon-go-previous-symbolic);
-  width: 16px;
-  height: 16px;
-  margin: auto;
-}
-body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-container .workspace-leaf-content .view-header-left .view-header-nav-buttons button:nth-child(2) svg,
-body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-container .workspace-leaf-content .view-header-left .view-header-nav-buttons button:nth-child(2) svg {
-  display: none;
-}
-body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-container .workspace-leaf-content .view-header-left .view-header-nav-buttons button:nth-child(2)::after,
-body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-container .workspace-leaf-content .view-header-left .view-header-nav-buttons button:nth-child(2)::after {
-  content: "";
-  background-color: currentColor !important;
-  mask-image: var(--adwaita-icon-go-next-symbolic);
-  width: 16px;
-  height: 16px;
-  margin: auto;
 }
 
 body.mod-linux .menu,
@@ -494,12 +516,12 @@ body.adwaita-all-platforms .menu .menu-separator {
 
 body.mod-linux,
 body.adwaita-all-platforms {
-  --adwaita-window-buttons-space: calc(12px + (var(--wc-minimize, 1) + var(--wc-maximize, 1) + var(--wc-close, 1)) * 37px);
+  --adwaita-window-buttons-space: calc(12px + (var(--adwaita-window-button-minimize, 1) + var(--adwaita-window-button-maximize, 1) + var(--adwaita-window-button-close, 1)) * 37px);
   --frame-right-space: var(--adwaita-window-buttons-space);
 }
 body.mod-linux.gnome-hide-minimize,
 body.adwaita-all-platforms.gnome-hide-minimize {
-  --wc-minimize: 0;
+  --adwaita-window-button-minimize: 0;
 }
 body.mod-linux.gnome-hide-minimize .titlebar-button.mod-minimize,
 body.adwaita-all-platforms.gnome-hide-minimize .titlebar-button.mod-minimize {
@@ -507,7 +529,7 @@ body.adwaita-all-platforms.gnome-hide-minimize .titlebar-button.mod-minimize {
 }
 body.mod-linux.gnome-hide-maximize,
 body.adwaita-all-platforms.gnome-hide-maximize {
-  --wc-maximize: 0;
+  --adwaita-window-button-maximize: 0;
 }
 body.mod-linux.gnome-hide-maximize .titlebar-button.mod-maximize,
 body.adwaita-all-platforms.gnome-hide-maximize .titlebar-button.mod-maximize {
@@ -515,15 +537,11 @@ body.adwaita-all-platforms.gnome-hide-maximize .titlebar-button.mod-maximize {
 }
 body.mod-linux.gnome-hide-close,
 body.adwaita-all-platforms.gnome-hide-close {
-  --wc-close: 0;
+  --adwaita-window-button-close: 0;
 }
 body.mod-linux.gnome-hide-close .titlebar-button.mod-close,
 body.adwaita-all-platforms.gnome-hide-close .titlebar-button.mod-close {
   display: none;
-}
-body.mod-linux:not(.is-focused) .titlebar-button-container .titlebar-button,
-body.adwaita-all-platforms:not(.is-focused) .titlebar-button-container .titlebar-button {
-  opacity: 0.5;
 }
 body.mod-linux.gnome-window-buttons-left,
 body.adwaita-all-platforms.gnome-window-buttons-left {
@@ -541,18 +559,6 @@ body.mod-linux.gnome-window-buttons-left .titlebar-button-container.mod-right .t
 body.adwaita-all-platforms.gnome-window-buttons-left .titlebar-button-container.mod-right .titlebar-button {
   margin: auto 13px auto 0;
 }
-body.mod-linux.gnome-window-buttons-left .titlebar-button-container.mod-right .titlebar-button.mod-close,
-body.adwaita-all-platforms.gnome-window-buttons-left .titlebar-button-container.mod-right .titlebar-button.mod-close {
-  order: 0;
-}
-body.mod-linux.gnome-window-buttons-left .titlebar-button-container.mod-right .titlebar-button.mod-minimize,
-body.adwaita-all-platforms.gnome-window-buttons-left .titlebar-button-container.mod-right .titlebar-button.mod-minimize {
-  order: 1;
-}
-body.mod-linux.gnome-window-buttons-left .titlebar-button-container.mod-right .titlebar-button.mod-maximize,
-body.adwaita-all-platforms.gnome-window-buttons-left .titlebar-button-container.mod-right .titlebar-button.mod-maximize {
-  order: 2;
-}
 body.mod-linux.gnome-window-buttons-left .side-dock-ribbon.mod-primary,
 body.adwaita-all-platforms.gnome-window-buttons-left .side-dock-ribbon.mod-primary {
   overflow: visible;
@@ -566,17 +572,13 @@ body.mod-linux.gnome-window-buttons-left .side-dock-ribbon.mod-primary .sidebar-
 body.adwaita-all-platforms.gnome-window-buttons-left .side-dock-ribbon.mod-primary .sidebar-toggle-button.mod-left {
   left: var(--adwaita-window-buttons-space);
 }
-body.mod-linux.gnome-window-buttons-left .mod-left-split .workspace-tabs.mod-top .workspace-tab-header-container,
-body.adwaita-all-platforms.gnome-window-buttons-left .mod-left-split .workspace-tabs.mod-top .workspace-tab-header-container {
-  padding-left: calc(var(--adwaita-window-buttons-space) + 8px);
-}
 body.mod-linux.gnome-window-buttons-left .workspace:not(.is-left-sidedock-open) .mod-root .workspace-tab-header-container,
 body.adwaita-all-platforms.gnome-window-buttons-left .workspace:not(.is-left-sidedock-open) .mod-root .workspace-tab-header-container {
-  margin-left: calc(80px + var(--adwaita-window-buttons-space));
+  margin-left: calc(128px - (var(--size-4-2) + var(--size-2-3) + 2px) + var(--adwaita-window-buttons-space));
 }
 body.mod-linux.gnome-window-buttons-left .workspace:not(.is-left-sidedock-open) .mod-root .workspace-tabs:not(.mod-stacked) .view-header-left,
 body.adwaita-all-platforms.gnome-window-buttons-left .workspace:not(.is-left-sidedock-open) .mod-root .workspace-tabs:not(.mod-stacked) .view-header-left {
-  padding-left: calc(21px + var(--adwaita-window-buttons-space));
+  padding-left: calc(30px + var(--adwaita-window-buttons-space));
 }
 body.mod-linux .titlebar-button-container.mod-right,
 body.adwaita-all-platforms .titlebar-button-container.mod-right {
@@ -584,11 +586,11 @@ body.adwaita-all-platforms .titlebar-button-container.mod-right {
 }
 body.mod-linux .titlebar-button-container.mod-right .titlebar-button,
 body.adwaita-all-platforms .titlebar-button-container.mod-right .titlebar-button {
-  height: 24px;
-  width: 24px;
-  border-radius: 50%;
-  padding: 0;
   margin: auto 0 auto 13px;
+}
+body.mod-linux .titlebar-button-container.mod-right .titlebar-button.mod-minimize,
+body.adwaita-all-platforms .titlebar-button-container.mod-right .titlebar-button.mod-minimize {
+  order: var(--gnome-window-button-minimize-order, 0);
 }
 body.mod-linux .titlebar-button-container.mod-right .titlebar-button.mod-minimize svg,
 body.adwaita-all-platforms .titlebar-button-container.mod-right .titlebar-button.mod-minimize svg {
@@ -603,6 +605,10 @@ body.adwaita-all-platforms .titlebar-button-container.mod-right .titlebar-button
   height: 16px;
   margin: auto;
 }
+body.mod-linux .titlebar-button-container.mod-right .titlebar-button.mod-maximize,
+body.adwaita-all-platforms .titlebar-button-container.mod-right .titlebar-button.mod-maximize {
+  order: var(--gnome-window-button-maximize-order, 0);
+}
 body.mod-linux .titlebar-button-container.mod-right .titlebar-button.mod-maximize svg,
 body.adwaita-all-platforms .titlebar-button-container.mod-right .titlebar-button.mod-maximize svg {
   display: none;
@@ -615,6 +621,10 @@ body.adwaita-all-platforms .titlebar-button-container.mod-right .titlebar-button
   width: 16px;
   height: 16px;
   margin: auto;
+}
+body.mod-linux .titlebar-button-container.mod-right .titlebar-button.mod-close,
+body.adwaita-all-platforms .titlebar-button-container.mod-right .titlebar-button.mod-close {
+  order: var(--gnome-window-button-close-order, 0);
 }
 body.mod-linux .titlebar-button-container.mod-right .titlebar-button.mod-close svg,
 body.adwaita-all-platforms .titlebar-button-container.mod-right .titlebar-button.mod-close svg {
@@ -634,6 +644,10 @@ body.mod-linux .modal-close-button, body.mod-linux .modal-header-button:has(> .l
 body.adwaita-all-platforms .titlebar-button-container.mod-right .titlebar-button,
 body.adwaita-all-platforms .modal-close-button,
 body.adwaita-all-platforms .modal-header-button:has(> .lucide-x) {
+  height: 24px;
+  width: 24px;
+  padding: 0;
+  border-radius: 50%;
   color: var(--adwaita-headerbar-fg-color);
   background: color-mix(in srgb, currentColor 10%, transparent);
 }
@@ -642,23 +656,20 @@ body.mod-linux .modal-close-button:hover, body.mod-linux .modal-header-button:ha
 body.adwaita-all-platforms .titlebar-button-container.mod-right .titlebar-button:hover,
 body.adwaita-all-platforms .modal-close-button:hover,
 body.adwaita-all-platforms .modal-header-button:has(> .lucide-x):hover {
-  background: color-mix(in srgb, currentColor 15%, transparent) !important;
+  background: color-mix(in srgb, currentColor 15%, transparent);
 }
 body.mod-linux .titlebar-button-container.mod-right .titlebar-button:active,
 body.mod-linux .modal-close-button:active, body.mod-linux .modal-header-button:has(> .lucide-x):active,
 body.adwaita-all-platforms .titlebar-button-container.mod-right .titlebar-button:active,
 body.adwaita-all-platforms .modal-close-button:active,
 body.adwaita-all-platforms .modal-header-button:has(> .lucide-x):active {
-  background: color-mix(in srgb, currentColor 30%, transparent) !important;
+  background: color-mix(in srgb, currentColor 30%, transparent);
 }
 body.mod-linux .modal-close-button, body.mod-linux .modal-header-button:has(> .lucide-x),
 body.adwaita-all-platforms .modal-close-button,
 body.adwaita-all-platforms .modal-header-button:has(> .lucide-x) {
   display: flex;
-  height: 24px;
-  width: 24px;
-  padding: 0;
-  border-radius: 50%;
+  opacity: 1;
 }
 body.mod-linux .modal-close-button svg, body.mod-linux .modal-header-button:has(> .lucide-x) svg,
 body.adwaita-all-platforms .modal-close-button svg,
@@ -679,7 +690,8 @@ body.adwaita-all-platforms .modal-header-button:has(> .lucide-x)::after {
 body.mod-linux,
 body.adwaita-all-platforms {
   --tab-radius-active: 9px;
-  --tab-width: 10000px; /* infinite width */
+  --tab-radius: 9px;
+  --tab-width: 10000px;
   --tab-max-width: none;
   --tab-background-active: color-mix(in srgb, var(--adwaita-headerbar-fg-color) 10%, transparent);
 }
@@ -693,11 +705,8 @@ body.adwaita-all-platforms .workspace-tab-header-container .workspace-tab-header
 }
 body.mod-linux .workspace-tab-header-container .workspace-tab-header-new-tab,
 body.adwaita-all-platforms .workspace-tab-header-container .workspace-tab-header-new-tab {
-  margin-right: var(--size-4-1);
-}
-body.mod-linux .workspace-tab-header-new-tab,
-body.adwaita-all-platforms .workspace-tab-header-new-tab {
   order: 1;
+  margin-right: var(--size-4-1);
 }
 body.mod-linux .workspace-tab-header-tab-list,
 body.mod-linux .sidebar-toggle-button.mod-right,
@@ -707,8 +716,9 @@ body.adwaita-all-platforms .sidebar-toggle-button.mod-right {
 }
 body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header,
 body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header {
+  height: 34px;
   padding: 0;
-  margin: 5px 3px 5px 2px;
+  margin: auto 3px auto 2px;
 }
 body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header.is-active,
 body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header.is-active {
@@ -723,39 +733,47 @@ body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header
 body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header .workspace-tab-header-inner::after {
   right: -6px;
 }
+body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header.is-before-active .workspace-tab-header-inner,
+body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header.is-before-active .workspace-tab-header-inner {
+  border-bottom-right-radius: var(--tab-radius);
+}
+body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header.is-active .workspace-tab-header-inner::after, body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header:hover .workspace-tab-header-inner::after, body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header:has(+ .is-active) .workspace-tab-header-inner::after, body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header:has(+ :hover) .workspace-tab-header-inner::after,
+body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header.is-active .workspace-tab-header-inner::after,
+body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header:hover .workspace-tab-header-inner::after,
+body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header:has(+ .is-active) .workspace-tab-header-inner::after,
+body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header:has(+ :hover) .workspace-tab-header-inner::after {
+  opacity: 0;
+}
 body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header .workspace-tab-header-inner-title,
 body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header .workspace-tab-header-inner-title {
-  padding-left: 20px;
+  padding-left: calc(var(--icon-s) + 2 * var(--size-2-1));
   text-align: center;
 }
 body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header:last-child .workspace-tab-header-inner::after,
 body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header:last-child .workspace-tab-header-inner::after {
   content: none;
 }
-body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header .workspace-tab-header-inner-close-button,
-body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header .workspace-tab-header-inner-close-button {
-  opacity: 0;
+body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header:not(.is-active) .workspace-tab-header-inner-close-button,
+body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header:not(.is-active) .workspace-tab-header-inner-close-button {
   display: flex;
 }
-body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header.is-active .workspace-tab-header-inner-close-button,
-body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header :hover .workspace-tab-header-inner-close-button,
-body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header.is-active .workspace-tab-header-inner-close-button,
-body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header :hover .workspace-tab-header-inner-close-button {
-  opacity: 1;
+body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header:not(.is-active, :hover) .workspace-tab-header-inner-close-button,
+body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header:not(.is-active, :hover) .workspace-tab-header-inner-close-button {
+  opacity: 0;
 }
 
 body.mod-linux,
 body.adwaita-all-platforms {
   --font-interface-theme: system-ui;
   --font-monospace-theme: monospace;
-  --font-ui-small: 15px;
-  --h1-weight: 900;
+  --font-ui-small: 11pt;
+  --h1-weight: 800;
 }
 
 body.mod-linux,
 body.adwaita-all-platforms {
-  --titlebar-height: 45px;
   --header-height: 46px;
+  --titlebar-height: calc(var(--header-height) - 1px);
 }
 body.mod-linux svg.logo-wireframe,
 body.adwaita-all-platforms svg.logo-wireframe {
@@ -962,6 +980,40 @@ body.adwaita-all-platforms .workspace-tab-header-inner-icon:has(> svg.lucide-sor
   content: "";
   background-color: currentColor !important;
   mask-image: var(--adwaita-icon-view-sort-ascending-symbolic);
+  width: 16px;
+  height: 16px;
+  margin: auto;
+}
+body.mod-linux .clickable-icon:has(> svg.lucide-arrow-left) svg,
+body.mod-linux .workspace-tab-header-inner-icon:has(> svg.lucide-arrow-left) svg,
+body.adwaita-all-platforms .clickable-icon:has(> svg.lucide-arrow-left) svg,
+body.adwaita-all-platforms .workspace-tab-header-inner-icon:has(> svg.lucide-arrow-left) svg {
+  display: none;
+}
+body.mod-linux .clickable-icon:has(> svg.lucide-arrow-left)::after,
+body.mod-linux .workspace-tab-header-inner-icon:has(> svg.lucide-arrow-left)::after,
+body.adwaita-all-platforms .clickable-icon:has(> svg.lucide-arrow-left)::after,
+body.adwaita-all-platforms .workspace-tab-header-inner-icon:has(> svg.lucide-arrow-left)::after {
+  content: "";
+  background-color: currentColor !important;
+  mask-image: var(--adwaita-icon-go-previous-symbolic);
+  width: 16px;
+  height: 16px;
+  margin: auto;
+}
+body.mod-linux .clickable-icon:has(> svg.lucide-arrow-right) svg,
+body.mod-linux .workspace-tab-header-inner-icon:has(> svg.lucide-arrow-right) svg,
+body.adwaita-all-platforms .clickable-icon:has(> svg.lucide-arrow-right) svg,
+body.adwaita-all-platforms .workspace-tab-header-inner-icon:has(> svg.lucide-arrow-right) svg {
+  display: none;
+}
+body.mod-linux .clickable-icon:has(> svg.lucide-arrow-right)::after,
+body.mod-linux .workspace-tab-header-inner-icon:has(> svg.lucide-arrow-right)::after,
+body.adwaita-all-platforms .clickable-icon:has(> svg.lucide-arrow-right)::after,
+body.adwaita-all-platforms .workspace-tab-header-inner-icon:has(> svg.lucide-arrow-right)::after {
+  content: "";
+  background-color: currentColor !important;
+  mask-image: var(--adwaita-icon-go-next-symbolic);
   width: 16px;
   height: 16px;
   margin: auto;
