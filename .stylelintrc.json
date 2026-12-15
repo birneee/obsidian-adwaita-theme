@@ -3,22 +3,13 @@
   "rules": {
     "custom-property-empty-line-before": null,
     "no-descending-specificity": null,
-    "no-invalid-position-at-import-rule": null,
     "color-hex-length": null,
-    "color-function-notation": "legacy",
     "color-function-alias-notation": null,
-    "alpha-value-notation": "number",
-    "property-no-vendor-prefix": [
-      true,
-      {
-        "ignoreProperties": ["mask-image"]
-      }
-    ],
     "value-keyword-case": [
       "lower",
       {
         "camelCaseSvgKeywords": true,
-        "ignoreProperties": ["font-family", "/^--font-/"]
+        "ignoreProperties": ["/^--font-/"]
       }
     ]
   }

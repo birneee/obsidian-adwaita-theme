@@ -11,8 +11,8 @@ indent_size = 2
 [*.scss]
 indent_size = 4
 
-[justfile]
-indent_size = 4
+[Makefile]
+indent_style = tab
 
 [*.md]
 trim_trailing_whitespace = false

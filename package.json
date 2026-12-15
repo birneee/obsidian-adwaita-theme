@@ -2,7 +2,7 @@
   "name": "obsidian-adwaita-theme-tools",
   "version": "0.0.0",
   "private": true,
-  "description": "Lint, format and screenshot tools for `just` and `nix flake check`; versions pinned in package-lock.json.",
+  "description": "Lint, format and screenshot tools for the Makefile and `nix flake check`; versions pinned in package-lock.json.",
   "devDependencies": {
     "pixelmatch": "7.1.0",
     "playwright-core": "1.63.0",

@@ -1,0 +1,59 @@
+# Once a month (and by hand): update flake.lock, i.e. nixpkgs with libadwaita,
+# the icon theme and Obsidian, regenerate everything and open a pull request
+# with the checks and the screenshot diff, green or red.
+name: Update upstream
+
+on:
+  schedule:
+    - cron: "17 4 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+      - run: nix flake update
+      - run: nix develop -c make generate all
+      - name: Checks
+        id: check
+        run: |
+          if nix flake check -L > check.log 2>&1; then
+            echo "result=✅ All checks passed" >> "$GITHUB_OUTPUT"
+          else
+            echo "result=❌ Checks failed, see the workflow log" >> "$GITHUB_OUTPUT"
+          fi
+          tail -50 check.log
+      - run: nix develop -c make visual-diff BASE=HEAD
+      - uses: actions/upload-artifact@v4
+        with:
+          name: visual-diff
+          path: build/visual-diff/
+      - name: Pull request body
+        run: |
+          {
+            echo "Updates flake.lock and regenerates generated/, theme.css and docs/."
+            echo
+            echo "${{ steps.check.outputs.result }}"
+            echo
+            cat build/visual-diff/summary.md
+            echo
+            echo "Before/after/diff images: the visual-diff artifact of [this run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."
+          } > pr-body.md
+      - uses: peter-evans/create-pull-request@v7
+        with:
+          branch: update-upstream
+          title: "Update upstream (libadwaita, icons, Obsidian)"
+          body-path: pr-body.md
+          commit-message: "Update flake.lock and regenerate"
+          add-paths: |
+            flake.lock
+            generated/*.scss
+            theme.css
+            snippets/
+            docs/

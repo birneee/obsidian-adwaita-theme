@@ -2,7 +2,7 @@
 # already defaults to a transparent background color, but isn't created as a
 # transparent window and later sets the theme's color as background: two
 # edits in main.js. The build fails if Obsidian changed that code.
-# Used by the Home Manager module and `nix run .#gnome-screenshots`.
+# Used by the Home Manager module and `nix develop` (make gnome-screenshots, demo).
 { obsidian }:
 obsidian.overrideAttrs (old: {
   preInstall = (old.preInstall or "") + ''

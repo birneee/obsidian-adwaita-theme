@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Generate generated/_adw_icons.scss: Adwaita symbolic icons as base64 data URLs.
+# Generate generated/_adwaita_icons.scss: Adwaita symbolic icons as base64 data URLs.
 # Usage: gen-adwaita-icons.sh <adwaita-icon-theme-source-dir> <icon-list> <output-file>
 set -euo pipefail
 

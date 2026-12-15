@@ -1,14 +1,14 @@
-# All logic lives in flake.nix. This workflow only installs Nix and calls
-# flake outputs, so every job can be run locally with the same command:
-#   nix flake check -L        (or: just check)
-#   nix run .#update-css      (or: just css)
+# All logic lives in the Makefile and flake.nix. This workflow only installs
+# Nix and runs make in `nix develop`, so every job can be run locally with
+# the same command, e.g.:
+#   nix flake check -L        (or: make check)
+#   nix develop -c make
 name: CI
 
 on:
   pull_request:
   push:
     branches: [main]
-    tags: ["*.*.*"]
   workflow_dispatch:
     inputs:
       screenshots:
@@ -32,6 +32,13 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# commits by CI (the media branch)
+env:
+  GIT_AUTHOR_NAME: github-actions[bot]
+  GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+  GIT_COMMITTER_NAME: github-actions[bot]
+  GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -40,30 +47,6 @@ jobs:
       - uses: cachix/install-nix-action@v31
       - run: nix flake check -L
 
-  # On main: if someone pushed SCSS without rebuilding, commit the new theme.css
-  # (Obsidian loads theme.css straight from the repository).
-  update-css:
-    if: >-
-      github.ref == 'refs/heads/main' &&
-      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: cachix/install-nix-action@v31
-      - run: nix run .#update-css
-      - name: Commit theme.css if it changed
-        run: |
-          if git diff --quiet -- theme.css; then
-            echo "theme.css is up to date"
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Rebuild theme.css [skip ci]" -- theme.css
-          git push
-
   # On demand (Actions → CI → Run workflow): same command as locally.
   screenshots:
     if: github.event_name == 'workflow_dispatch' && inputs.screenshots
@@ -71,8 +54,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: cachix/install-nix-action@v31
-      - run: nix run .#screenshots
-      - run: nix run .#gnome-screenshots
+      - run: nix develop -c make screenshots gnome-screenshots
       - uses: actions/upload-artifact@v4
         with:
           name: screenshots
@@ -94,6 +76,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - uses: cachix/install-nix-action@v31
+      # = make nixos-test, without building the dev shell first
       - run: nix build .#nixos-test -L
       - uses: actions/upload-artifact@v4
         with:
@@ -110,7 +93,7 @@ jobs:
         with:
           fetch-depth: 0
       - uses: cachix/install-nix-action@v31
-      - run: nix run .#visual-diff -- "origin/${{ inputs.compare_to }}"
+      - run: nix develop -c make visual-diff BASE="origin/${{ inputs.compare_to }}"
       - run: cat build/visual-diff/summary.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
@@ -125,7 +108,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: cachix/install-nix-action@v31
-      - run: nix run .#obsidian-compat -- "${{ inputs.obsidian_version }}"
+      - run: nix develop -c make obsidian-compat VERSION="${{ inputs.obsidian_version }}"
       - run: cat build/obsidian-compat/summary.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
@@ -139,17 +122,15 @@ jobs:
   media:
     if: >-
       github.ref == 'refs/heads/main' &&
-      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
-    needs: update-css
+      github.event_name == 'push'
+    needs: check
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: main # include the theme.css commit from update-css
       - uses: cachix/install-nix-action@v31
-      - run: nix run .#screenshots
+      - run: nix develop -c make screenshots
       - name: Publish to the media branch
         run: |
           media="$(mktemp -d)"
@@ -160,35 +141,5 @@ jobs:
           cd "$media"
           git init -q -b media
           git add -A
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit -q -m "Media for ${GITHUB_SHA}"
+          git commit -q -m "Media for ${GITHUB_SHA}"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" media
-      - name: Commit the theme store preview if it changed
-        run: |
-          if git diff --quiet -- generated/theme-store-preview.png; then exit 0; fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Update theme store preview [skip ci]" -- generated/theme-store-preview.png
-          git push
-
-  release:
-    if: startsWith(github.ref, 'refs/tags/')
-    needs: check
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: cachix/install-nix-action@v31
-      - name: Tag must match manifest.json version
-        run: |
-          version="$(nix develop -c jq -r .version manifest.json)"
-          if [ "$version" != "$GITHUB_REF_NAME" ]; then
-            echo "tag $GITHUB_REF_NAME does not match manifest.json version $version" >&2
-            exit 1
-          fi
-      - run: nix build .#theme
-      - name: Create GitHub release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" result/theme.css result/manifest.json --title "$GITHUB_REF_NAME" --generate-notes

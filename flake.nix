@@ -7,91 +7,244 @@
     url = "github:nix-community/home-manager";
     inputs.nixpkgs.follows = "nixpkgs";
   };
+  # only for `make demo`: the desktop's accent color and window buttons
+  inputs.obsidian-gnome-integration = {
+    url = "github:birneee/obsidian-gnome-integration";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
 
   outputs =
     {
       self,
       nixpkgs,
       home-manager,
+      obsidian-gnome-integration,
     }:
     let
+      # a GNOME theme: Linux only
       systems = [
         "x86_64-linux"
         "aarch64-linux"
-        "x86_64-darwin"
-        "aarch64-darwin"
       ];
       forAllSystems = f: nixpkgs.lib.genAttrs systems (system: f system nixpkgs.legacyPackages.${system});
 
       manifest = builtins.fromJSON (builtins.readFile ./manifest.json);
+
+      # generated/ and the scripts that write it (make generate)
+      generatedFiles = [
+        "_adwaita_colors.scss"
+        "_adwaita_metrics.scss"
+        "_adwaita_icons.scss"
+      ];
+      generators = [
+        ./scripts/gen-adwaita-colors.py
+        ./scripts/gen-adwaita-metrics.py
+        ./scripts/gen-adwaita-icons.sh
+      ];
+
+      # Obsidian is unfree, so it is the only package allowed to be.
+      obsidianFor =
+        system:
+        (import nixpkgs {
+          inherit system;
+          config.allowUnfreePredicate = p: nixpkgs.lib.getName p == "obsidian";
+        }).obsidian;
+
+      # All tools for the Makefile: `nix develop`, `nix run .#demo`.
+      lintTools =
+        system: pkgs: with pkgs; [
+          gnumake
+          shellcheck
+          nixfmt
+          self.packages.${system}.node-tools
+        ];
+      tools =
+        system: pkgs:
+        with pkgs;
+        lintTools system pkgs
+        ++ [
+          dart-sass
+          python3
+          nodejs
+          jq
+          git
+          xvfb-run
+          ffmpeg-headless
+          curl
+          watchexec
+          # headless GNOME Shell for gnome-screenshots and demo-nested
+          gnome-shell
+          dbus
+          glib.bin
+          pipewire
+          wireplumber
+          gnome-text-editor
+        ];
+
+      # Environment for the Makefile, by purpose:
+      # the pinned upstream sources (make generate)
+      # (unpacked release tarballs; srcOnly would also pull their build inputs)
+      upstreamEnv =
+        pkgs:
+        let
+          unpacked =
+            pkg:
+            pkgs.runCommand "${pkg.pname}-${pkg.version}-source" { } ''
+              mkdir $out
+              tar -xf ${pkg.src} -C $out --strip-components=1
+            '';
+        in
+        {
+          LIBADWAITA_SRC = "${unpacked pkgs.libadwaita}";
+          ICON_THEME_SRC = "${unpacked pkgs.adwaita-icon-theme}";
+        };
+      # Obsidian, fonts and GNOME Shell (screenshots, demo)
+      obsidianEnv = system: pkgs: {
+        NODE_PATH = "${self.packages.${system}.node-tools}/node_modules";
+        FONTCONFIG_FILE = "${pkgs.makeFontsConf {
+          fontDirectories = [
+            pkgs.adwaita-fonts
+            pkgs.noto-fonts-color-emoji
+          ];
+        }}";
+        OBSIDIAN = pkgs.lib.getExe (obsidianFor system);
+        OBSIDIAN_TRANSPARENT = pkgs.lib.getExe (
+          pkgs.callPackage ./nix/transparent-obsidian.nix { obsidian = obsidianFor system; }
+        );
+        # GNOME's default wallpaper (light and dark) for the store thumbnail
+        # and the README banner, as JPEG (Chromium can't read JPEG XL)
+        WALLPAPER = "${pkgs.runCommand "gnome-wallpaper" { nativeBuildInputs = [ pkgs.imagemagick ]; } ''
+          mkdir $out
+          for scheme in l:light d:dark; do
+            magick ${pkgs.gnome-backgrounds}/share/backgrounds/gnome/adwaita-''${scheme%%:*}.jxl \
+              -resize 1920x1080^ -quality 90 $out/''${scheme#*:}.jpg
+          done
+        ''}";
+        # software rendering for GNOME Shell, no GPU needed
+        __EGL_VENDOR_LIBRARY_DIRS = "${pkgs.mesa}/share/glvnd/egl_vendor.d";
+        LIBGL_DRIVERS_PATH = "${pkgs.mesa}/lib/dri";
+        GBM_BACKENDS_PATH = "${pkgs.mesa}/lib/gbm";
+      };
+      # the demo with plugins: the desktop's accent color, the theme's options
+      demoEnv =
+        system: pkgs:
+        obsidianEnv system pkgs
+        // {
+          DEMO_PLUGINS = toString [
+            obsidian-gnome-integration.packages.${system}.default
+            self.packages.${system}.style-settings
+          ];
+        };
     in
     {
       packages = forAllSystems (
         system: pkgs: {
-          # theme.css + manifest.json, i.e. what Obsidian installs.
+          # theme.css + manifest.json (what Obsidian installs), and the rounded
+          # corners snippet: `make`
           theme = pkgs.stdenvNoCC.mkDerivation {
             pname = "obsidian-adwaita-theme";
             inherit (manifest) version;
             src = pkgs.lib.fileset.toSource {
               root = ./.;
-              fileset = pkgs.lib.fileset.unions [
-                (pkgs.lib.fileset.fileFilter (f: pkgs.lib.hasSuffix ".scss" f.name) ./src)
-                (pkgs.lib.fileset.fileFilter (f: pkgs.lib.hasSuffix ".scss" f.name) ./generated)
-                ./scripts/build-css.sh
-                ./manifest.json
-              ];
+              fileset = pkgs.lib.fileset.unions (
+                [
+                  ./Makefile
+                  ./src
+                  ./manifest.json
+                ]
+                ++ map (f: ./generated + "/${f}") generatedFiles
+              );
             };
-            # out: theme.css + manifest.json (what Obsidian installs)
-            # snippet: the rounded corners CSS snippet
             outputs = [
               "out"
               "snippet"
             ];
-            nativeBuildInputs = [ pkgs.dart-sass ];
-            buildPhase = ''
-              runHook preBuild
-              bash scripts/build-css.sh build
-              runHook postBuild
-            '';
+            nativeBuildInputs = [
+              pkgs.gnumake
+              pkgs.dart-sass
+            ];
+            buildFlags = [
+              "theme.css"
+              "snippets/adwaita-rounded-corners.css"
+            ];
             installPhase = ''
-              runHook preInstall
-              install -Dm644 -t $out build/theme.css manifest.json
-              install -Dm644 -t $snippet build/snippets/adwaita-rounded-corners.css
-              runHook postInstall
+              install -Dm644 -t $out theme.css manifest.json
+              install -Dm644 -t $snippet snippets/adwaita-rounded-corners.css
             '';
           };
           default = self.packages.${system}.theme;
 
-          # NixOS VM test with GNOME, by hand only (needs KVM):
-          # `nix build .#nixos-test -L`
-          nixos-test = import ./nix/nixos-test.nix { inherit pkgs self home-manager; };
+          # the Style Settings plugin, for the theme's options (not in nixpkgs)
+          style-settings = pkgs.callPackage ./nix/style-settings.nix { };
 
           # generated/*.scss from the libadwaita and adwaita-icon-theme sources
-          # pinned in nixpkgs (flake.lock). Update upstream: `nix flake update`,
-          # then `nix run .#update-generated`.
-          generated =
-            pkgs.runCommand "obsidian-adwaita-theme-generated"
-              {
-                nativeBuildInputs = [ pkgs.python3 ];
-                passthru = {
-                  libadwaitaVersion = pkgs.libadwaita.version;
-                  iconThemeVersion = pkgs.adwaita-icon-theme.version;
-                };
-              }
-              ''
-                mkdir -p $out
-                python3 ${./scripts/gen-adwaita-colors.py} \
-                  ${pkgs.srcOnly pkgs.libadwaita} $out/_adwaita_colors.scss
-                python3 ${./scripts/gen-adwaita-metrics.py} \
-                  ${pkgs.srcOnly pkgs.libadwaita} $out/_adwaita_metrics.scss
-                bash ${./scripts/gen-adwaita-icons.sh} \
-                  ${pkgs.srcOnly pkgs.adwaita-icon-theme} ${./src/adwaita-icons.txt} $out/_adw_icons.scss
-              '';
+          # pinned in nixpkgs (flake.lock): `make generate`
+          generated = pkgs.stdenvNoCC.mkDerivation {
+            name = "obsidian-adwaita-theme-generated";
+            src = pkgs.lib.fileset.toSource {
+              root = ./.;
+              fileset = pkgs.lib.fileset.unions (
+                [
+                  ./Makefile
+                  ./src/adwaita-icons.txt
+                ]
+                ++ generators
+              );
+            };
+            nativeBuildInputs = [
+              pkgs.gnumake
+              pkgs.python3
+            ];
+            env = upstreamEnv pkgs;
+            buildFlags = [ "generate" ];
+            preBuild = "mkdir generated";
+            installPhase = "install -Dm644 -t $out generated/*.scss";
+          };
 
-          # Node tools (prettier, stylelint, playwright-core) at the versions pinned in package-lock.json.
-          # The same versions are used by `npm ci` outside of Nix.
-          lint-tools = pkgs.buildNpmPackage {
-            pname = "obsidian-adwaita-theme-lint-tools";
+          # screenshots, comparisons, clips and the store preview: `make screenshots`
+          screenshots = pkgs.stdenvNoCC.mkDerivation {
+            name = "obsidian-adwaita-theme-screenshots";
+            # only what the screenshots depend on, not README, docs or CI
+            src = pkgs.lib.fileset.toSource {
+              root = ./.;
+              fileset = pkgs.lib.fileset.unions (
+                [
+                  ./Makefile
+                  ./manifest.json
+                  ./theme.css
+                  ./snippets
+                  ./src
+                  ./scripts/screenshots.mjs
+                  ./scripts/gnome-session.sh
+                  ./tests
+                ]
+                ++ map (f: ./generated + "/${f}") generatedFiles
+              );
+            };
+            nativeBuildInputs = tools system pkgs;
+            env = obsidianEnv system pkgs;
+            buildFlags = [ "screenshots" ];
+            preBuild = "export HOME=$TMPDIR";
+            installPhase = ''
+              mkdir $out
+              cp -r generated/screenshots generated/videos generated/theme-store-preview.png $out/
+            '';
+          };
+
+          # window screenshots in a headless GNOME Shell: `make gnome-screenshots`
+          gnome-screenshots = self.packages.${system}.screenshots.overrideAttrs {
+            name = "obsidian-adwaita-theme-gnome-screenshots";
+            buildFlags = [ "gnome-screenshots" ];
+            installPhase = "cp -r build/gnome-screenshots $out";
+          };
+
+          # NixOS VM test with GNOME, by hand only (needs KVM): `make nixos-test`
+          nixos-test = import ./nix/nixos-test.nix { inherit pkgs self home-manager; };
+
+          # Node tools (prettier, stylelint, playwright-core, pixelmatch) at the
+          # versions pinned in package-lock.json.
+          node-tools = pkgs.buildNpmPackage {
+            pname = "obsidian-adwaita-theme-node-tools";
             version = "0";
             src = pkgs.lib.fileset.toSource {
               root = ./.;
@@ -108,14 +261,12 @@
             dontNpmBuild = true;
             nativeBuildInputs = [ pkgs.makeWrapper ];
             installPhase = ''
-              runHook preInstall
               mkdir -p $out/bin
               cp -r node_modules $out/node_modules
               makeWrapper ${pkgs.lib.getExe pkgs.nodejs} $out/bin/prettier \
                 --add-flags $out/node_modules/prettier/bin/prettier.cjs
               makeWrapper ${pkgs.lib.getExe pkgs.nodejs} $out/bin/stylelint \
                 --add-flags $out/node_modules/stylelint/bin/stylelint.mjs
-              runHook postInstall
             '';
           };
         }
@@ -124,156 +275,24 @@
       # `nix fmt`
       formatter = forAllSystems (system: pkgs: pkgs.nixfmt-tree);
 
+      # `nix run .#demo` (= make demo): Obsidian with the theme and the
+      # Showcase note. Works without a checkout, too.
       apps = forAllSystems (
-        system: pkgs:
-        let
-          # Obsidian is unfree, so it is the only package allowed to be.
-          obsidian =
-            (import nixpkgs {
-              inherit system;
-              config.allowUnfreePredicate = p: pkgs.lib.getName p == "obsidian";
-            }).obsidian;
-          # GNOME's default wallpaper (light and dark) for the store thumbnail
-          # and the README banner, as JPEG (Chromium can't read JPEG XL)
-          wallpaper = pkgs.runCommand "gnome-wallpaper" { nativeBuildInputs = [ pkgs.imagemagick ]; } ''
-            mkdir $out
-            for scheme in l:light d:dark; do
-              magick ${pkgs.gnome-backgrounds}/share/backgrounds/gnome/adwaita-''${scheme%%:*}.jxl \
-                -resize 1920x1080^ -quality 90 $out/''${scheme#*:}.jpg
-            done
-          '';
-          fonts = pkgs.makeFontsConf {
-            fontDirectories = [
-              pkgs.adwaita-fonts
-              pkgs.noto-fonts-color-emoji
-            ];
-          };
-          # an app that runs `command` in Xvfb with Obsidian, fonts and node tools
-          obsidianApp =
-            {
-              name,
-              description,
-              command,
-            }:
-            {
-              type = "app";
-              meta.description = description;
-              program = pkgs.lib.getExe (
-                pkgs.writeShellApplication {
-                  inherit name;
-                  runtimeInputs = [
-                    pkgs.nodejs
-                    pkgs.xvfb-run
-                    pkgs.git
-                    pkgs.ffmpeg-headless
-                    pkgs.curl
-                    pkgs.gnutar
-                    pkgs.gzip
-                  ];
-                  text = ''
-                    cd "$(git rev-parse --show-toplevel)"
-                    export NODE_PATH=${self.packages.${system}.lint-tools}/node_modules
-                    export FONTCONFIG_FILE=${fonts}
-                    export OBSIDIAN=${pkgs.lib.getExe obsidian}
-                    export WALLPAPER=${wallpaper}
-                    xvfb-run -a -s "-screen 0 1400x900x24" ${command}
-                  '';
-                }
-              );
-            };
-        in
-        {
-          # README screenshots in a real Obsidian: `nix run .#screenshots`
-          # Obsidian is unfree, so it is the only package allowed to be.
-          screenshots = obsidianApp {
-            name = "screenshots";
-            description = "Take README screenshots of the theme in Obsidian (Xvfb)";
-            command = ''node scripts/screenshots.mjs --obsidian "$OBSIDIAN" "$@"'';
-          };
-
-          # Test the theme against another Obsidian version (started by hand):
-          # `nix run .#obsidian-compat -- 1.16.0` → build/obsidian-compat/
-          obsidian-compat = obsidianApp {
-            name = "obsidian-compat";
-            description = "Compare the theme in the pinned Obsidian with another Obsidian version";
-            command = ''bash scripts/obsidian-compat.sh "$OBSIDIAN" "$@"'';
-          };
-
-          # Compare screenshots of a base revision's theme.css with the working
-          # tree: `nix run .#visual-diff -- main` → build/visual-diff/index.html
-          visual-diff = obsidianApp {
-            name = "visual-diff";
-            description = "Screenshot diff of theme.css against a base revision (default: main)";
-            command = ''bash scripts/visual-diff.sh "$OBSIDIAN" "$@"'';
-          };
-
-          # Screenshots in a headless GNOME Shell with the real compositor:
-          # rounded corners (patched Obsidian + snippet), focused and unfocused
-          # windows next to GNOME Text Editor → build/gnome-screenshots/
-          gnome-screenshots = {
+        system: pkgs: {
+          demo = {
             type = "app";
-            meta.description = "Screenshots of the theme in a headless GNOME Shell, next to GNOME Text Editor";
+            meta.description = "Try the theme: Obsidian with the theme, rounded corners, the desktop's accent color and the options";
             program = pkgs.lib.getExe (
               pkgs.writeShellApplication {
-                name = "gnome-screenshots";
-                runtimeInputs = [
-                  pkgs.nodejs
-                  pkgs.git
-                  pkgs.gnome-shell
-                  pkgs.dbus
-                  pkgs.glib.bin
-                  pkgs.gnome-text-editor
-                ];
+                name = "demo";
+                runtimeInputs = tools system pkgs;
                 text = ''
-                  cd "$(git rev-parse --show-toplevel)"
-                  export NODE_PATH=${self.packages.${system}.lint-tools}/node_modules
-                  export FONTCONFIG_FILE=${fonts}
-                  # software rendering, no GPU needed
-                  export __EGL_VENDOR_LIBRARY_DIRS=${pkgs.mesa}/share/glvnd/egl_vendor.d
-                  export LIBGL_DRIVERS_PATH=${pkgs.mesa}/lib/dri GBM_BACKENDS_PATH=${pkgs.mesa}/lib/gbm
-                  bash scripts/gnome-session.sh node scripts/screenshots.mjs --desktop \
-                    --obsidian ${
-                      pkgs.lib.getExe (pkgs.callPackage ./nix/transparent-obsidian.nix { inherit obsidian; })
-                    } \
-                    --out build/gnome-screenshots "$@"
-                '';
-              }
-            );
-          };
-
-          # Regenerate generated/*.scss from the pinned upstream sources:
-          # `nix run .#update-generated`
-          update-generated = {
-            type = "app";
-            meta.description = "Regenerate colors and icons from the pinned libadwaita / adwaita-icon-theme";
-            program = pkgs.lib.getExe (
-              pkgs.writeShellApplication {
-                name = "update-generated";
-                runtimeInputs = [ pkgs.git ];
-                text = ''
-                  cd "$(git rev-parse --show-toplevel)"
-                  install -m644 ${self.packages.${system}.generated}/*.scss generated/
-                  echo "updated generated/ from libadwaita ${pkgs.libadwaita.version}, adwaita-icon-theme ${pkgs.adwaita-icon-theme.version}"
-                '';
-              }
-            );
-          };
-
-          # Rebuild theme.css in the working tree: `nix run .#update-css`
-          update-css = {
-            type = "app";
-            meta.description = "Rebuild theme.css from src/ in the working tree";
-            program = pkgs.lib.getExe (
-              pkgs.writeShellApplication {
-                name = "update-css";
-                runtimeInputs = [
-                  pkgs.dart-sass
-                  pkgs.git
-                ];
-                text = ''
-                  cd "$(git rev-parse --show-toplevel)"
-                  bash scripts/build-css.sh
-                  echo "updated theme.css and snippets/"
+                  ${pkgs.lib.concatStrings (
+                    pkgs.lib.mapAttrsToList (k: v: "export ${k}=${pkgs.lib.escapeShellArg v}\n") (demoEnv system pkgs)
+                  )}
+                  dir=$(git rev-parse --show-toplevel 2>/dev/null || true)
+                  [ -f "$dir/scripts/screenshots.mjs" ] || dir=${self}
+                  make -C "$dir" "''${@:-demo}"
                 '';
               }
             );
@@ -282,57 +301,60 @@
       );
 
       checks = forAllSystems (
-        system: pkgs: {
-          # generated/ must match what the pinned upstream sources produce.
-          generated-up-to-date = pkgs.runCommand "generated-up-to-date" { } ''
-            for f in _adwaita_colors.scss _adwaita_metrics.scss _adw_icons.scss; do
-              if ! diff -u ${./generated}/$f ${self.packages.${system}.generated}/$f; then
-                echo >&2
-                echo "generated/$f is out of date with the pinned upstream sources." >&2
-                echo "Run 'just generate' or 'nix run .#update-generated' and commit the result." >&2
-                exit 1
-              fi
-            done
-            touch $out
-          '';
+        system: pkgs:
+        let
+          inherit (self.packages.${system}) theme generated;
+          # committed files must be exactly what their sources produce
+          upToDate =
+            name: fix: files:
+            pkgs.runCommand name { } ''
+              ${pkgs.lib.concatMapStrings (f: ''
+                diff -u ${./. + "/${f.file}"} ${f.built} \
+                  || { echo "${f.file} is out of date, run '${fix}' and commit the result." >&2; exit 1; }
+              '') files}
+              touch $out
+            '';
+        in
+        {
+          # generated/ from the pinned upstream sources
+          generated-up-to-date = upToDate "generated-up-to-date" "make generate" (
+            map (f: {
+              file = "generated/${f}";
+              built = "${generated}/${f}";
+            }) generatedFiles
+          );
 
-          # The committed theme.css must be exactly what the SCSS compiles to.
-          # Obsidian loads theme.css straight from the repository.
-          theme-css-up-to-date = pkgs.runCommand "theme-css-up-to-date" { } ''
-            if ! diff -u ${./theme.css} ${self.packages.${system}.theme}/theme.css \
-              || ! diff -u ${./snippets/adwaita-rounded-corners.css} \
-                ${self.packages.${system}.theme.snippet}/adwaita-rounded-corners.css; then
-              echo >&2
-              echo "theme.css or snippets/ are out of date with src/." >&2
-              echo "Run 'just css' or 'nix run .#update-css' and commit the result." >&2
-              exit 1
-            fi
-            touch $out
-          '';
+          # Obsidian loads theme.css straight from the repository
+          theme-css-up-to-date = upToDate "theme-css-up-to-date" "make" [
+            {
+              file = "theme.css";
+              built = "${theme}/theme.css";
+            }
+            {
+              file = "snippets/adwaita-rounded-corners.css";
+              built = "${theme.snippet}/adwaita-rounded-corners.css";
+            }
+          ];
 
-          # Same commands as `just lint`.
-          lint =
-            pkgs.runCommand "lint"
-              {
-                nativeBuildInputs = [
-                  self.packages.${system}.lint-tools
-                  pkgs.shellcheck
-                  pkgs.nixfmt
-                  pkgs.just
-                ];
-              }
-              ''
-                cp -r ${self} src && chmod -R u+w src && cd src
-                # stylelint resolves its config packages from ./node_modules
-                ln -s ${self.packages.${system}.lint-tools}/node_modules node_modules
-                export HOME=$TMPDIR
-                stylelint 'src/**/*.scss'
-                prettier --check .
-                shellcheck scripts/*.sh
-                nixfmt --check flake.nix nix/*.nix
-                just --fmt --check --unstable
-                touch $out
+          # docs/options.md from the Style Settings in src/theme.scss
+          docs-up-to-date = upToDate "docs-up-to-date" "make" [
+            {
+              file = "docs/options.md";
+              built = pkgs.runCommand "options.md" { nativeBuildInputs = [ pkgs.python3 ]; } ''
+                python3 ${./scripts/gen-options-doc.py} ${./src/theme.scss} > $out
               '';
+            }
+          ];
+
+          # make lint
+          lint = pkgs.runCommand "lint" { nativeBuildInputs = lintTools system pkgs; } ''
+            cp -r ${self} src && chmod -R u+w src && cd src
+            # stylelint resolves its config packages from ./node_modules
+            ln -s ${self.packages.${system}.node-tools}/node_modules node_modules
+            export HOME=$TMPDIR
+            make lint
+            touch $out
+          '';
 
           manifest = pkgs.runCommand "manifest" { nativeBuildInputs = [ pkgs.jq ]; } ''
             jq -e '
@@ -352,18 +374,14 @@
       # Home Manager module, extends programs.obsidian (see nix/home-manager.nix)
       homeModules.default = import ./nix/home-manager.nix self;
 
+      # `nix develop`: everything the Makefile needs
       devShells = forAllSystems (
         system: pkgs: {
           default = pkgs.mkShell {
-            packages = with pkgs; [
-              just
-              watchexec
-              dart-sass
-              jq
-              shellcheck
-              nixfmt
-              self.packages.${system}.lint-tools
-            ];
+            packages = tools system pkgs;
+            env = upstreamEnv pkgs // demoEnv system pkgs;
+            # stylelint resolves its config packages from ./node_modules
+            shellHook = "ln -sfn $NODE_PATH node_modules";
           };
         }
       );

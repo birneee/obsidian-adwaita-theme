@@ -12,10 +12,15 @@
 // default layout (used by obsidian-compat.sh).
 // With --desktop, it only takes screenshots of whole windows in a real GNOME
 // Shell, next to GNOME Text Editor: rounded corners, shadows and the focused
-// and unfocused window (run it in scripts/gnome-session.sh, or use
-// `nix run .#gnome-screenshots`, which also patches Obsidian for transparency).
+// and unfocused window (run it in scripts/gnome-session.sh: `make
+// gnome-screenshots`, which also uses the Obsidian patched for transparency).
+// With --demo, it opens the Showcase note for trying the theme by hand and
+// reloads the theme when theme.css changes, until Obsidian is closed
+// (`make demo`; `make demo-nested`: in a GNOME Shell window). --plugin <dir>
+// (repeatable) installs and enables community plugins: `make demo` adds GNOME
+// Integration (the desktop's accent color) and Style Settings (the options).
 //
-// Run it inside an X server (e.g. `xvfb-run`), or use `nix run .#screenshots`,
+// Run it inside an X server (e.g. `xvfb-run`), or use `make screenshots`,
 // which provides Obsidian, Xvfb and fonts. It copies tests/vault to a temporary
 // directory, installs the current theme.css into it, starts Obsidian with an
 // isolated config directory and remote debugging, and drives it with
@@ -26,16 +31,20 @@ import {
   cpSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   rmSync,
+  unwatchFile,
+  watchFile,
   writeFileSync,
 } from "node:fs";
+import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { createRequire } from "node:module";
 
-// require() honors NODE_PATH, so `nix run .#screenshots` can provide
+// require() honors NODE_PATH, so `nix develop` (make screenshots) can provide
 // playwright-core without a node_modules folder in the repository.
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright-core");
@@ -53,10 +62,13 @@ const { values: args } = parseArgs({
     // GNOME's default wallpaper, light.jpg and dark.jpg (set by Nix)
     wallpaper: { type: "string", default: process.env.WALLPAPER },
     desktop: { type: "boolean", default: false },
+    demo: { type: "boolean", default: false },
     snippet: {
       type: "string",
       default: "snippets/adwaita-rounded-corners.css",
     },
+    // --demo only: community plugin folders to install and enable
+    plugin: { type: "string", multiple: true, default: [] },
     "text-editor": { type: "string", default: "gnome-text-editor" },
   },
 });
@@ -66,11 +78,30 @@ const out = resolve(args.out);
 const width = 1200;
 const height = 720;
 
-// Scenarios: classes are body classes, like the GNOME Integration plugin's.
+// Scenarios: classes and vars on body, like the GNOME Integration plugin's.
 const scenarios = [
   { name: "overview" },
   { name: "sidebar-collapsed", collapseLeft: true },
-  { name: "window-buttons-left", classes: ["gnome-window-buttons-left"] },
+  // like the GNOME Integration plugin with GNOME's "close,minimize,maximize:"
+  {
+    name: "window-buttons-left",
+    classes: ["gnome-window-buttons-left"],
+    vars: {
+      "--gnome-window-button-close-order": 0,
+      "--gnome-window-button-minimize-order": 1,
+      "--gnome-window-button-maximize-order": 2,
+    },
+  },
+  {
+    name: "window-buttons-left-collapsed",
+    classes: ["gnome-window-buttons-left"],
+    vars: {
+      "--gnome-window-button-close-order": 0,
+      "--gnome-window-button-minimize-order": 1,
+      "--gnome-window-button-maximize-order": 2,
+    },
+    collapseLeft: true,
+  },
   // tiling: back/forward and tab bars must work in every pane
   { name: "split-side-by-side", layout: "vertical" },
   { name: "split-stacked", layout: "horizontal" },
@@ -96,8 +127,18 @@ const filmstrips = [
 const filmstripClip = { x: 0, y: 0, width: 600, height: 300 };
 const filmstripStepMs = 35;
 
+// wait until Obsidian has applied a change: fonts loaded, two frames painted
+async function settle(page) {
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise((r) =>
+      requestAnimationFrame(() => requestAnimationFrame(r)),
+    );
+  });
+}
+
 // put PNG buffers side by side
-function hstack(buffers, gap = 4) {
+function joinHorizontally(buffers, gap = 4) {
   const imgs = buffers.map((b) => PNG.sync.read(b));
   const w = imgs.reduce((a, i) => a + i.width, 0) + gap * (imgs.length - 1);
   const h = Math.max(...imgs.map((i) => i.height));
@@ -117,7 +158,7 @@ async function filmstrip(page, cdp, collapsed) {
       c ? app.workspace.leftSplit.collapse() : app.workspace.leftSplit.expand(),
     collapsed,
   );
-  await page.waitForTimeout(800);
+  await page.waitForTimeout(800); // the sidebar layout settles over several frames
   await page.mouse.move(width / 2, height - 1); // no hover, no tooltip
   await cdp.send("Animation.enable");
   await cdp.send("Animation.setPlaybackRate", { playbackRate: 0 });
@@ -169,7 +210,7 @@ async function filmstrip(page, cdp, collapsed) {
   await cdp.send("Animation.disable");
   await page.evaluate(() => app.workspace.leftSplit.expand());
   await page.waitForTimeout(500);
-  return hstack(frames);
+  return joinHorizontally(frames);
 }
 
 // README feature comparisons: Obsidian's default theme above, Adwaita below.
@@ -187,24 +228,17 @@ const comparisons = [
 
 // Animations recorded as short MP4 clips (light scheme, animations on).
 const clips = [
-  {
-    name: "sidebar-left",
+  // collapse and expand each sidebar
+  ...["left", "right"].map((side) => ({
+    name: `sidebar-${side}`,
     async run(page) {
-      await page.click(".sidebar-toggle-button.mod-left .clickable-icon");
-      await page.waitForTimeout(1200);
-      await page.click(".sidebar-toggle-button.mod-left .clickable-icon");
-      await page.waitForTimeout(1200);
+      const toggle = `.sidebar-toggle-button.mod-${side} .clickable-icon`;
+      for (let i = 0; i < 2; i++) {
+        await page.click(toggle);
+        await page.waitForTimeout(1200);
+      }
     },
-  },
-  {
-    name: "sidebar-right",
-    async run(page) {
-      await page.click(".sidebar-toggle-button.mod-right .clickable-icon");
-      await page.waitForTimeout(1200);
-      await page.click(".sidebar-toggle-button.mod-right .clickable-icon");
-      await page.waitForTimeout(1200);
-    },
-  },
+  })),
   {
     name: "tabs",
     async run(page) {
@@ -238,7 +272,7 @@ const clips = [
 ];
 
 // stack PNG buffers vertically with a gap
-function stack(buffers, gap = 16) {
+function joinVertically(buffers, gap = 16) {
   const imgs = buffers.map((b) => PNG.sync.read(b));
   const w = Math.max(...imgs.map((i) => i.width));
   const h = imgs.reduce((a, i) => a + i.height, 0) + gap * (imgs.length - 1);
@@ -255,7 +289,7 @@ function stack(buffers, gap = 16) {
 // screenshot via CDP, rendered at `scale` (sharp, not upscaled)
 async function capture(page, cdp, clip, scale, viewport = { width, height }) {
   await page.setViewportSize(viewport);
-  await page.waitForTimeout(500);
+  await settle(page);
   try {
     const { data } = await cdp.send("Page.captureScreenshot", {
       format: "png",
@@ -264,7 +298,7 @@ async function capture(page, cdp, clip, scale, viewport = { width, height }) {
     return Buffer.from(data, "base64");
   } finally {
     await page.setViewportSize({ width, height });
-    await page.waitForTimeout(300);
+    await settle(page);
   }
 }
 
@@ -318,28 +352,38 @@ async function setScene(
   {
     scheme = "light",
     classes = [],
+    vars = {},
     theme = "Adwaita",
     collapseLeft = false,
     focusWelcome = true,
   } = {},
 ) {
-  await page.evaluate(
-    ({ scheme, classes, theme, collapseLeft, focusWelcome }) => {
-      if (app.customCss.theme !== theme) app.customCss.setTheme(theme);
+  const slow = await page.evaluate(
+    ({ scheme, classes, vars, theme, collapseLeft, focusWelcome }) => {
+      const themeChanged = app.customCss.theme !== theme;
+      if (themeChanged) app.customCss.setTheme(theme);
       app.changeTheme(scheme === "dark" ? "obsidian" : "moonstone");
       // the theme's options and the GNOME Integration plugin's classes
       for (const c of [...document.body.classList])
         if (/^(adwaita|gnome)-/.test(c)) document.body.classList.remove(c);
       for (const c of classes) document.body.classList.add(c);
+      for (const v of [...document.body.style])
+        if (v.startsWith("--gnome-")) document.body.style.removeProperty(v);
+      for (const [v, value] of Object.entries(vars))
+        document.body.style.setProperty(v, value);
+      const sidebarChanged = app.workspace.leftSplit.collapsed !== collapseLeft;
       if (collapseLeft) app.workspace.leftSplit.collapse();
       else app.workspace.leftSplit.expand();
       const welcome = app.workspace.getLeafById("welcome");
       if (welcome && focusWelcome)
         app.workspace.setActiveLeaf(welcome, { focus: true });
+      return themeChanged || sidebarChanged;
     },
-    { scheme, classes, theme, collapseLeft, focusWelcome },
+    { scheme, classes, vars, theme, collapseLeft, focusWelcome },
   );
-  await page.waitForTimeout(800);
+  // a theme loads and the sidebar lays out over several frames
+  if (slow) await page.waitForTimeout(800);
+  else await settle(page);
 }
 
 async function record(page, cdp, file, run) {
@@ -404,7 +448,7 @@ async function record(page, cdp, file, run) {
   if (r.status !== 0) throw new Error(`ffmpeg failed for ${file}`);
 }
 
-function setup() {
+function setupVault() {
   const tmp = mkdtempSync(join(tmpdir(), "obsidian-adwaita-"));
   const vault = join(tmp, "vault");
   cpSync(join(repo, "tests/vault"), vault, { recursive: true });
@@ -469,8 +513,7 @@ async function placeWindow({ id, rect }, focus) {
   throw new Error(`no window ${id}`);
 }
 
-async function desktop(page, tmp, vault) {
-  mkdirSync(out, { recursive: true });
+async function enableSnippet(page, vault) {
   const snippets = join(vault, ".obsidian/snippets");
   mkdirSync(snippets, { recursive: true });
   cpSync(resolve(args.snippet), join(snippets, "adwaita-rounded-corners.css"));
@@ -478,6 +521,52 @@ async function desktop(page, tmp, vault) {
     await app.customCss.readSnippets();
     app.customCss.setCssEnabledStatus("adwaita-rounded-corners", true);
   });
+}
+
+async function enablePlugins(page, vault, dirs) {
+  const ids = dirs.map((dir) => {
+    const { id } = JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8"));
+    // copy the contents, not the read-only modes of the Nix store: Obsidian writes data.json
+    const target = join(vault, ".obsidian/plugins", id);
+    mkdirSync(target, { recursive: true });
+    for (const file of readdirSync(dir))
+      writeFileSync(join(target, file), readFileSync(join(dir, file)));
+    return id;
+  });
+  await page.evaluate(async (ids) => {
+    await app.plugins.setEnable(true);
+    await app.plugins.loadManifests();
+    for (const id of ids) await app.plugins.enablePluginAndSave(id);
+  }, ids);
+}
+
+// --demo: the Showcase note, the theme reloaded on every change of theme.css
+async function demo(page, vault, obsidian) {
+  await enableSnippet(page, vault);
+  await enablePlugins(page, vault, args.plugin);
+  // right after startup Obsidian may still restore the workspace: retry
+  await page.waitForFunction(
+    async () => {
+      await app.workspace.openLinkText("Showcase", "");
+      return app.workspace.getActiveFile()?.path === "Showcase.md";
+    },
+    null,
+    { polling: 1000, timeout: 30000 },
+  );
+  const theme = join(vault, ".obsidian/themes/Adwaita/theme.css");
+  watchFile(resolve(args.css), { interval: 500 }, async () => {
+    cpSync(resolve(args.css), theme);
+    await page.evaluate(() => app.customCss.reloadTheme());
+    console.log("reloaded theme.css");
+  });
+  console.log("Obsidian is running; close it to end the demo");
+  await new Promise((r) => obsidian.on("exit", r));
+  unwatchFile(resolve(args.css)); // it would keep node running
+}
+
+async function desktopScreenshots(page, tmp, vault) {
+  mkdirSync(out, { recursive: true });
+  await enableSnippet(page, vault);
   for (const scheme of ["light", "dark"]) {
     await setScene(page, { scheme });
     const editor = spawn(args["text-editor"], ["--standalone"], {
@@ -523,8 +612,25 @@ async function waitForDevtools(port, timeoutMs = 60000) {
   throw new Error("Obsidian did not start (no DevTools endpoint)");
 }
 
+// an Obsidian left over from an aborted run would answer instead of ours
+function assertPortFree(port) {
+  return new Promise((ok, fail) => {
+    const server = createServer()
+      .once("error", () =>
+        fail(
+          new Error(
+            `port ${port} is in use: close the Obsidian of an earlier run, or use --port`,
+          ),
+        ),
+      )
+      .once("listening", () => server.close(ok))
+      .listen(port, "127.0.0.1");
+  });
+}
+
 async function main() {
-  const { tmp, vault } = setup();
+  await assertPortFree(args.port);
+  const { tmp, vault } = setupVault();
   const env = {
     ...process.env,
     HOME: tmp,
@@ -535,12 +641,21 @@ async function main() {
     [
       "--no-sandbox",
       "--disable-gpu",
+      // no keyring: a locked one (GNOME's, found over D-Bus) would block Obsidian
+      "--password-store=basic",
       `--remote-debugging-port=${args.port}`,
       `--window-size=${width},${height}`,
       ...(args.desktop ? ["--ozone-platform=wayland"] : []),
+      ...(args.demo ? ["--ozone-platform-hint=auto"] : []),
     ],
     { env, stdio: "ignore" },
   );
+  // Ctrl+C or kill: don't leave Obsidian running
+  for (const signal of ["SIGINT", "SIGTERM"])
+    process.once(signal, () => {
+      obsidian.kill();
+      process.exit(1);
+    });
   try {
     await waitForDevtools(args.port);
     const browser = await chromium.connectOverCDP(
@@ -555,8 +670,14 @@ async function main() {
       if (!page) await new Promise((r) => setTimeout(r, 500));
     }
     if (!page) throw new Error("no Obsidian window found");
-    // in a real desktop the window has that size, don't emulate a viewport
-    if (!args.desktop) await page.setViewportSize({ width, height });
+    // in a real desktop the window has that size and focus, don't emulate them
+    if (!args.desktop && !args.demo) {
+      await page.setViewportSize({ width, height });
+      // without a window manager the focus is random, and Obsidian dims an
+      // unfocused window's header bar
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send("Emulation.setFocusEmulationEnabled", { enabled: true });
+    }
     await page.waitForFunction(
       () =>
         window.app?.workspace?.layoutReady &&
@@ -566,6 +687,12 @@ async function main() {
         timeout: 60000,
       },
     );
+    if (args.demo) {
+      await demo(page, vault, obsidian);
+      await browser.close();
+      return;
+    }
+
     // deterministic rendering: no animations, no blinking caret, no hover
     const noAnimations = await page.addStyleTag({
       content:
@@ -578,7 +705,7 @@ async function main() {
     await page.mouse.move(width / 2, height - 1);
 
     if (args.desktop) {
-      await desktop(page, tmp, vault);
+      await desktopScreenshots(page, tmp, vault);
       await browser.close();
       return;
     }
@@ -588,7 +715,7 @@ async function main() {
     if (args.selectors) {
       await setScene(page, { scheme: "light" });
       await page.evaluate(() => app.workspace.rightSplit.expand());
-      await page.waitForTimeout(800);
+      await settle(page);
       const result = await page.evaluate(() => {
         const sheet = [...document.styleSheets].find(
           (s) =>
@@ -661,7 +788,7 @@ async function main() {
             });
             for (const l of leaves) l.detach();
           });
-          await page.waitForTimeout(500);
+          await settle(page);
         }
         if (s.name === "overview") {
           for (const c of crops) {
@@ -716,7 +843,7 @@ async function main() {
       for (const [state, apply] of states) {
         await setScene(page, { scheme });
         const reset = await apply();
-        await page.waitForTimeout(300);
+        await settle(page);
         const file = join(out, `header-${state}-${scheme}.png`);
         await page.screenshot({ path: file, clip: header });
         console.log("wrote", file);
@@ -730,7 +857,7 @@ async function main() {
         .locator(".nav-file-title", { hasText: "Second note" })
         .click({ button: "right" });
       await page.locator(".menu .menu-item").nth(1).hover();
-      await page.waitForTimeout(500);
+      await settle(page);
       const menuFile = join(out, `context-menu-${scheme}.png`);
       await page.screenshot({ path: menuFile });
       console.log("wrote", menuFile);
@@ -764,7 +891,7 @@ async function main() {
           shots.push(await capture(page, cdp, c.clip, c.scale));
         }
         const file = join(out, `compare-${c.name}.png`);
-        writeFileSync(file, stack(shots));
+        writeFileSync(file, joinVertically(shots));
         console.log("wrote", file);
       }
 
@@ -828,7 +955,7 @@ async function main() {
         for (const l of leaves.slice(1)) l.detach();
         await leaves[0].setViewState({ type: "empty" });
       });
-      await page.waitForTimeout(800);
+      await page.waitForTimeout(800); // the empty view renders asynchronously
       await page.mouse.move(width / 2, height - 1);
       const file = join(out, `no-document-${scheme}.png`);
       await page.screenshot({ path: file });
@@ -837,9 +964,11 @@ async function main() {
     await browser.close();
   } finally {
     // wait until Obsidian has exited, it still writes its config on shutdown
-    const exited = new Promise((r) => obsidian.once("exit", r));
-    obsidian.kill();
-    await Promise.race([exited, new Promise((r) => setTimeout(r, 5000))]);
+    if (obsidian.exitCode === null && obsidian.signalCode === null) {
+      const exited = new Promise((r) => obsidian.once("exit", r));
+      obsidian.kill();
+      await Promise.race([exited, new Promise((r) => setTimeout(r, 5000))]);
+    }
     rmSync(tmp, {
       recursive: true,
       force: true,

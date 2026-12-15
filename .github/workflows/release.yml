@@ -1,0 +1,43 @@
+# Actions → Release → Run workflow (on main): checks everything that is
+# generated and committed, then tags the version and publishes theme.css and
+# manifest.json with the version's section of CHANGELOG.md as release notes.
+# Nothing is tagged if a step fails.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release, must match manifest.json, e.g. 1.0.0"
+        type: string
+        required: true
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+      - name: Version must match manifest.json
+        run: |
+          manifest="$(jq -r .version manifest.json)"
+          if [ "$manifest" != "$VERSION" ]; then
+            echo "manifest.json has version $manifest, not $VERSION" >&2
+            exit 1
+          fi
+      # theme.css, generated/, docs/options.md, lint
+      - run: nix flake check -L
+      - run: nix develop -c make check-preview
+      - run: make release-notes VERSION="$VERSION" > release-notes.md
+      - run: nix build .#theme
+      - name: Tag and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$VERSION" result/theme.css result/manifest.json \
+            --target "$GITHUB_SHA" --title "$VERSION" --notes-file release-notes.md

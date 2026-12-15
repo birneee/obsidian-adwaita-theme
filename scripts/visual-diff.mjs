@@ -36,6 +36,12 @@ const names = [
   .filter((n) => n.endsWith(".png"))
   .sort();
 
+// the before and after images of a screenshot into the report, if they exist
+function copyToReport(base, b, a) {
+  if (existsSync(b)) copyFileSync(b, join(reportDir, `${base}.before.png`));
+  if (existsSync(a)) copyFileSync(a, join(reportDir, `${base}.after.png`));
+}
+
 const results = [];
 for (const name of names) {
   const b = join(beforeDir, name);
@@ -47,16 +53,14 @@ for (const name of names) {
       status: existsSync(a) ? "new" : "removed",
       ratio: 1,
     });
-    if (existsSync(a)) copyFileSync(a, join(reportDir, `${base}.after.png`));
-    if (existsSync(b)) copyFileSync(b, join(reportDir, `${base}.before.png`));
+    copyToReport(base, b, a);
     continue;
   }
   const before = PNG.sync.read(readFileSync(b));
   const after = PNG.sync.read(readFileSync(a));
   if (before.width !== after.width || before.height !== after.height) {
     results.push({ name: base, status: "size changed", ratio: 1 });
-    copyFileSync(b, join(reportDir, `${base}.before.png`));
-    copyFileSync(a, join(reportDir, `${base}.after.png`));
+    copyToReport(base, b, a);
     continue;
   }
   const { width, height } = before;
@@ -72,15 +76,14 @@ for (const name of names) {
   const ratio = changed / (width * height);
   const status = changed > 0 ? "changed" : "same";
   if (status === "changed") {
-    copyFileSync(b, join(reportDir, `${base}.before.png`));
-    copyFileSync(a, join(reportDir, `${base}.after.png`));
+    copyToReport(base, b, a);
     writeFileSync(join(reportDir, `${base}.diff.png`), PNG.sync.write(diff));
   }
   results.push({ name: base, status, ratio });
 }
 
 const changed = results.filter((r) => r.status !== "same");
-const pct = (r) => `${(r.ratio * 100).toFixed(2)} %`;
+const percentChanged = (r) => `${(r.ratio * 100).toFixed(2)} %`;
 
 const md = [
   `## Visual diff: ${changed.length} of ${results.length} screenshots changed`,
@@ -89,14 +92,16 @@ const md = [
     ? [
         "| Screenshot | Status | Pixels changed |",
         "| --- | --- | --- |",
-        ...changed.map((r) => `| ${r.name} | ${r.status} | ${pct(r)} |`),
+        ...changed.map(
+          (r) => `| ${r.name} | ${r.status} | ${percentChanged(r)} |`,
+        ),
       ]
     : ["No visual changes."]),
   "",
 ].join("\n");
 writeFileSync(join(reportDir, "summary.md"), md);
 
-const img = (f) =>
+const imageTag = (f) =>
   existsSync(join(reportDir, f))
     ? `<img src="${f}" loading="lazy">`
     : "<p>–</p>";
@@ -115,11 +120,13 @@ const html = `<!doctype html>
 ${changed.length ? "" : "<p>No visual changes.</p>"}
 ${changed
   .map(
-    (r) => `<h2>${r.name} <small>(${r.status}, ${pct(r)})</small></h2>
+    (
+      r,
+    ) => `<h2>${r.name} <small>(${r.status}, ${percentChanged(r)})</small></h2>
 <div class="row">
-  <figure><figcaption>before</figcaption>${img(`${r.name}.before.png`)}</figure>
-  <figure><figcaption>after</figcaption>${img(`${r.name}.after.png`)}</figure>
-  <figure><figcaption>diff</figcaption>${img(`${r.name}.diff.png`)}</figure>
+  <figure><figcaption>before</figcaption>${imageTag(`${r.name}.before.png`)}</figure>
+  <figure><figcaption>after</figcaption>${imageTag(`${r.name}.after.png`)}</figure>
+  <figure><figcaption>diff</figcaption>${imageTag(`${r.name}.diff.png`)}</figure>
 </div>`,
   )
   .join("\n")}

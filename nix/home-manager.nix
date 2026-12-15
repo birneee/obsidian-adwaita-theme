@@ -40,12 +40,6 @@ in
     })
 
     (lib.mkIf cfg.roundedCorners.enable {
-      assertions = [
-        {
-          assertion = pkgs.stdenv.hostPlatform.isLinux;
-          message = "programs.obsidian.roundedCorners is only supported on Linux.";
-        }
-      ];
       programs.obsidian.package = lib.mkDefault (pkgs.callPackage ./transparent-obsidian.nix { });
       programs.obsidian.defaultSettings.cssSnippets = [
         {

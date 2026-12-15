@@ -1,7 +1,8 @@
 /build
-node_modules/
+# a symlink from nix develop
+node_modules
 result
 .direnv/
-# built by `just screenshots`, published to the media branch by CI
+# built by `make screenshots`, published to the media branch by CI
 /generated/screenshots/
 /generated/videos/

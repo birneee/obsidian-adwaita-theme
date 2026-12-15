@@ -11,6 +11,8 @@ Add both flakes to your `flake.nix`:
     obsidian-adwaita-theme.inputs.nixpkgs.follows = "nixpkgs";
     obsidian-gnome-integration.url = "github:birneee/obsidian-gnome-integration";
     obsidian-gnome-integration.inputs.nixpkgs.follows = "nixpkgs";
+    # the theme's demo uses the plugin too: one version for both
+    obsidian-adwaita-theme.inputs.obsidian-gnome-integration.follows = "obsidian-gnome-integration";
   };
 }
 ```
@@ -28,6 +30,8 @@ In your Home Manager configuration (pass `inputs` with `extraSpecialArgs`, or `h
     roundedCorners.enable = true; # patch Obsidian for a transparent window
     defaultSettings.communityPlugins = [
       inputs.obsidian-gnome-integration.packages.${pkgs.stdenv.hostPlatform.system}.default
+      # optional: the theme's options in Obsidian's settings
+      inputs.obsidian-adwaita-theme.packages.${pkgs.stdenv.hostPlatform.system}.style-settings
     ];
     # Home Manager only sets up the vaults listed here (path relative to your home)
     vaults.notes.target = "Notes";
@@ -41,4 +45,4 @@ Notes:
 
 - `roundedCorners` changes two lines in Obsidian's `main.js` (`nix/transparent-obsidian.nix`); the build fails if a new Obsidian version changed that code. Turn off Obsidian's automatic updates, an updated app would replace the patch.
 - Home Manager writes the theme, snippet and plugin settings when the vault is created; settings you change in Obsidian later stay yours.
-- [Style Settings](https://github.com/mgmeyers/obsidian-style-settings) isn't packaged in nixpkgs; install it from within Obsidian if you want the [options](options.md).
+- [Style Settings](https://github.com/mgmeyers/obsidian-style-settings) isn't in nixpkgs; the theme's flake packages it (`style-settings`, from its GitHub release) for the [options](options.md).

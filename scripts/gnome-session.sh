@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
 # Run a command in a headless GNOME Shell (Wayland, virtual monitor, no GPU):
 #   scripts/gnome-session.sh node scripts/screenshots.mjs --desktop
+# With GNOME_DEVKIT=1 the session is shown in a window (mutter's development
+# kit, over PipeWire) to try things with the mouse: `make demo-nested`.
 # The session mode in tests/gnome-shell enables a test extension that allows
 # org.gnome.Shell.Screenshot and org.gnome.Shell.Eval over D-Bus, so the command
 # can take screenshots with the real compositor (shadows, rounded corners,
-# focus) and place windows. `nix run .#gnome-screenshots` provides everything.
+# focus) and place windows. `make gnome-screenshots` and `make demo-nested` in
+# `nix develop` provide everything.
 set -euo pipefail
 
 repo=$(cd "$(dirname "$0")/.." && pwd)
@@ -36,10 +39,18 @@ done
 export DBUS_SESSION_BUS_ADDRESS=unix:path=$XDG_RUNTIME_DIR/bus
 export DBUS_SYSTEM_BUS_ADDRESS=unix:path=$XDG_RUNTIME_DIR/system_bus
 
+if [ -n "${GNOME_DEVKIT:-}" ]; then
+  pipewire 2>/dev/null &
+  wireplumber 2>/dev/null &
+  display=(--devkit)
+else
+  display=(--headless --virtual-monitor "${GNOME_MONITOR:-1920x1080}")
+fi
+
 mkdir "$XDG_RUNTIME_DIR/share"
 ln -s "$repo/tests/gnome-shell" "$XDG_RUNTIME_DIR/share/gnome-shell"
 XDG_DATA_DIRS="$XDG_RUNTIME_DIR/share${XDG_DATA_DIRS:+:$XDG_DATA_DIRS}" \
-  gnome-shell --headless --wayland --no-x11 --virtual-monitor "${GNOME_MONITOR:-1920x1080}" \
+  gnome-shell --wayland --no-x11 "${display[@]}" \
   --mode=obsidian-adwaita-test >"$XDG_RUNTIME_DIR/gnome-shell.log" 2>&1 &
 
 for _ in $(seq 120); do

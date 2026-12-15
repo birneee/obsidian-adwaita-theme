@@ -9,13 +9,14 @@ settings:
         type: class-toggle
 */
 
-// generated from the pinned libadwaita / adwaita-icon-theme (just generate)
 @use 'sass:color';
 @use 'sass:list';
 @use 'sass:math';
 @use 'sass:meta';
 @use 'sass:string';
-@use '../generated/adw_icons';
+
+// generated from the pinned libadwaita / adwaita-icon-theme (make generate)
+@use '../generated/adwaita_icons';
 @use '../generated/adwaita_colors' as *;
 @use '../generated/adwaita_metrics' as *;
 

@@ -1,0 +1,22 @@
+name: Bug report
+description: Something looks wrong or doesn't work
+body:
+  - type: textarea
+    attributes:
+      label: What happens?
+      description: A screenshot helps a lot.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Obsidian version
+      placeholder: "1.15.1"
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Desktop
+      placeholder: "GNOME 51 on Fedora 45"
+  - type: input
+    attributes:
+      label: Other themes, snippets or plugins that change the look

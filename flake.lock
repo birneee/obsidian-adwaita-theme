@@ -36,10 +36,31 @@
         "type": "github"
       }
     },
+    "obsidian-gnome-integration": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797497800,
+        "narHash": "sha256-7RbwkDYfay6Eyczoxieg/t74i0NEKRCovY6+GQoX2j8=",
+        "owner": "birneee",
+        "repo": "obsidian-gnome-integration",
+        "rev": "76c60e316c10b6b404c18c9cb3a6860f3fda928f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "birneee",
+        "repo": "obsidian-gnome-integration",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "home-manager": "home-manager",
-        "nixpkgs": "nixpkgs"
+        "nixpkgs": "nixpkgs",
+        "obsidian-gnome-integration": "obsidian-gnome-integration"
       }
     }
   },
