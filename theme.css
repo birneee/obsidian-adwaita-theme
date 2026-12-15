@@ -8,42 +8,6 @@ settings:
         title: Apply on all platforms
         description: By default the Adwaita style is only applied on Linux, so a vault synced to Windows or macOS keeps the native look there.
         type: class-toggle
-    -
-        id: adwaita-headerbar-classic
-        title: Classic header bar
-        description: Color the header bar instead of the sidebar, like the theme did before version 1.0.
-        type: class-toggle
-    -
-        title: Window Buttons
-        type: heading
-        level: 2
-        collapsed: false
-    -
-        id: adwaita-window-buttons-left
-        title: Window buttons on the left
-        description: Match GNOME's button layout "close,minimize,maximize:" (the theme can't read the GNOME setting).
-        type: class-toggle
-    -
-        id: adwaita-window-button-minimize-hide
-        title: Hide minimize button
-        type: class-toggle
-    -
-        id: adwaita-window-button-maximize-hide
-        title: Hide maximize button
-        type: class-toggle
-    -
-        id: adwaita-window-button-close-hide
-        title: Hide close button
-        type: class-toggle
-    -
-        title: Tabs
-        type: heading
-        level: 2
-        collapsed: false
-    -
-        id: adwaita-tabs-short
-        title: Short
-        type: class-toggle
 */
 :root {
   --adwaita-icon-document-new-symbolic: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNnB4IiBoZWlnaHQ9IjE2cHgiIHZpZXdCb3g9IjAgMCAxNiAxNiI+PHBhdGggZmlsbD0iIzJlMzQzNiIgZD0iTTQgMEMyLjM1NTQ2OSAwIDEgMS4zNTU0NjkgMSAzdjEwYzAgMS42NDQ1MzEgMS4zNTU0NjkgMyAzIDNoM2MuNTUwNzgxIDAgMS0uNDQ5MjE5IDEtMXMtLjQ0OTIxOS0xLTEtMUg0Yy0uNTcwMzEyIDAtMS0uNDI5Njg4LTEtMVYzYzAtLjU3MDMxMi40Mjk2ODgtMSAxLTFoNS41ODU5MzhMMTMgNS40MTQwNjJWNmMwIC41NTA3ODEuNDQ5MjE5IDEgMSAxczEtLjQ0OTIxOSAxLTFWNWMwLS4yNjU2MjUtLjEwNTQ2OS0uNTE5NTMxLS4yOTI5NjktLjcwNzAzMWwtNC00QzEwLjUxOTUzMS4xMDU0NjkgMTAuMjY1NjI1IDAgMTAgMHptNyA4djNIOHYyaDN2M2gydi0zaDN2LTJoLTNWOHptMCAwIi8+PC9zdmc+");
@@ -219,8 +183,6 @@ body.theme-light {
 body.mod-linux,
 body.adwaita-all-platforms {
   --file-header-justify: center;
-  --titlebar-background: var(--adwaita-headerbar-backdrop-color);
-  --titlebar-background-focused: var(--adwaita-headerbar-bg-color);
   --titlebar-text-color-focused: var(--adwaita-headerbar-fg-color);
   --text-normal: var(--adwaita-view-fg-color);
 }
@@ -249,110 +211,113 @@ body.mod-linux .titlebar-button.mod-logo:hover,
 body.adwaita-all-platforms .titlebar-button.mod-logo:hover {
   background-color: inherit;
 }
-body.mod-linux.adwaita-headerbar-classic.is-focused .sidebar-toggle-button,
-body.mod-linux.adwaita-headerbar-classic.is-focused .workspace-tabs.mod-top,
-body.adwaita-all-platforms.adwaita-headerbar-classic.is-focused .sidebar-toggle-button,
-body.adwaita-all-platforms.adwaita-headerbar-classic.is-focused .workspace-tabs.mod-top {
-  --tab-container-background: var(--titlebar-background-focused);
-  --sidebar-tab-container-background: var(--titlebar-background-focused);
+
+body.mod-linux,
+body.adwaita-all-platforms {
+  --accent-h: 213;
+  --accent-s: 76%;
+  --accent-l: 55%;
 }
-body.mod-linux.adwaita-headerbar-classic.is-focused .workspace-ribbon.mod-primary,
-body.adwaita-all-platforms.adwaita-headerbar-classic.is-focused .workspace-ribbon.mod-primary {
-  --titlebar-background: var(--titlebar-background-focused);
+body.mod-linux.gnome-accent,
+body.adwaita-all-platforms.gnome-accent {
+  --accent-h: var(--gnome-accent-h) !important;
+  --accent-s: var(--gnome-accent-s) !important;
+  --accent-l: var(--gnome-accent-l) !important;
+  --text-on-accent: white !important;
 }
 
-body.mod-linux:not(.adwaita-headerbar-classic),
-body.adwaita-all-platforms:not(.adwaita-headerbar-classic) {
+body.mod-linux,
+body.adwaita-all-platforms {
   --background-primary: var(--adwaita-view-bg-color);
   --titlebar-background: var(--adwaita-view-bg-color);
   --titlebar-background-focused: var(--adwaita-view-bg-color);
   --sidebar-background: var(--adwaita-sidebar-backdrop-color);
   --sidebar-border-color: var(--adwaita-sidebar-border-color);
 }
-body.mod-linux:not(.adwaita-headerbar-classic).is-focused,
-body.adwaita-all-platforms:not(.adwaita-headerbar-classic).is-focused {
+body.mod-linux.is-focused,
+body.adwaita-all-platforms.is-focused {
   --sidebar-background: var(--adwaita-sidebar-bg-color);
 }
-body.mod-linux:not(.adwaita-headerbar-classic) .mod-root .workspace-tabs,
-body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .mod-root .workspace-tabs {
+body.mod-linux .mod-root .workspace-tabs,
+body.adwaita-all-platforms .mod-root .workspace-tabs {
   --tab-container-background: var(--background-primary);
   --tab-outline-color: var(--background-primary);
 }
-body.mod-linux:not(.adwaita-headerbar-classic) .workspace .workspace-ribbon,
-body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .workspace-ribbon {
-  border-color: var(--sidebar-background);
+body.mod-linux .workspace .workspace-ribbon,
+body.adwaita-all-platforms .workspace .workspace-ribbon {
+  border-color: transparent;
 }
-body.mod-linux:not(.adwaita-headerbar-classic) .workspace .workspace-ribbon::before,
-body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .workspace-ribbon::before {
+body.mod-linux .workspace .workspace-ribbon::before,
+body.adwaita-all-platforms .workspace .workspace-ribbon::before {
   background-color: inherit;
-  border-color: var(--sidebar-background);
+  border-color: transparent;
 }
-body.mod-linux:not(.adwaita-headerbar-classic) .workspace:not(.is-left-sidedock-open) .side-dock-ribbon,
-body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace:not(.is-left-sidedock-open) .side-dock-ribbon {
+body.mod-linux .workspace:not(.is-left-sidedock-open) .side-dock-ribbon,
+body.adwaita-all-platforms .workspace:not(.is-left-sidedock-open) .side-dock-ribbon {
   --sidebar-background: var(--adwaita-view-bg-color);
 }
-body.mod-linux:not(.adwaita-headerbar-classic) .workspace .side-dock-ribbon,
-body.mod-linux:not(.adwaita-headerbar-classic) .workspace .mod-sidedock,
-body.mod-linux:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .mod-top,
-body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .side-dock-ribbon,
-body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .mod-sidedock,
-body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .mod-top {
+body.mod-linux .workspace .side-dock-ribbon,
+body.mod-linux .workspace .mod-sidedock,
+body.mod-linux .workspace .mod-sidedock .mod-top,
+body.adwaita-all-platforms .workspace .side-dock-ribbon,
+body.adwaita-all-platforms .workspace .mod-sidedock,
+body.adwaita-all-platforms .workspace .mod-sidedock .mod-top {
   --tab-container-background: var(--sidebar-background);
   background-color: var(--sidebar-background) !important;
   border-right: none;
 }
-body.mod-linux:not(.adwaita-headerbar-classic) .workspace .side-dock-ribbon .workspace-tab-header-container,
-body.mod-linux:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .workspace-tab-header-container,
-body.mod-linux:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .mod-top .workspace-tab-header-container,
-body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .side-dock-ribbon .workspace-tab-header-container,
-body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .workspace-tab-header-container,
-body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .mod-top .workspace-tab-header-container {
+body.mod-linux .workspace .side-dock-ribbon .workspace-tab-header-container,
+body.mod-linux .workspace .mod-sidedock .workspace-tab-header-container,
+body.mod-linux .workspace .mod-sidedock .mod-top .workspace-tab-header-container,
+body.adwaita-all-platforms .workspace .side-dock-ribbon .workspace-tab-header-container,
+body.adwaita-all-platforms .workspace .mod-sidedock .workspace-tab-header-container,
+body.adwaita-all-platforms .workspace .mod-sidedock .mod-top .workspace-tab-header-container {
   background-color: inherit;
   border-bottom-color: var(--sidebar-background);
 }
-body.mod-linux:not(.adwaita-headerbar-classic) .workspace .side-dock-ribbon .workspace-sidedock-vault-profile,
-body.mod-linux:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .workspace-sidedock-vault-profile,
-body.mod-linux:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .mod-top .workspace-sidedock-vault-profile,
-body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .side-dock-ribbon .workspace-sidedock-vault-profile,
-body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .workspace-sidedock-vault-profile,
-body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .mod-top .workspace-sidedock-vault-profile {
+body.mod-linux .workspace .side-dock-ribbon .workspace-sidedock-vault-profile,
+body.mod-linux .workspace .mod-sidedock .workspace-sidedock-vault-profile,
+body.mod-linux .workspace .mod-sidedock .mod-top .workspace-sidedock-vault-profile,
+body.adwaita-all-platforms .workspace .side-dock-ribbon .workspace-sidedock-vault-profile,
+body.adwaita-all-platforms .workspace .mod-sidedock .workspace-sidedock-vault-profile,
+body.adwaita-all-platforms .workspace .mod-sidedock .mod-top .workspace-sidedock-vault-profile {
   background-color: inherit;
   border-top-color: var(--sidebar-background);
 }
-body.mod-linux:not(.adwaita-headerbar-classic) .workspace .side-dock-ribbon .workspace-leaf,
-body.mod-linux:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .workspace-leaf,
-body.mod-linux:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .mod-top .workspace-leaf,
-body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .side-dock-ribbon .workspace-leaf,
-body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .workspace-leaf,
-body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .mod-top .workspace-leaf {
+body.mod-linux .workspace .side-dock-ribbon .workspace-leaf,
+body.mod-linux .workspace .mod-sidedock .workspace-leaf,
+body.mod-linux .workspace .mod-sidedock .mod-top .workspace-leaf,
+body.adwaita-all-platforms .workspace .side-dock-ribbon .workspace-leaf,
+body.adwaita-all-platforms .workspace .mod-sidedock .workspace-leaf,
+body.adwaita-all-platforms .workspace .mod-sidedock .mod-top .workspace-leaf {
   background-color: inherit;
 }
-body.mod-linux:not(.adwaita-headerbar-classic) .workspace .side-dock-ribbon .workspace-tabs > hr.workspace-leaf-resize-handle,
-body.mod-linux:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .workspace-tabs > hr.workspace-leaf-resize-handle,
-body.mod-linux:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .mod-top .workspace-tabs > hr.workspace-leaf-resize-handle,
-body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .side-dock-ribbon .workspace-tabs > hr.workspace-leaf-resize-handle,
-body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .workspace-tabs > hr.workspace-leaf-resize-handle,
-body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .mod-top .workspace-tabs > hr.workspace-leaf-resize-handle {
+body.mod-linux .workspace .side-dock-ribbon .workspace-tabs > hr.workspace-leaf-resize-handle,
+body.mod-linux .workspace .mod-sidedock .workspace-tabs > hr.workspace-leaf-resize-handle,
+body.mod-linux .workspace .mod-sidedock .mod-top .workspace-tabs > hr.workspace-leaf-resize-handle,
+body.adwaita-all-platforms .workspace .side-dock-ribbon .workspace-tabs > hr.workspace-leaf-resize-handle,
+body.adwaita-all-platforms .workspace .mod-sidedock .workspace-tabs > hr.workspace-leaf-resize-handle,
+body.adwaita-all-platforms .workspace .mod-sidedock .mod-top .workspace-tabs > hr.workspace-leaf-resize-handle {
   border: none;
   display: flex;
   justify-content: center;
   opacity: 0.5;
 }
-body.mod-linux:not(.adwaita-headerbar-classic) .workspace .side-dock-ribbon .workspace-tabs > hr.workspace-leaf-resize-handle:hover,
-body.mod-linux:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .workspace-tabs > hr.workspace-leaf-resize-handle:hover,
-body.mod-linux:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .mod-top .workspace-tabs > hr.workspace-leaf-resize-handle:hover,
-body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .side-dock-ribbon .workspace-tabs > hr.workspace-leaf-resize-handle:hover,
-body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .workspace-tabs > hr.workspace-leaf-resize-handle:hover,
-body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .mod-top .workspace-tabs > hr.workspace-leaf-resize-handle:hover {
+body.mod-linux .workspace .side-dock-ribbon .workspace-tabs > hr.workspace-leaf-resize-handle:hover,
+body.mod-linux .workspace .mod-sidedock .workspace-tabs > hr.workspace-leaf-resize-handle:hover,
+body.mod-linux .workspace .mod-sidedock .mod-top .workspace-tabs > hr.workspace-leaf-resize-handle:hover,
+body.adwaita-all-platforms .workspace .side-dock-ribbon .workspace-tabs > hr.workspace-leaf-resize-handle:hover,
+body.adwaita-all-platforms .workspace .mod-sidedock .workspace-tabs > hr.workspace-leaf-resize-handle:hover,
+body.adwaita-all-platforms .workspace .mod-sidedock .mod-top .workspace-tabs > hr.workspace-leaf-resize-handle:hover {
   background-color: transparent;
   opacity: 1;
 }
-body.mod-linux:not(.adwaita-headerbar-classic) .workspace .side-dock-ribbon .workspace-tabs > hr.workspace-leaf-resize-handle::before,
-body.mod-linux:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .workspace-tabs > hr.workspace-leaf-resize-handle::before,
-body.mod-linux:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .mod-top .workspace-tabs > hr.workspace-leaf-resize-handle::before,
-body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .side-dock-ribbon .workspace-tabs > hr.workspace-leaf-resize-handle::before,
-body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .workspace-tabs > hr.workspace-leaf-resize-handle::before,
-body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .mod-top .workspace-tabs > hr.workspace-leaf-resize-handle::before {
+body.mod-linux .workspace .side-dock-ribbon .workspace-tabs > hr.workspace-leaf-resize-handle::before,
+body.mod-linux .workspace .mod-sidedock .workspace-tabs > hr.workspace-leaf-resize-handle::before,
+body.mod-linux .workspace .mod-sidedock .mod-top .workspace-tabs > hr.workspace-leaf-resize-handle::before,
+body.adwaita-all-platforms .workspace .side-dock-ribbon .workspace-tabs > hr.workspace-leaf-resize-handle::before,
+body.adwaita-all-platforms .workspace .mod-sidedock .workspace-tabs > hr.workspace-leaf-resize-handle::before,
+body.adwaita-all-platforms .workspace .mod-sidedock .mod-top .workspace-tabs > hr.workspace-leaf-resize-handle::before {
   content: "";
   position: absolute;
   height: 2px;
@@ -361,25 +326,25 @@ body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .mod-sided
   background-color: var(--adwaita-sidebar-fg-color);
   opacity: 0.3;
 }
-body.mod-linux:not(.adwaita-headerbar-classic) .workspace .side-dock-ribbon .workspace-tabs:last-child > hr.workspace-leaf-resize-handle,
-body.mod-linux:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .workspace-tabs:last-child > hr.workspace-leaf-resize-handle,
-body.mod-linux:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .mod-top .workspace-tabs:last-child > hr.workspace-leaf-resize-handle,
-body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .side-dock-ribbon .workspace-tabs:last-child > hr.workspace-leaf-resize-handle,
-body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .workspace-tabs:last-child > hr.workspace-leaf-resize-handle,
-body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .mod-top .workspace-tabs:last-child > hr.workspace-leaf-resize-handle {
+body.mod-linux .workspace .side-dock-ribbon .workspace-tabs:last-child > hr.workspace-leaf-resize-handle,
+body.mod-linux .workspace .mod-sidedock .workspace-tabs:last-child > hr.workspace-leaf-resize-handle,
+body.mod-linux .workspace .mod-sidedock .mod-top .workspace-tabs:last-child > hr.workspace-leaf-resize-handle,
+body.adwaita-all-platforms .workspace .side-dock-ribbon .workspace-tabs:last-child > hr.workspace-leaf-resize-handle,
+body.adwaita-all-platforms .workspace .mod-sidedock .workspace-tabs:last-child > hr.workspace-leaf-resize-handle,
+body.adwaita-all-platforms .workspace .mod-sidedock .mod-top .workspace-tabs:last-child > hr.workspace-leaf-resize-handle {
   display: none;
 }
-body.mod-linux:not(.adwaita-headerbar-classic) .workspace .mod-sidedock > hr.workspace-leaf-resize-handle,
-body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .mod-sidedock > hr.workspace-leaf-resize-handle {
+body.mod-linux .workspace .mod-sidedock > hr.workspace-leaf-resize-handle,
+body.adwaita-all-platforms .workspace .mod-sidedock > hr.workspace-leaf-resize-handle {
   border-color: var(--sidebar-border-color);
 }
-body.mod-linux:not(.adwaita-headerbar-classic) .titlebar-button-container,
-body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .titlebar-button-container {
+body.mod-linux .titlebar-button-container,
+body.adwaita-all-platforms .titlebar-button-container {
   background-color: inherit !important;
 }
 
-body.mod-linux.is-popout-modal:not(.adwaita-headerbar-classic) .vertical-tab-header,
-body.adwaita-all-platforms.is-popout-modal:not(.adwaita-headerbar-classic) .vertical-tab-header {
+body.mod-linux.is-popout-modal .vertical-tab-header,
+body.adwaita-all-platforms.is-popout-modal .vertical-tab-header {
   background-color: var(--sidebar-background);
   border-right: 1px solid var(--sidebar-border-color);
 }
@@ -466,85 +431,85 @@ body.adwaita-all-platforms {
   --adwaita-window-buttons-space: calc(12px + (var(--wc-minimize, 1) + var(--wc-maximize, 1) + var(--wc-close, 1)) * 37px);
   --frame-right-space: var(--adwaita-window-buttons-space);
 }
-body.mod-linux.adwaita-window-button-minimize-hide,
-body.adwaita-all-platforms.adwaita-window-button-minimize-hide {
+body.mod-linux.gnome-hide-minimize,
+body.adwaita-all-platforms.gnome-hide-minimize {
   --wc-minimize: 0;
 }
-body.mod-linux.adwaita-window-button-minimize-hide .titlebar-button.mod-minimize,
-body.adwaita-all-platforms.adwaita-window-button-minimize-hide .titlebar-button.mod-minimize {
+body.mod-linux.gnome-hide-minimize .titlebar-button.mod-minimize,
+body.adwaita-all-platforms.gnome-hide-minimize .titlebar-button.mod-minimize {
   display: none;
 }
-body.mod-linux.adwaita-window-button-maximize-hide,
-body.adwaita-all-platforms.adwaita-window-button-maximize-hide {
+body.mod-linux.gnome-hide-maximize,
+body.adwaita-all-platforms.gnome-hide-maximize {
   --wc-maximize: 0;
 }
-body.mod-linux.adwaita-window-button-maximize-hide .titlebar-button.mod-maximize,
-body.adwaita-all-platforms.adwaita-window-button-maximize-hide .titlebar-button.mod-maximize {
+body.mod-linux.gnome-hide-maximize .titlebar-button.mod-maximize,
+body.adwaita-all-platforms.gnome-hide-maximize .titlebar-button.mod-maximize {
   display: none;
 }
-body.mod-linux.adwaita-window-button-close-hide,
-body.adwaita-all-platforms.adwaita-window-button-close-hide {
+body.mod-linux.gnome-hide-close,
+body.adwaita-all-platforms.gnome-hide-close {
   --wc-close: 0;
 }
-body.mod-linux.adwaita-window-button-close-hide .titlebar-button.mod-close,
-body.adwaita-all-platforms.adwaita-window-button-close-hide .titlebar-button.mod-close {
+body.mod-linux.gnome-hide-close .titlebar-button.mod-close,
+body.adwaita-all-platforms.gnome-hide-close .titlebar-button.mod-close {
   display: none;
 }
 body.mod-linux:not(.is-focused) .titlebar-button-container .titlebar-button,
 body.adwaita-all-platforms:not(.is-focused) .titlebar-button-container .titlebar-button {
   opacity: 0.5;
 }
-body.mod-linux.adwaita-window-buttons-left,
-body.adwaita-all-platforms.adwaita-window-buttons-left {
+body.mod-linux.gnome-window-buttons-left,
+body.adwaita-all-platforms.gnome-window-buttons-left {
   --frame-left-space: var(--adwaita-window-buttons-space);
   --frame-right-space: 0px;
 }
-body.mod-linux.adwaita-window-buttons-left .titlebar-button-container.mod-right,
-body.adwaita-all-platforms.adwaita-window-buttons-left .titlebar-button-container.mod-right {
+body.mod-linux.gnome-window-buttons-left .titlebar-button-container.mod-right,
+body.adwaita-all-platforms.gnome-window-buttons-left .titlebar-button-container.mod-right {
   position: absolute;
   left: 0;
   right: auto;
   margin: 0 0 0 12px;
 }
-body.mod-linux.adwaita-window-buttons-left .titlebar-button-container.mod-right .titlebar-button,
-body.adwaita-all-platforms.adwaita-window-buttons-left .titlebar-button-container.mod-right .titlebar-button {
+body.mod-linux.gnome-window-buttons-left .titlebar-button-container.mod-right .titlebar-button,
+body.adwaita-all-platforms.gnome-window-buttons-left .titlebar-button-container.mod-right .titlebar-button {
   margin: auto 13px auto 0;
 }
-body.mod-linux.adwaita-window-buttons-left .titlebar-button-container.mod-right .titlebar-button.mod-close,
-body.adwaita-all-platforms.adwaita-window-buttons-left .titlebar-button-container.mod-right .titlebar-button.mod-close {
+body.mod-linux.gnome-window-buttons-left .titlebar-button-container.mod-right .titlebar-button.mod-close,
+body.adwaita-all-platforms.gnome-window-buttons-left .titlebar-button-container.mod-right .titlebar-button.mod-close {
   order: 0;
 }
-body.mod-linux.adwaita-window-buttons-left .titlebar-button-container.mod-right .titlebar-button.mod-minimize,
-body.adwaita-all-platforms.adwaita-window-buttons-left .titlebar-button-container.mod-right .titlebar-button.mod-minimize {
+body.mod-linux.gnome-window-buttons-left .titlebar-button-container.mod-right .titlebar-button.mod-minimize,
+body.adwaita-all-platforms.gnome-window-buttons-left .titlebar-button-container.mod-right .titlebar-button.mod-minimize {
   order: 1;
 }
-body.mod-linux.adwaita-window-buttons-left .titlebar-button-container.mod-right .titlebar-button.mod-maximize,
-body.adwaita-all-platforms.adwaita-window-buttons-left .titlebar-button-container.mod-right .titlebar-button.mod-maximize {
+body.mod-linux.gnome-window-buttons-left .titlebar-button-container.mod-right .titlebar-button.mod-maximize,
+body.adwaita-all-platforms.gnome-window-buttons-left .titlebar-button-container.mod-right .titlebar-button.mod-maximize {
   order: 2;
 }
-body.mod-linux.adwaita-window-buttons-left .side-dock-ribbon.mod-primary,
-body.adwaita-all-platforms.adwaita-window-buttons-left .side-dock-ribbon.mod-primary {
+body.mod-linux.gnome-window-buttons-left .side-dock-ribbon.mod-primary,
+body.adwaita-all-platforms.gnome-window-buttons-left .side-dock-ribbon.mod-primary {
   overflow: visible;
 }
-body.mod-linux.adwaita-window-buttons-left .side-dock-ribbon.mod-primary::before,
-body.adwaita-all-platforms.adwaita-window-buttons-left .side-dock-ribbon.mod-primary::before {
+body.mod-linux.gnome-window-buttons-left .side-dock-ribbon.mod-primary::before,
+body.adwaita-all-platforms.gnome-window-buttons-left .side-dock-ribbon.mod-primary::before {
   app-region: no-drag;
   pointer-events: none;
 }
-body.mod-linux.adwaita-window-buttons-left .side-dock-ribbon.mod-primary .sidebar-toggle-button.mod-left,
-body.adwaita-all-platforms.adwaita-window-buttons-left .side-dock-ribbon.mod-primary .sidebar-toggle-button.mod-left {
+body.mod-linux.gnome-window-buttons-left .side-dock-ribbon.mod-primary .sidebar-toggle-button.mod-left,
+body.adwaita-all-platforms.gnome-window-buttons-left .side-dock-ribbon.mod-primary .sidebar-toggle-button.mod-left {
   left: var(--adwaita-window-buttons-space);
 }
-body.mod-linux.adwaita-window-buttons-left .mod-left-split .workspace-tabs.mod-top .workspace-tab-header-container,
-body.adwaita-all-platforms.adwaita-window-buttons-left .mod-left-split .workspace-tabs.mod-top .workspace-tab-header-container {
+body.mod-linux.gnome-window-buttons-left .mod-left-split .workspace-tabs.mod-top .workspace-tab-header-container,
+body.adwaita-all-platforms.gnome-window-buttons-left .mod-left-split .workspace-tabs.mod-top .workspace-tab-header-container {
   padding-left: calc(var(--adwaita-window-buttons-space) + 8px);
 }
-body.mod-linux.adwaita-window-buttons-left .workspace:not(.is-left-sidedock-open) .mod-root .workspace-tab-header-container,
-body.adwaita-all-platforms.adwaita-window-buttons-left .workspace:not(.is-left-sidedock-open) .mod-root .workspace-tab-header-container {
+body.mod-linux.gnome-window-buttons-left .workspace:not(.is-left-sidedock-open) .mod-root .workspace-tab-header-container,
+body.adwaita-all-platforms.gnome-window-buttons-left .workspace:not(.is-left-sidedock-open) .mod-root .workspace-tab-header-container {
   margin-left: calc(80px + var(--adwaita-window-buttons-space));
 }
-body.mod-linux.adwaita-window-buttons-left .workspace:not(.is-left-sidedock-open) .mod-root .workspace-tabs:not(.mod-stacked) .view-header-left,
-body.adwaita-all-platforms.adwaita-window-buttons-left .workspace:not(.is-left-sidedock-open) .mod-root .workspace-tabs:not(.mod-stacked) .view-header-left {
+body.mod-linux.gnome-window-buttons-left .workspace:not(.is-left-sidedock-open) .mod-root .workspace-tabs:not(.mod-stacked) .view-header-left,
+body.adwaita-all-platforms.gnome-window-buttons-left .workspace:not(.is-left-sidedock-open) .mod-root .workspace-tabs:not(.mod-stacked) .view-header-left {
   padding-left: calc(21px + var(--adwaita-window-buttons-space));
 }
 body.mod-linux .titlebar-button-container.mod-right,
@@ -648,14 +613,8 @@ body.adwaita-all-platforms .modal-header-button:has(> .lucide-x)::after {
 body.mod-linux,
 body.adwaita-all-platforms {
   --tab-radius-active: 9px;
-}
-body.mod-linux:not(.adwaita-tabs-short),
-body.adwaita-all-platforms:not(.adwaita-tabs-short) {
   --tab-width: 10000px; /* infinite width */
   --tab-max-width: none;
-}
-body.mod-linux,
-body.adwaita-all-platforms {
   --tab-background-active: color-mix(in srgb, var(--adwaita-headerbar-fg-color) 10%, transparent);
 }
 body.mod-linux .mod-root .workspace-tab-header:active .workspace-tab-header-inner,

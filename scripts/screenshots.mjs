@@ -46,15 +46,14 @@ const out = resolve(args.out);
 const width = 1200;
 const height = 720;
 
-// Scenarios: body classes are the Style Settings options of the theme.
+// Scenarios: classes are body classes, like the GNOME Integration plugin's.
 const scenarios = [
-  { name: "overview", classes: [] },
-  { name: "classic-header-bar", classes: ["adwaita-headerbar-classic"] },
-  { name: "sidebar-collapsed", classes: [], collapseLeft: true },
-  { name: "window-buttons-left", classes: ["adwaita-window-buttons-left"] },
+  { name: "overview" },
+  { name: "sidebar-collapsed", collapseLeft: true },
+  { name: "window-buttons-left", classes: ["gnome-window-buttons-left"] },
   // tiling: back/forward and tab bars must work in every pane
-  { name: "split-side-by-side", classes: [], layout: "vertical" },
-  { name: "split-stacked", classes: [], layout: "horizontal" },
+  { name: "split-side-by-side", layout: "vertical" },
+  { name: "split-stacked", layout: "horizontal" },
 ];
 // "no-document" is taken last (see main): closing all notes can't be undone
 // cleanly, re-creating views via changeLayout renders callout icons empty.
@@ -251,21 +250,29 @@ async function capture(page, cdp, clip, scale, viewport = { width, height }) {
 
 async function setScene(
   page,
-  { scheme = "light", classes = [], theme = "Adwaita" } = {},
+  {
+    scheme = "light",
+    classes = [],
+    theme = "Adwaita",
+    collapseLeft = false,
+    focusWelcome = true,
+  } = {},
 ) {
   await page.evaluate(
-    ({ scheme, classes, theme }) => {
+    ({ scheme, classes, theme, collapseLeft, focusWelcome }) => {
       if (app.customCss.theme !== theme) app.customCss.setTheme(theme);
       app.changeTheme(scheme === "dark" ? "obsidian" : "moonstone");
+      // the theme's options and the GNOME Integration plugin's classes
       for (const c of [...document.body.classList])
-        if (c.startsWith("adwaita-")) document.body.classList.remove(c);
+        if (/^(adwaita|gnome)-/.test(c)) document.body.classList.remove(c);
       for (const c of classes) document.body.classList.add(c);
-      app.workspace.leftSplit.expand();
-      app.workspace.setActiveLeaf(app.workspace.getLeafById("welcome"), {
-        focus: true,
-      });
+      if (collapseLeft) app.workspace.leftSplit.collapse();
+      else app.workspace.leftSplit.expand();
+      const welcome = app.workspace.getLeafById("welcome");
+      if (welcome && focusWelcome)
+        app.workspace.setActiveLeaf(welcome, { focus: true });
     },
-    { scheme, classes, theme },
+    { scheme, classes, theme, collapseLeft, focusWelcome },
   );
   await page.waitForTimeout(800);
 }
@@ -478,21 +485,8 @@ async function main() {
             await app.workspace.getLeaf("split", layout).openFile(file);
           }, s.layout);
         }
-        await page.evaluate(
-          ({ scheme, classes, collapseLeft, layout }) => {
-            app.changeTheme(scheme === "dark" ? "obsidian" : "moonstone");
-            for (const c of [...document.body.classList])
-              if (c.startsWith("adwaita-")) document.body.classList.remove(c);
-            for (const c of classes) document.body.classList.add(c);
-            if (collapseLeft) app.workspace.leftSplit.collapse();
-            else app.workspace.leftSplit.expand();
-            const welcome = app.workspace.getLeafById("welcome");
-            if (welcome && !layout)
-              app.workspace.setActiveLeaf(welcome, { focus: true });
-          },
-          { scheme, ...s },
-        );
-        await page.waitForTimeout(800);
+        // split views keep the focus on their new pane
+        await setScene(page, { scheme, ...s, focusWelcome: !s.layout });
         const file = join(out, `${s.name}-${scheme}.png`);
         await page.screenshot({ path: file });
         console.log("wrote", file);

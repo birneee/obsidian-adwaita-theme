@@ -19,4 +19,3 @@ const theme = "Adwaita";
 | Option                 | Default |
 | ---------------------- | ------- |
 | Apply on all platforms | off     |
-| Classic header bar     | off     |

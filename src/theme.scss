@@ -7,45 +7,10 @@ settings:
         title: Apply on all platforms
         description: By default the Adwaita style is only applied on Linux, so a vault synced to Windows or macOS keeps the native look there.
         type: class-toggle
-    -
-        id: adwaita-headerbar-classic
-        title: Classic header bar
-        description: Color the header bar instead of the sidebar, like the theme did before version 1.0.
-        type: class-toggle
-    -
-        title: Window Buttons
-        type: heading
-        level: 2
-        collapsed: false
-    -
-        id: adwaita-window-buttons-left
-        title: Window buttons on the left
-        description: Match GNOME's button layout "close,minimize,maximize:" (the theme can't read the GNOME setting).
-        type: class-toggle
-    -
-        id: adwaita-window-button-minimize-hide
-        title: Hide minimize button
-        type: class-toggle
-    -
-        id: adwaita-window-button-maximize-hide
-        title: Hide maximize button
-        type: class-toggle
-    -
-        id: adwaita-window-button-close-hide
-        title: Hide close button
-        type: class-toggle
-    -
-        title: Tabs
-        type: heading
-        level: 2
-        collapsed: false
-    -
-        id: adwaita-tabs-short
-        title: Short
-        type: class-toggle
 */
 
 // generated from the pinned libadwaita / adwaita-icon-theme (just generate)
+@use 'sass:color';
 @use 'sass:list';
 @use 'sass:math';
 @use 'sass:meta';
@@ -111,8 +76,6 @@ body {
     // centered view header title: Obsidian 1.14 changed the default to start
     // (from PR #29 by nemofq)
     --file-header-justify: center;
-    --titlebar-background: var(--adwaita-headerbar-backdrop-color);
-    --titlebar-background-focused: var(--adwaita-headerbar-bg-color);
     --titlebar-text-color-focused: var(--adwaita-headerbar-fg-color);
     --text-normal: var(--adwaita-view-fg-color);
 
@@ -143,125 +106,128 @@ body {
     .titlebar-button.mod-logo:hover {
         background-color: inherit;
     }
+}
 
-    // Obsidian 1.14+ no longer uses the title bar color for the tab bars:
-    // restore it for the classic header bar (from PR #29 by nemofq)
-    &.adwaita-headerbar-classic.is-focused {
-        .sidebar-toggle-button,
-        .workspace-tabs.mod-top {
-            --tab-container-background: var(--titlebar-background-focused);
-            --sidebar-tab-container-background: var(--titlebar-background-focused);
-        }
+// Accent color, used where Obsidian uses its accent (checkboxes, links,
+// toggles, selection, buttons): libadwaita's blue instead of Obsidian's
+// purple. Obsidian's accent setting wins over it, the desktop's accent from
+// the GNOME Integration plugin wins over both (white text on it, like
+// libadwaita). Obsidian wants the hue without unit (it calculates with it).
+@include adwaita {
+    --accent-h: #{math.round(math.div(color.channel($adwaita-accent-default, 'hue', $space: hsl), 1deg))};
+    --accent-s: #{math.round(color.channel($adwaita-accent-default, 'saturation', $space: hsl))};
+    --accent-l: #{math.round(color.channel($adwaita-accent-default, 'lightness', $space: hsl))};
 
-        .workspace-ribbon.mod-primary {
-            --titlebar-background: var(--titlebar-background-focused);
-        }
+    &.gnome-accent {
+        --accent-h: var(--gnome-accent-h) !important;
+        --accent-s: var(--gnome-accent-s) !important;
+        --accent-l: var(--gnome-accent-l) !important;
+        --text-on-accent: white !important;
     }
 }
 
-// Sidebar layout (default): like GNOME apps with a split view, the sidebar has
-// its own background and the header bar blends into the content.
-// "Classic header bar" keeps the colored header bar instead.
+// Layout like GNOME apps with a split view: the sidebar has its own
+// background and the header bar blends into the content.
 @include adwaita {
-    &:not(.adwaita-headerbar-classic) {
-        --background-primary: var(--adwaita-view-bg-color);
-        --titlebar-background: var(--adwaita-view-bg-color);
-        --titlebar-background-focused: var(--adwaita-view-bg-color);
-        --sidebar-background: var(--adwaita-sidebar-backdrop-color);
-        --sidebar-border-color: var(--adwaita-sidebar-border-color);
+    --background-primary: var(--adwaita-view-bg-color);
+    --titlebar-background: var(--adwaita-view-bg-color);
+    --titlebar-background-focused: var(--adwaita-view-bg-color);
+    --sidebar-background: var(--adwaita-sidebar-backdrop-color);
+    --sidebar-border-color: var(--adwaita-sidebar-border-color);
 
-        &.is-focused {
-            --sidebar-background: var(--adwaita-sidebar-bg-color);
+    &.is-focused {
+        --sidebar-background: var(--adwaita-sidebar-bg-color);
+    }
+
+    .mod-root .workspace-tabs {
+        --tab-container-background: var(--background-primary);
+        --tab-outline-color: var(--background-primary);
+    }
+
+    .workspace {
+        // transparent borders show the background, which fades when the
+        // sidebar collapses; a border color would switch at once
+        .workspace-ribbon {
+            border-color: transparent;
+
+            &::before {
+                background-color: inherit;
+                border-color: transparent;
+            }
         }
 
-        .mod-root .workspace-tabs {
-            --tab-container-background: var(--background-primary);
-            --tab-outline-color: var(--background-primary);
+        // collapsed left sidebar: the ribbon blends into the content
+        &:not(.is-left-sidedock-open) .side-dock-ribbon {
+            --sidebar-background: var(--adwaita-view-bg-color);
         }
 
-        .workspace {
-            .workspace-ribbon {
-                border-color: var(--sidebar-background);
+        .side-dock-ribbon,
+        .mod-sidedock,
+        .mod-sidedock .mod-top {
+            --tab-container-background: var(--sidebar-background);
+
+            background-color: var(--sidebar-background) !important;
+            border-right: none;
+
+            .workspace-tab-header-container {
+                background-color: inherit;
+                border-bottom-color: var(--sidebar-background);
+            }
+
+            // vault switcher at the bottom: part of the sidebar, no own block
+            .workspace-sidedock-vault-profile {
+                background-color: inherit;
+                border-top-color: var(--sidebar-background);
+            }
+
+            .workspace-leaf {
+                background-color: inherit;
+            }
+
+            // resize handle between stacked panes: short rounded bar
+            .workspace-tabs > hr.workspace-leaf-resize-handle {
+                border: none;
+                display: flex;
+                justify-content: center;
+                opacity: 0.5;
+
+                &:hover {
+                    background-color: transparent;
+                    opacity: 1;
+                }
 
                 &::before {
-                    background-color: inherit;
-                    border-color: var(--sidebar-background);
+                    content: '';
+                    position: absolute;
+                    height: 2px;
+                    width: calc(100% - 20px);
+                    border-radius: 1px;
+                    background-color: var(--adwaita-sidebar-fg-color);
+                    opacity: 0.3;
                 }
             }
 
-            // collapsed left sidebar: the ribbon blends into the content
-            &:not(.is-left-sidedock-open) .side-dock-ribbon {
-                --sidebar-background: var(--adwaita-view-bg-color);
-            }
-
-            .side-dock-ribbon,
-            .mod-sidedock,
-            .mod-sidedock .mod-top {
-                --tab-container-background: var(--sidebar-background);
-
-                background-color: var(--sidebar-background) !important;
-                border-right: none;
-
-                .workspace-tab-header-container {
-                    background-color: inherit;
-                    border-bottom-color: var(--sidebar-background);
-                }
-
-                // vault switcher at the bottom: part of the sidebar, no own block
-                .workspace-sidedock-vault-profile {
-                    background-color: inherit;
-                    border-top-color: var(--sidebar-background);
-                }
-
-                .workspace-leaf {
-                    background-color: inherit;
-                }
-
-                // resize handle between stacked panes: short rounded bar
-                .workspace-tabs > hr.workspace-leaf-resize-handle {
-                    border: none;
-                    display: flex;
-                    justify-content: center;
-                    opacity: 0.5;
-
-                    &:hover {
-                        background-color: transparent;
-                        opacity: 1;
-                    }
-
-                    &::before {
-                        content: '';
-                        position: absolute;
-                        height: 2px;
-                        width: calc(100% - 20px);
-                        border-radius: 1px;
-                        background-color: var(--adwaita-sidebar-fg-color);
-                        opacity: 0.3;
-                    }
-                }
-
-                // nothing to resize below the last pane
-                .workspace-tabs:last-child > hr.workspace-leaf-resize-handle {
-                    display: none;
-                }
-            }
-
-            .mod-sidedock > hr.workspace-leaf-resize-handle {
-                border-color: var(--sidebar-border-color);
+            // nothing to resize below the last pane
+            .workspace-tabs:last-child > hr.workspace-leaf-resize-handle {
+                display: none;
             }
         }
 
-        .titlebar-button-container {
-            background-color: inherit !important;
+        .mod-sidedock > hr.workspace-leaf-resize-handle {
+            border-color: var(--sidebar-border-color);
         }
+    }
+
+    .titlebar-button-container {
+        background-color: inherit !important;
     }
 }
 
 // Settings window (a popout in Obsidian 1.15+): the window buttons come from
 // the main rules; only give its navigation the sidebar color, like the main
-// window's sidebar layout.
+// window.
 @include adwaita {
-    &.is-popout-modal:not(.adwaita-headerbar-classic) .vertical-tab-header {
+    &.is-popout-modal .vertical-tab-header {
         background-color: var(--sidebar-background);
         border-right: 1px solid var(--sidebar-border-color);
     }
@@ -337,14 +303,16 @@ body {
     }
 }
 
-// Window buttons (minimize, maximize, close)
+// Window buttons (minimize, maximize, close). Obsidian always shows all three
+// on the right; the GNOME Integration plugin sets classes for GNOME's button
+// layout: which buttons are hidden, and on which side.
 @include adwaita {
-    // space for the visible buttons; each "Hide ... button" option removes one
+    // space for the visible buttons
     --adwaita-window-buttons-space: calc(#{$wc-edge} + (var(--wc-minimize, 1) + var(--wc-maximize, 1) + var(--wc-close, 1)) * #{$wc-circle + $wc-gap});
     --frame-right-space: var(--adwaita-window-buttons-space);
 
     @each $button in minimize, maximize, close {
-        &.adwaita-window-button-#{$button}-hide {
+        &.gnome-hide-#{$button} {
             --wc-#{$button}: 0;
 
             .titlebar-button.mod-#{$button} {
@@ -358,8 +326,8 @@ body {
         opacity: $adw-headerbar-backdrop-opacity;
     }
 
-    // Window buttons on the left (based on PR #28 by 7system7)
-    &.adwaita-window-buttons-left {
+    // window buttons on the left (based on PR #28 by 7system7)
+    &.gnome-window-buttons-left {
         --frame-left-space: var(--adwaita-window-buttons-space);
         --frame-right-space: 0px;
 
@@ -472,10 +440,9 @@ body {
 @include adwaita {
     --tab-radius-active: #{$adw-button-radius};
 
-    &:not(.adwaita-tabs-short) {
-        --tab-width: 10000px; /* infinite width */
-        --tab-max-width: none;
-    }
+    // tabs share the full width, like AdwTabBar
+    --tab-width: 10000px; /* infinite width */
+    --tab-max-width: none;
 
     // selected tab, hover and pressed tabs like AdwTabBar
     // from the header bar text color, so it stays visible in inactive panes

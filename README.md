@@ -63,9 +63,10 @@ The flake has a Home Manager module that extends Home Manager's `programs.obsidi
 
 `roundedCorners` patches Obsidian to create a transparent window and adds the CSS snippet `snippets/adwaita-rounded-corners.css` with libadwaita's window radius. Turn off Obsidian's automatic updates, an updated app would replace the patch. Without Nix the snippet works with any Obsidian that has a transparent window.
 
-## Style Settings Plugin Support
+## Supported Plugins
 
-For customization see [Style Settings](#style-settings).
+- [Style Settings](https://github.com/mgmeyers/obsidian-style-settings): theme options, see [Style Settings](#style-settings).
+- [GNOME Integration](https://github.com/birneee/obsidian-gnome-integration): the desktop's accent color and window button layout (side, which buttons), also when you change them. Without it the theme uses libadwaita's blue (or the accent color set in Obsidian) and the window button options in Style Settings.
 
 ### TBD Rounded Window Corners
 
@@ -122,7 +123,7 @@ Requires the [Obsidian Style Settings Plugin](https://github.com/mgmeyers/obsidi
 Adjust under `Settings > Community Plugins > Style Settings > Adwaita`.
 
 - **Apply on all platforms:** by default the Adwaita style is only applied on Linux, so a vault synced to Windows or macOS keeps the native look there.
-- **Window buttons on the left** and **hide minimize / maximize / close button:** match your GNOME window button layout (`gsettings get org.gnome.desktop.wm.preferences button-layout`). The theme can't read the GNOME setting, so set it here.
+- **Window buttons on the left** and **hide minimize / maximize / close button:** match your GNOME window button layout (`gsettings get org.gnome.desktop.wm.preferences button-layout`). Themes can't read the GNOME setting; the [GNOME Integration](https://github.com/birneee/obsidian-gnome-integration) plugin does it automatically.
 - **Tabs: Short**
 
 Fonts follow your desktop settings (Adwaita Sans and Adwaita Mono on GNOME 48+, Cantarell before).
