@@ -92,7 +92,7 @@ Requires the [Obsidian Style Settings Plugin](https://github.com/mgmeyers/obsidi
 Adjust under `Settings > Community Plugins > Style Settings > Adwaita`.
 
 - **Apply on all platforms:** by default the Adwaita style is only applied on Linux, so a vault synced to Windows or macOS keeps the native look there.
-- **Hide minimize / maximize / close button:** match your GNOME window button layout.
+- **Window buttons on the left** and **hide minimize / maximize / close button:** match your GNOME window button layout (`gsettings get org.gnome.desktop.wm.preferences button-layout`). The theme can't read the GNOME setting, so set it here.
 - **Tabs: Short**
 
 Fonts follow your desktop settings (Adwaita Sans and Adwaita Mono on GNOME 48+, Cantarell before).

@@ -18,6 +18,11 @@ settings:
         level: 2
         collapsed: false
     -
+        id: adwaita-window-buttons-left
+        title: Window buttons on the left
+        description: Match GNOME's button layout "close,minimize,maximize:" (the theme can't read the GNOME setting).
+        type: class-toggle
+    -
         id: adwaita-window-button-minimize-hide
         title: Hide minimize button
         type: class-toggle
@@ -220,10 +225,15 @@ body {
 @include adwaita {
     --header-height: 46px;
 
-    // leave room on the left of the tab bar for the nav buttons below it
+    // leave room on the left of the tab bar for the nav buttons below it,
+    // and some empty space on the right to drag the window
     .mod-root .workspace-tab-header-container {
         z-index: 2;
         margin-left: 80px;
+    }
+
+    .mod-root .mod-top .workspace-tab-header-container-inner {
+        padding-right: 30px;
     }
 
     .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-container {
@@ -258,7 +268,8 @@ body {
 
 // Adwaita window mod buttons
 @include adwaita {
-    --frame-right-space: 120px;
+    --adwaita-window-buttons-space: 120px;
+    --frame-right-space: var(--adwaita-window-buttons-space);
     --adwaita-mod-foreground-focus: var(--adwaita-headerbar-fg-color);
 
     &.theme-dark {
@@ -292,21 +303,84 @@ body {
     &.adwaita-window-button-minimize-hide:not(.adwaita-window-button-maximize-hide.adwaita-window-button-close-hide),
     &.adwaita-window-button-maximize-hide:not(.adwaita-window-button-close-hide.adwaita-window-button-minimize-hide),
     &.adwaita-window-button-close-hide:not(.adwaita-window-button-minimize-hide.adwaita-window-button-maximize-hide) {
-        --frame-right-space: calc(120px - 38px);
+        --adwaita-window-buttons-space: calc(120px - 38px);
     }
 
     &.adwaita-window-button-minimize-hide.adwaita-window-button-maximize-hide:not(.adwaita-window-button-close-hide),
     &.adwaita-window-button-maximize-hide.adwaita-window-button-close-hide:not(.adwaita-window-button-minimize-hide),
     &.adwaita-window-button-close-hide.adwaita-window-button-minimize-hide:not(.adwaita-window-button-maximize-hide) {
-        --frame-right-space: calc(120px - 38px - 38px);
+        --adwaita-window-buttons-space: calc(120px - 38px - 38px);
     }
 
     &.adwaita-window-button-minimize-hide.adwaita-window-button-maximize-hide.adwaita-window-button-close-hide {
-        --frame-right-space: calc(120px - 38px - 38px - 38px);
+        --adwaita-window-buttons-space: calc(120px - 38px - 38px - 38px);
     }
 
+    // Window buttons on the left (based on PR #28 by 7system7)
+    &.adwaita-window-buttons-left {
+        --frame-left-space: var(--adwaita-window-buttons-space);
+        --frame-right-space: 0px;
+
+        .titlebar-button-container.mod-right {
+            position: absolute;
+            left: 0;
+            right: auto;
+            margin: 0 0 0 11px;
+
+            .titlebar-button {
+                margin: auto 14px auto 0;
+
+                // GNOME order on the left: close, minimize, maximize
+                &.mod-close {
+                    order: 0;
+                }
+
+                &.mod-minimize {
+                    order: 1;
+                }
+
+                &.mod-maximize {
+                    order: 2;
+                }
+            }
+        }
+
+        // The sidebar toggle sits in the ribbon at the top left; move it
+        // right of the window buttons. Obsidian's draggable ribbon corner
+        // would cover the close button, so let clicks pass through it.
+        .side-dock-ribbon.mod-primary {
+            overflow: visible;
+
+            &::before {
+                app-region: no-drag;
+                pointer-events: none;
+            }
+
+            .sidebar-toggle-button.mod-left {
+                left: var(--adwaita-window-buttons-space);
+            }
+        }
+
+        // sidebar open: its tab header starts after buttons + toggle
+        .mod-left-split .workspace-tabs.mod-top .workspace-tab-header-container {
+            padding-left: calc(var(--adwaita-window-buttons-space) + 8px);
+        }
+
+        // sidebar collapsed: the main tab bar and nav buttons start after them
+        .workspace:not(.is-left-sidedock-open) .mod-root {
+            .workspace-tab-header-container {
+                margin-left: calc(80px + var(--adwaita-window-buttons-space));
+            }
+
+            .workspace-tabs:not(.mod-stacked) .view-header-left {
+                padding-left: calc(21px + var(--adwaita-window-buttons-space));
+            }
+        }
+    }
+
+    // libadwaita header bar: 11px from the window edge
     .titlebar-button-container.mod-right {
-        margin-right: 8px;
+        margin-right: 11px;
 
         .titlebar-button {
             height: 24px;
@@ -528,7 +602,8 @@ body {
     .mod-left-split .workspace-tabs .workspace-tab-header,
     .mod-right-split .workspace-tabs .workspace-tab-header,
     .sidebar-toggle-button .clickable-icon,
-    .workspace-tabs.mod-top .workspace-tab-header-container .clickable-icon {
+    .view-header-nav-buttons .clickable-icon,
+    .workspace-tabs .workspace-tab-header-container .clickable-icon {
         height: 34px;
         min-width: 34px;
         margin-top: auto;
