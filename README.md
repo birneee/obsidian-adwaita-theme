@@ -64,8 +64,16 @@ As a workaround use the [Rounded Window Corners](https://extensions.gnome.org/ex
 
 ## Build
 
-- Install [just](https://github.com/casey/just) and [sassc](https://github.com/sass/sassc)
-- Run `just`
+With [Nix](https://nixos.org/) (same tools and versions as CI):
+
+- `nix develop` opens a shell with all tools
+- `just css` (or `nix run .#update-css`) rebuilds `theme.css` from `src/`
+- `just check` (or `nix flake check`) runs all CI checks locally
+
+`theme.css` is committed because Obsidian loads it straight from the repository.
+CI fails if it doesn't match `src/`, so always commit it together with SCSS changes.
+
+Without Nix: install [just](https://github.com/casey/just) and [sassc](https://github.com/sass/sassc), then run `just`.
 
 ## Style Settings
 Requires the [Obsidian Style Settings Plugin](https://github.com/mgmeyers/obsidian-style-settings).

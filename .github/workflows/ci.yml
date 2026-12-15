@@ -1,0 +1,68 @@
+# All logic lives in flake.nix. This workflow only installs Nix and calls
+# flake outputs, so every job can be run locally with the same command:
+#   nix flake check -L        (or: just check)
+#   nix run .#update-css      (or: just css)
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ["*.*.*"]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+      - run: nix flake check -L
+
+  # On main: if someone pushed SCSS without rebuilding, commit the new theme.css
+  # (Obsidian loads theme.css straight from the repository).
+  update-css:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+      - run: nix run .#update-css
+      - name: Commit theme.css if it changed
+        run: |
+          if git diff --quiet -- theme.css; then
+            echo "theme.css is up to date"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Rebuild theme.css [skip ci]" -- theme.css
+          git push
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+      - name: Tag must match manifest.json version
+        run: |
+          version="$(nix develop -c jq -r .version manifest.json)"
+          if [ "$version" != "$GITHUB_REF_NAME" ]; then
+            echo "tag $GITHUB_REF_NAME does not match manifest.json version $version" >&2
+            exit 1
+          fi
+      - run: nix build .#theme
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" result/theme.css result/manifest.json --title "$GITHUB_REF_NAME" --generate-notes

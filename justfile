@@ -35,8 +35,11 @@ adw-icons-scss:
 
 
 css:
-    sassc src/theme.scss theme.css
-    printf '%s\n%s\n' "/* This file is generated; DO NOT EDIT. */" "$(cat theme.css)" > theme.css
+    bash scripts/build-css.sh theme.css
+
+# run all CI checks locally (same command as CI)
+check:
+    nix flake check -L
 
 preview:
     inkscape -h 1080 src/preview/theme-preview.svg -o generated/theme-preview.png
