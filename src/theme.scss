@@ -266,6 +266,26 @@ $scrollbar-size: $adw-scrollbar-indicator-width + 2 * $adw-scrollbar-indicator-m
     }
 }
 
+// Status bar (word count etc.): GNOME apps have no status bar; like a dimmed
+// label in the corner of the content, without border
+@include adwaita {
+    --status-bar-background: var(--background-primary);
+    --status-bar-border-width: 0;
+    --status-bar-radius: #{$adw-button-radius} 0 0 0;
+    --status-bar-text-color: color-mix(in srgb, var(--text-normal) #{$adw-dim-opacity}, transparent);
+
+    // in the corner of the content, not over an open right sidebar
+    .workspace-split.mod-root {
+        anchor-name: --adwaita-content;
+    }
+
+    .status-bar {
+        --icon-color: var(--status-bar-text-color);
+
+        right: anchor(--adwaita-content right);
+    }
+}
+
 // Layout like GNOME apps with a split view: the sidebar has its own
 // background and the header bar blends into the content.
 @include adwaita {

@@ -15,7 +15,7 @@ An [Obsidian](https://obsidian.md/) theme in the style of [GNOME](https://www.gn
 - **Light and dark**, following Obsidian's color scheme setting
 - **Accent color:** libadwaita's blue, the accent color set in Obsidian, or with the [GNOME Integration](https://github.com/birneee/obsidian-gnome-integration) plugin the desktop's
 - **Window buttons like your desktop** (which ones, and on which side) with the [GNOME Integration](https://github.com/birneee/obsidian-gnome-integration) plugin
-- **Rounded window corners** with the [Home Manager module](#nix--home-manager)
+- **Rounded window corners** with the [Home Manager module](docs/nix.md)
 
 ### Compared with Obsidian's default theme
 
@@ -71,7 +71,7 @@ Top: Obsidian's default theme, bottom: Adwaita. All images are taken in a real O
 
 ### Nix / Home Manager
 
-The flake has a Home Manager module that extends Home Manager's `programs.obsidian`:
+[docs/nix.md](docs/nix.md) shows the complete setup: theme, rounded corners and the GNOME Integration plugin. In short, the flake has a Home Manager module that extends Home Manager's `programs.obsidian`:
 
 ```nix
 {
@@ -81,9 +81,9 @@ The flake has a Home Manager module that extends Home Manager's `programs.obsidi
   imports = [ inputs.obsidian-adwaita-theme.homeModules.default ];
   programs.obsidian = {
     enable = true;
-    adwaita.enable = true; # install and select the theme in all vaults
-    roundedCorners.enable = true; # optional, Linux only
-    vaults.notes.target = "Notes";
+    adwaita.enable = true; # install and select the theme in the vaults below
+    roundedCorners.enable = true; # optional
+    vaults.notes.target = "Notes"; # Home Manager only sets up listed vaults
   };
 }
 ```

@@ -341,6 +341,23 @@ body.adwaita-all-platforms .tooltip {
 
 body.mod-linux,
 body.adwaita-all-platforms {
+  --status-bar-background: var(--background-primary);
+  --status-bar-border-width: 0;
+  --status-bar-radius: 9px 0 0 0;
+  --status-bar-text-color: color-mix(in srgb, var(--text-normal) 55%, transparent);
+}
+body.mod-linux .workspace-split.mod-root,
+body.adwaita-all-platforms .workspace-split.mod-root {
+  anchor-name: --adwaita-content;
+}
+body.mod-linux .status-bar,
+body.adwaita-all-platforms .status-bar {
+  --icon-color: var(--status-bar-text-color);
+  right: anchor(--adwaita-content right);
+}
+
+body.mod-linux,
+body.adwaita-all-platforms {
   --background-primary: var(--adwaita-view-bg-color);
   --titlebar-background: var(--adwaita-view-bg-color);
   --titlebar-background-focused: var(--adwaita-view-bg-color);

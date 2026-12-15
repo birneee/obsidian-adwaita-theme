@@ -19,6 +19,7 @@ $adw-button-color: color-mix(in srgb, currentColor 10%, transparent); // widgets
 $adw-button-hover-color: color-mix(in srgb, currentColor 15%, transparent); // widgets/_buttons.scss
 $adw-button-active-color: color-mix(in srgb, currentColor 30%, transparent); // widgets/_buttons.scss
 $adw-check-radius: 6px; // widgets/_checks.scss
+$adw-dim-opacity: 55%; // _colors.scss
 $adw-icon-size: 16px; // _common.scss
 $adw-button-min-height: 24px; // widgets/_buttons.scss
 $adw-button-padding: 5px 10px; // widgets/_buttons.scss

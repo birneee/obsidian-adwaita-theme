@@ -49,6 +49,8 @@ VARIABLES = {
 
 # values inside rules: (name, file, regex with one group)
 RULES = [
+    # dimmed labels (opacity)
+    ("dim_opacity", "_colors.scss", r"--dim-opacity: ([^;]+);"),
     # icons and buttons
     ("icon_size", "_common.scss", r"\.normal-icons \{\n  -gtk-icon-size: ([^;]+);"),
     ("button_min_height", "widgets/_buttons.scss", r"%button_basic, & \{\n    min-height: ([^;]+);"),
