@@ -217,6 +217,7 @@ body {
 
 body.mod-linux,
 body.adwaita-all-platforms {
+  --file-header-justify: center;
   --titlebar-background: var(--adwaita-headerbar-backdrop-color);
   --titlebar-background-focused: var(--adwaita-headerbar-bg-color);
   --titlebar-text-color-focused: var(--adwaita-headerbar-fg-color);
@@ -263,6 +264,15 @@ body.adwaita-all-platforms {
   body.mod-linux .titlebar-button.mod-logo:hover,
   body.adwaita-all-platforms .titlebar-button.mod-logo:hover {
     background-color: inherit; }
+  body.mod-linux.adwaita-headerbar-classic.is-focused .sidebar-toggle-button,
+  body.mod-linux.adwaita-headerbar-classic.is-focused .workspace-tabs.mod-top,
+  body.adwaita-all-platforms.adwaita-headerbar-classic.is-focused .sidebar-toggle-button,
+  body.adwaita-all-platforms.adwaita-headerbar-classic.is-focused .workspace-tabs.mod-top {
+    --tab-container-background: var(--titlebar-background-focused);
+    --sidebar-tab-container-background: var(--titlebar-background-focused); }
+  body.mod-linux.adwaita-headerbar-classic.is-focused .workspace-ribbon.mod-primary,
+  body.adwaita-all-platforms.adwaita-headerbar-classic.is-focused .workspace-ribbon.mod-primary {
+    --titlebar-background: var(--titlebar-background-focused); }
 
 body.mod-linux:not(.adwaita-headerbar-classic),
 body.adwaita-all-platforms:not(.adwaita-headerbar-classic) {
@@ -530,29 +540,46 @@ body.adwaita-all-platforms {
         margin: auto; }
   body.mod-linux.is-focused .titlebar-button-container.mod-right .titlebar-button,
   body.mod-linux.is-focused .modal-close-button,
+  body.mod-linux.is-focused .modal-header-button:has(> .lucide-x),
   body.adwaita-all-platforms.is-focused .titlebar-button-container.mod-right .titlebar-button,
-  body.adwaita-all-platforms.is-focused .modal-close-button {
+  body.adwaita-all-platforms.is-focused .modal-close-button,
+  body.adwaita-all-platforms.is-focused .modal-header-button:has(> .lucide-x) {
     background: var(--adwaita-mod-background-focus);
     color: var(--adwaita-mod-foreground-focus); }
     body.mod-linux.is-focused .titlebar-button-container.mod-right .titlebar-button:hover,
     body.mod-linux.is-focused .modal-close-button:hover,
+    body.mod-linux.is-focused .modal-header-button:has(> .lucide-x):hover,
     body.adwaita-all-platforms.is-focused .titlebar-button-container.mod-right .titlebar-button:hover,
-    body.adwaita-all-platforms.is-focused .modal-close-button:hover {
+    body.adwaita-all-platforms.is-focused .modal-close-button:hover,
+    body.adwaita-all-platforms.is-focused .modal-header-button:has(> .lucide-x):hover {
       background: var(--adwaita-mod-background-hover) !important; }
     body.mod-linux.is-focused .titlebar-button-container.mod-right .titlebar-button:active,
     body.mod-linux.is-focused .modal-close-button:active,
+    body.mod-linux.is-focused .modal-header-button:has(> .lucide-x):active,
     body.adwaita-all-platforms.is-focused .titlebar-button-container.mod-right .titlebar-button:active,
-    body.adwaita-all-platforms.is-focused .modal-close-button:active {
+    body.adwaita-all-platforms.is-focused .modal-close-button:active,
+    body.adwaita-all-platforms.is-focused .modal-header-button:has(> .lucide-x):active {
       background: var(--adwaita-mod-background-active) !important; }
+  body.mod-linux .modal-header-button:has(> .lucide-x),
+  body.adwaita-all-platforms .modal-header-button:has(> .lucide-x) {
+    padding: 0;
+    opacity: 1; }
+    body.mod-linux .modal-header-button:has(> .lucide-x) svg,
+    body.adwaita-all-platforms .modal-header-button:has(> .lucide-x) svg {
+      display: none; }
   body.mod-linux .modal-close-button,
-  body.adwaita-all-platforms .modal-close-button {
+  body.mod-linux .modal-header-button:has(> .lucide-x),
+  body.adwaita-all-platforms .modal-close-button,
+  body.adwaita-all-platforms .modal-header-button:has(> .lucide-x) {
     height: 24px;
     width: 24px;
     border-radius: 12px;
     color: var(--adwaita-mod-foreground);
     background: var(--adwaita-mod-background); }
     body.mod-linux .modal-close-button::before,
-    body.adwaita-all-platforms .modal-close-button::before {
+    body.mod-linux .modal-header-button:has(> .lucide-x)::before,
+    body.adwaita-all-platforms .modal-close-button::before,
+    body.adwaita-all-platforms .modal-header-button:has(> .lucide-x)::before {
       content: '';
       display: block;
       width: 16px;
@@ -637,10 +664,6 @@ body.adwaita-all-platforms {
   --font-monospace-theme: monospace;
   --font-ui-small: 15px;
   --h1-weight: 900; }
-  body.mod-linux .titlebar-text,
-  body.adwaita-all-platforms .titlebar-text {
-    top: 10px;
-    height: auto; }
 
 body.mod-linux,
 body.adwaita-all-platforms {

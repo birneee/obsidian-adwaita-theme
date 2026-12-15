@@ -92,6 +92,9 @@ body {
 
 // Adwaita colors
 @include adwaita {
+    // centered view header title: Obsidian 1.14 changed the default to start
+    // (from PR #29 by nemofq)
+    --file-header-justify: center;
     --titlebar-background: var(--adwaita-headerbar-backdrop-color);
     --titlebar-background-focused: var(--adwaita-headerbar-bg-color);
     --titlebar-text-color-focused: var(--adwaita-headerbar-fg-color);
@@ -146,6 +149,20 @@ body {
 
     .titlebar-button.mod-logo:hover {
         background-color: inherit;
+    }
+
+    // Obsidian 1.14+ no longer uses the title bar color for the tab bars:
+    // restore it for the classic header bar (from PR #29 by nemofq)
+    &.adwaita-headerbar-classic.is-focused {
+        .sidebar-toggle-button,
+        .workspace-tabs.mod-top {
+            --tab-container-background: var(--titlebar-background-focused);
+            --sidebar-tab-container-background: var(--titlebar-background-focused);
+        }
+
+        .workspace-ribbon.mod-primary {
+            --titlebar-background: var(--titlebar-background-focused);
+        }
     }
 }
 
@@ -472,7 +489,8 @@ body {
 
     &.is-focused {
         .titlebar-button-container.mod-right .titlebar-button,
-        .modal-close-button {
+        .modal-close-button,
+        .modal-header-button:has(> .lucide-x) {
             background: var(--adwaita-mod-background-focus);
             color: var(--adwaita-mod-foreground-focus);
 
@@ -486,7 +504,20 @@ body {
         }
     }
 
-    .modal-close-button {
+    // .modal-header-button with an x icon is the close button of modals in
+    // Obsidian 1.14+; other header buttons keep their look
+    // (from PR #29 by nemofq)
+    .modal-header-button:has(> .lucide-x) {
+        padding: 0;
+        opacity: 1;
+
+        svg {
+            display: none;
+        }
+    }
+
+    .modal-close-button,
+    .modal-header-button:has(> .lucide-x) {
         height: 24px;
         width: 24px;
         border-radius: 12px;
@@ -602,11 +633,6 @@ body {
     --font-monospace-theme: monospace;
     --font-ui-small: 15px;
     --h1-weight: 900;
-
-    .titlebar-text {
-        top: 10px;
-        height: auto;
-    }
 }
 
 // Adwaita icons
