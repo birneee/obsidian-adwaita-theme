@@ -620,18 +620,31 @@ body {
     }
 
     .workspace-tab-header-tab-list .clickable-icon {
-        @include replace-svg(var(--adwaita-icon-go-down-symbolic));
+        @include replace-svg(var(--adwaita-icon-pan-down-symbolic));
     }
 
     .workspace-tab-header-inner-close-button {
         @include replace-svg(var(--adwaita-icon-window-close-symbolic));
     }
 
-    .workspace-tab-header[data-type='file-explorer'] .workspace-tab-header-inner-icon {
-        @include replace-svg(var(--adwaita-icon-folder-visiting-symbolic));
-    }
+    // Obsidian's Lucide icons → Adwaita symbolic icons, matched by the Lucide
+    // class so it works in every language and wherever Obsidian uses the icon.
+    $icon-map: (
+        lucide-folder-closed: folder,
+        lucide-search: system-search,
+        lucide-bookmark: user-bookmarks,
+        lucide-more-vertical: view-more,
+        lucide-edit: document-new,
+        lucide-folder-plus: folder-new,
+        lucide-sort-asc: view-sort-ascending,
+        // not mapped: lucide-settings (Adwaita has no current gear icon,
+         // preferences-system is a wrench/screwdriver; emblem-system is legacy)
+    );
 
-    .workspace-tab-header[data-type='search'] .workspace-tab-header-inner-icon {
-        @include replace-svg(var(--adwaita-icon-folder-saved-search-symbolic));
+    @each $lucide, $adwaita in $icon-map {
+        .clickable-icon:has(> svg.#{$lucide}),
+        .workspace-tab-header-inner-icon:has(> svg.#{$lucide}) {
+            @include replace-svg(var(--adwaita-icon-#{$adwaita}-symbolic));
+        }
     }
 }

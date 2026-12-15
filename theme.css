@@ -49,14 +49,18 @@ settings:
   /* TODO window radius */ }
 
 :root {
-  --adwaita-icon-folder-saved-search-symbolic: url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTZweCIgaGVpZ2h0PSIxNnB4IiB2aWV3Qm94PSIwIDAgMTYgMTYiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHBhdGggZD0ibTYuNTc0MjIgMC4wNjI1Yy0zLjU3ODEyIDAtNi41IDIuOTIxODgtNi41IDYuNXMyLjkyMTg4IDYuNDk2MDkgNi41IDYuNDk2MDljMS40Mjk2OSAwIDIuNzUzOTEtMC40NjQ4NDQgMy44MjgxMi0xLjI1MzkxbDIuOTcyNjYgMi45NzI2NmMwLjk1NzAzMSAwLjk0MTQwNiAyLjM2MzI4LTAuNDk2MDk0IDEuNDA2MjUtMS40Mzc1bC0yLjk1NzAzLTIuOTU3MDNjMC43ODEyNS0xLjA3NDIyIDEuMjUtMi4zOTQ1MyAxLjI1LTMuODIwMzEgMC0zLjU3ODEyLTIuOTI1NzgtNi41LTYuNS02LjVtMCAyYzIuNDk2MDkgMCA0LjUgMi4wMDM5MSA0LjUgNC41cy0yLjAwMzkxIDQuNDk2MDktNC41IDQuNDk2MDljLTIuNSAwLTQuNS0yLTQuNS00LjQ5NjA5czItNC41IDQuNS00LjUiIGZpbGw9IiMyZTM0MzYiLz48L3N2Zz4K");
-  --adwaita-icon-folder-visiting-symbolic: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNnB4IiBoZWlnaHQ9IjE2cHgiIHZpZXdCb3g9IjAgMCAxNiAxNiI+PHBhdGggZmlsbD0iIzJlMzQzNiIgZD0iTTIuOTY4NzUgMS4wMDM5MDZjLTEuNjQ0NTMxIDAtMyAxLjM1NTQ2OS0zIDN2OGMwIDEuNjQ0NTMyIDEuMzU1NDY5IDMgMyAzaDEwYzEuNjQ0NTMxIDAgMy0xLjM1NTQ2OCAzLTN2LTZjMC0xLjY0NDUzMS0xLjM1NTQ2OS0zLTMtM0g5LjM4MjgxMkw3LjY3NTc4MSAxLjI5Njg3NWMtLjE4NzUtLjE4NzUtLjQ0MTQwNi0uMjkyOTY5LS43MDcwMzEtLjI5Mjk2OXptMCAyaDMuNTg1OTM4bDEuNzA3MDMxIDEuNzA3MDMyYy4xODc1LjE4NzUuNDQxNDA2LjI5Mjk2OC43MDcwMzEuMjkyOTY4aDRjLjU2MjUgMCAxIC40Mzc1IDEgMXY2YzAgLjU2NjQwNi0uNDM3NSAxLTEgMWgtMTBjLS41NjI1IDAtMS0uNDMzNTk0LTEtMXYtOGMwLS41NjI1LjQzNzUtMSAxLTFtMCAwIi8+PC9zdmc+");
-  --adwaita-icon-go-down-symbolic: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNnB4IiBoZWlnaHQ9IjE2cHgiIHZpZXdCb3g9IjAgMCAxNiAxNiI+PHBhdGggZmlsbD0iIzJlMzQzNiIgZD0iTTEgNWMwLS4yNjU2MjUuMTA1NDY5LS41MTk1MzEuMjkyOTY5LS43MDcwMzEuMzkwNjI1LS4zOTA2MjUgMS4wMjM0MzctLjM5MDYyNSAxLjQxNDA2MiAwTDggOS41ODU5MzhsNS4yOTI5NjktNS4yOTI5NjljLjM5MDYyNS0uMzkwNjI1IDEuMDIzNDM3LS4zOTA2MjUgMS40MTQwNjIgMEMxNC44OTQ1MzEgNC40ODA0NjkgMTUgNC43MzQzNzUgMTUgNXMtLjEwNTQ2OS41MTk1MzEtLjI5Mjk2OS43MDcwMzFsLTYgNmMtLjM5MDYyNS4zOTA2MjUtMS4wMjM0MzcuMzkwNjI1LTEuNDE0MDYyIDBsLTYtNkMxLjEwNTQ2OSA1LjUxOTUzMSAxIDUuMjY1NjI1IDEgNW0wIDAiLz48L3N2Zz4=");
+  --adwaita-icon-document-new-symbolic: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNnB4IiBoZWlnaHQ9IjE2cHgiIHZpZXdCb3g9IjAgMCAxNiAxNiI+PHBhdGggZmlsbD0iIzJlMzQzNiIgZD0iTTQgMEMyLjM1NTQ2OSAwIDEgMS4zNTU0NjkgMSAzdjEwYzAgMS42NDQ1MzEgMS4zNTU0NjkgMyAzIDNoM2MuNTUwNzgxIDAgMS0uNDQ5MjE5IDEtMXMtLjQ0OTIxOS0xLTEtMUg0Yy0uNTcwMzEyIDAtMS0uNDI5Njg4LTEtMVYzYzAtLjU3MDMxMi40Mjk2ODgtMSAxLTFoNS41ODU5MzhMMTMgNS40MTQwNjJWNmMwIC41NTA3ODEuNDQ5MjE5IDEgMSAxczEtLjQ0OTIxOSAxLTFWNWMwLS4yNjU2MjUtLjEwNTQ2OS0uNTE5NTMxLS4yOTI5NjktLjcwNzAzMWwtNC00QzEwLjUxOTUzMS4xMDU0NjkgMTAuMjY1NjI1IDAgMTAgMHptNyA4djNIOHYyaDN2M2gydi0zaDN2LTJoLTNWOHptMCAwIi8+PC9zdmc+");
+  --adwaita-icon-folder-new-symbolic: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNnB4IiBoZWlnaHQ9IjE2cHgiIHZpZXdCb3g9IjAgMCAxNiAxNiI+PHBhdGggZmlsbD0iIzJlMzQzNiIgZD0iTTMgMUMxLjM1NTQ2OSAxIDAgMi4zNTU0NjkgMCA0djhjMCAxLjY0NDUzMSAxLjM1NTQ2OSAzIDMgM2gzYy41NTA3ODEgMCAxLS40NDkyMTkgMS0xcy0uNDQ5MjE5LTEtMS0xSDNjLS41NjI1IDAtMS0uNDM3NS0xLTFWNWgxMWMuNTYyNSAwIDEgLjQzNzUgMSAxdjFjMCAuNTUwNzgxLjQ0OTIxOSAxIDEgMXMxLS40NDkyMTkgMS0xVjZjMC0xLjY0NDUzMS0xLjM1NTQ2OS0zLTMtM0g5LjQxNDA2Mkw3LjcwNzAzMSAxLjI5Mjk2OUM3LjUxOTUzMSAxLjEwNTQ2OSA3LjI2NTYyNSAxIDcgMXptMCAyaDMuNTg1OTM4bDEgMUgyYzAtLjU2MjUuNDM3NS0xIDEtMW04IDV2M0g4djJoM3YzaDJ2LTNoM3YtMmgtM1Y4em0wIDAiLz48L3N2Zz4=");
+  --adwaita-icon-folder-symbolic: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNnB4IiBoZWlnaHQ9IjE2cHgiIHZpZXdCb3g9IjAgMCAxNiAxNiI+PHBhdGggZmlsbD0iIzJlMzQzNiIgZD0iTTIuOTY4NzUgMS4wMDM5MDZjLTEuNjQ0NTMxIDAtMyAxLjM1NTQ2OS0zIDN2OGMwIDEuNjQ0NTMyIDEuMzU1NDY5IDMgMyAzaDEwYzEuNjQ0NTMxIDAgMy0xLjM1NTQ2OCAzLTN2LTZjMC0xLjY0NDUzMS0xLjM1NTQ2OS0zLTMtM0g5LjM4MjgxMkw3LjY3NTc4MSAxLjI5Njg3NWMtLjE4NzUtLjE4NzUtLjQ0MTQwNi0uMjkyOTY5LS43MDcwMzEtLjI5Mjk2OXptMCAyaDMuNTg1OTM4bDEgMUgxLjk2ODc1YzAtLjU2MjUuNDM3NS0xIDEtMW0tMSAyaDExYy41NjI1IDAgMSAuNDM3NSAxIDF2NmMwIC41NjI1LS40Mzc1IDEtMSAxaC0xMGMtLjU2MjUgMC0xLS40Mzc1LTEtMXptMCAwIi8+PC9zdmc+");
   --adwaita-icon-go-next-symbolic: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNnB4IiBoZWlnaHQ9IjE2cHgiIHZpZXdCb3g9IjAgMCAxNiAxNiI+PHBhdGggZmlsbD0iIzJlMzQzNiIgZD0iTTQgMmMwLS4yNjU2MjUuMTA1NDY5LS41MTk1MzEuMjkyOTY5LS43MDcwMzEuMzkwNjI1LS4zOTA2MjUgMS4wMjM0MzctLjM5MDYyNSAxLjQxNDA2MiAwbDYgNkMxMS44OTQ1MzEgNy40ODA0NjkgMTIgNy43MzQzNzUgMTIgOHMtLjEwNTQ2OS41MTk1MzEtLjI5Mjk2OS43MDcwMzFsLTYgNmMtLjM5MDYyNS4zOTA2MjUtMS4wMjM0MzcuMzkwNjI1LTEuNDE0MDYyIDBDNC4xMDU0NjkgMTQuNTE5NTMxIDQgMTQuMjY1NjI1IDQgMTRzLjEwNTQ2OS0uNTE5NTMxLjI5Mjk2OS0uNzA3MDMxTDkuNTg1OTM4IDggNC4yOTI5NjkgMi43MDcwMzFDNC4xMDU0NjkgMi41MTk1MzEgNCAyLjI2NTYyNSA0IDJtMCAwIi8+PC9zdmc+");
   --adwaita-icon-go-previous-symbolic: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNnB4IiBoZWlnaHQ9IjE2cHgiIHZpZXdCb3g9IjAgMCAxNiAxNiI+PHBhdGggZmlsbD0iIzJlMzQzNiIgZD0iTTEyIDJjMC0uMjY1NjI1LS4xMDU0NjktLjUxOTUzMS0uMjkyOTY5LS43MDcwMzEtLjM5MDYyNS0uMzkwNjI1LTEuMDIzNDM3LS4zOTA2MjUtMS40MTQwNjIgMGwtNiA2QzQuMTA1NDY5IDcuNDgwNDY5IDQgNy43MzQzNzUgNCA4cy4xMDU0NjkuNTE5NTMxLjI5Mjk2OS43MDcwMzFsNiA2Yy4zOTA2MjUuMzkwNjI1IDEuMDIzNDM3LjM5MDYyNSAxLjQxNDA2MiAwQzExLjg5NDUzMSAxNC41MTk1MzEgMTIgMTQuMjY1NjI1IDEyIDE0cy0uMTA1NDY5LS41MTk1MzEtLjI5Mjk2OS0uNzA3MDMxTDYuNDE0MDYyIDhsNS4yOTI5NjktNS4yOTI5NjlDMTEuODk0NTMxIDIuNTE5NTMxIDEyIDIuMjY1NjI1IDEyIDJtMCAwIi8+PC9zdmc+");
+  --adwaita-icon-pan-down-symbolic: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNnB4IiBoZWlnaHQ9IjE2cHgiIHZpZXdCb3g9IjAgMCAxNiAxNiI+PHBhdGggZmlsbD0iIzIyMiIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJtMy4yOTI5NjkgNy43MDcwMzEgNCA0Yy4zOTA2MjUuMzkwNjI1IDEuMDIzNDM3LjM5MDYyNSAxLjQxNDA2MiAwbDQtNGMuMzkwNjI1LS4zOTA2MjUuMzkwNjI1LTEuMDIzNDM3IDAtMS40MTQwNjJzLTEuMDIzNDM3LS4zOTA2MjUtMS40MTQwNjIgMEw4IDkuNTg1OTM4IDQuNzA3MDMxIDYuMjkyOTY5Yy0uMzkwNjI1LS4zOTA2MjUtMS4wMjM0MzctLjM5MDYyNS0xLjQxNDA2MiAwcy0uMzkwNjI1IDEuMDIzNDM3IDAgMS40MTQwNjJtMCAwIi8+PC9zdmc+");
   --adwaita-icon-sidebar-show-symbolic: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNnB4IiBoZWlnaHQ9IjE2cHgiIHZpZXdCb3g9IjAgMCAxNiAxNiI+PGcgZmlsbD0iIzJlMzQzNiI+PHBhdGggZmlsbC1vcGFjaXR5PSIwLjM0OTAyIiBkPSJNNiAxM1YzSDNjLS41NTA3ODEgMC0xIC40NDkyMTktMSAxdjhjMCAuNTUwNzgxLjQ0OTIxOSAxIDEgMXptMCAwIi8+PHBhdGggZD0iTTMgMUMxLjM1NTQ2OSAxIDAgMi4zNTU0NjkgMCA0djhjMCAxLjY0NDUzMSAxLjM1NTQ2OSAzIDMgM2gxMGMxLjY0NDUzMSAwIDMtMS4zNTU0NjkgMy0zVjRjMC0xLjY0NDUzMS0xLjM1NTQ2OS0zLTMtM3ptMCAyaDN2MTBIM2MtLjU3MDMxMiAwLTEtLjQyOTY4OC0xLTFWNGMwLS41NzAzMTIuNDI5Njg4LTEgMS0xbTQgMGg2Yy41NzAzMTIgMCAxIC40Mjk2ODggMSAxdjhjMCAuNTcwMzEyLS40Mjk2ODggMS0xIDFIN3ptMCAwIi8+PC9nPjwvc3ZnPg==");
+  --adwaita-icon-system-search-symbolic: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNnB4IiBoZWlnaHQ9IjE2cHgiIHZpZXdCb3g9IjAgMCAxNiAxNiI+PHBhdGggZmlsbD0iIzJlMzQzNiIgZD0iTTYuNSAwQzIuOTIxODc1IDAgMCAyLjkyMTg3NSAwIDYuNXMyLjkyMTg3NSA2LjQ5NjA5NCA2LjUgNi40OTYwOTRjMS40Mjk2ODggMCAyLjc1MzkwNi0uNDY0ODQ0IDMuODI4MTI1LTEuMjUzOTA2bDIuOTQ1MzEzIDIuOTQ1MzEyYy45NTcwMzEuOTM3NSAyLjM2MzI4MS0uNSAxLjQwNjI1LTEuNDM3NUwxMS43NSAxMC4zMjAzMTJDMTIuNTM1MTU2IDkuMjQ2MDk0IDEzIDcuOTI1NzgxIDEzIDYuNSAxMyAyLjkyMTg3NSAxMC4wNzgxMjUgMCA2LjUgMG0wIDJDOC45OTYwOTQgMiAxMSA0LjAwMzkwNiAxMSA2LjVzLTIuMDAzOTA2IDQuNDk2MDk0LTQuNSA0LjQ5NjA5NFMyIDguOTk2MDk0IDIgNi41IDQuMDAzOTA2IDIgNi41IDJtMCAwIi8+PC9zdmc+");
   --adwaita-icon-tab-new-symbolic: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNnB4IiBoZWlnaHQ9IjE2cHgiIHZpZXdCb3g9IjAgMCAxNiAxNiI+PGcgZmlsbD0iIzJlMzQzNiI+PHBhdGggZD0iTTMgMEMxLjM1NTQ2OSAwIDAgMS4zNTU0NjkgMCAzdjEwYzAgMS42NDQ1MzEgMS4zNTU0NjkgMyAzIDNoMTBjMS42NDQ1MzEgMCAzLTEuMzU1NDY5IDMtM1YzYzAtMS42NDQ1MzEtMS4zNTU0NjktMy0zLTN6bTAgMmgxMGMuNTcwMzEyIDAgMSAuNDI5Njg4IDEgMXYxMGMwIC41NzAzMTItLjQyOTY4OCAxLTEgMUgzYy0uNTcwMzEyIDAtMS0uNDI5Njg4LTEtMVYzYzAtLjU3MDMxMi40Mjk2ODgtMSAxLTFtMCAwIi8+PHBhdGggZD0iTTcgNHYzSDR2MmgzdjNoMlY5aDNWN0g5VjR6bTAgMCIvPjwvZz48L3N2Zz4=");
+  --adwaita-icon-user-bookmarks-symbolic: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNnB4IiBoZWlnaHQ9IjE2cHgiIHZpZXdCb3g9IjAgMCAxNiAxNiI+PHBhdGggZmlsbD0iIzJlMzQzNiIgZD0iTTQuOTY4NzUuMDAzOTA2Yy0xLjMzMjAzMSAwLTIuMjczNDM4LjgxNjQwNi0yLjY0NDUzMSAxLjU1NDY4OC0uMzcxMDk0LjczODI4MS0uMzU1NDY5IDEuNDQ1MzEyLS4zNTU0NjkgMS40NDUzMTJMMiAxNS40NzY1NjJsNS45OTYwOTQtMi40MDIzNDNMMTQgMTUuNDc2NTYyIDEzLjk2ODc1IDNjMC0uMDAzOTA2LjAxMTcxOS0uNzA3MDMxLS4zNTU0NjktMS40NDE0MDYtLjM3MTA5My0uNzM4MjgyLTEuMzEyNS0xLjU1NDY4OC0yLjY0NDUzMS0xLjU1NDY4OHptMCAyaDZjLjY5NTMxMi4wMTE3MTkgMS4wMDM5MDYuMzY3MTg4IDEgMWwuMDIzNDM4IDkuNTE5NTMyLTMuOTk2MDk0LTEuNjAxNTYzLTQuMDAzOTA2IDEuNjAxNTYzTDMuOTY4NzUgM2MtLjAwNzgxMi0uNjQ4NDM4LjM5ODQzOC0uOTk2MDk0IDEtLjk5NjA5NG0wIDAiLz48L3N2Zz4=");
   --adwaita-icon-view-more-symbolic: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNnB4IiBoZWlnaHQ9IjE2cHgiIHZpZXdCb3g9IjAgMCAxNiAxNiI+PHBhdGggZmlsbD0iIzJlMzQzNiIgZD0iTTcuOTk2MDk0IDBjLTEuMTA1NDY5IDAtMiAuODk0NTMxLTIgMnMuODk0NTMxIDIgMiAyYzEuMTAxNTYyIDAgMi0uODk0NTMxIDItMnMtLjg5ODQzOC0yLTItMm0wIDZjLTEuMTA1NDY5IDAtMiAuODk0NTMxLTIgMnMuODk0NTMxIDIgMiAyYzEuMTAxNTYyIDAgMi0uODk0NTMxIDItMnMtLjg5ODQzOC0yLTItMm0wIDZjLTEuMTA1NDY5IDAtMiAuODk0NTMxLTIgMnMuODk0NTMxIDIgMiAyYzEuMTAxNTYyIDAgMi0uODk0NTMxIDItMnMtLjg5ODQzOC0yLTItMm0wIDAiLz48L3N2Zz4=");
+  --adwaita-icon-view-sort-ascending-symbolic: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNnB4IiBoZWlnaHQ9IjE2cHgiIHZpZXdCb3g9IjAgMCAxNiAxNiI+PGcgZmlsbD0iIzJlMzQzNiI+PHBhdGggZD0iTTYuNSA2Yy0uMjc3MzQ0IDAtLjUuMjIyNjU2LS41LjV2MWMwIC4yNzczNDQuMjIyNjU2LjUuNS41aDVjLjI3NzM0NCAwIC41LS4yMjI2NTYuNS0uNXYtMWMwLS4yNzczNDQtLjIyMjY1Ni0uNS0uNS0uNXptMCAzYy0uMjc3MzQ0IDAtLjUuMjIyNjU2LS41LjV2MWMwIC4yNzczNDQuMjIyNjU2LjUuNS41aDdjLjI3NzM0NCAwIC41LS4yMjI2NTYuNS0uNXYtMWMwLS4yNzczNDQtLjIyMjY1Ni0uNS0uNS0uNXptMCAzYy0uMjc3MzQ0IDAtLjUuMjIyNjU2LS41LjV2MWMwIC4yNzczNDQuMjIyNjU2LjUuNS41aDljLjI3NzM0NCAwIC41LS4yMjI2NTYuNS0uNXYtMWMwLS4yNzczNDQtLjIyMjY1Ni0uNS0uNS0uNXptMCAwIi8+PHBhdGggZD0iTTMgMTZjLS41NTA3ODEgMC0xLS40NDkyMTktMS0xVjRIMFYzaC4wMDc4MTNjLS4wMDM5MDctLjI2NTYyNS4xMDE1NjItLjUxOTUzMS4yODUxNTYtLjcwNzAzMWwyLTJjLjM5MDYyNS0uMzkwNjI1IDEuMDIzNDM3LS4zOTA2MjUgMS40MTQwNjIgMGwyIDJjLjE4MzU5NC4xODc1LjI4OTA2My40NDE0MDYuMjg5MDYzLjcwNzAzMUg2djFINHYxMWMwIC41NTA3ODEtLjQ0OTIxOSAxLTEgMW0wIDAiLz48L2c+PC9zdmc+");
   --adwaita-icon-window-close-symbolic: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNnB4IiBoZWlnaHQ9IjE2cHgiIHZpZXdCb3g9IjAgMCAxNiAxNiI+PHBhdGggZmlsbD0iIzJlMzQzNiIgZD0iTTQgNGgxLjAzMTI1Yy4yNTM5MDYuMDExNzE5LjUxMTcxOS4xMjg5MDYuNjg3NS4zMTI1TDggNi41OTM3NWwyLjMxMjUtMi4yODEyNWMuMjY1NjI1LS4yMzA0NjkuNDQ1MzEyLS4zMDQ2ODguNjg3NS0uMzEyNWgxdjFjMCAuMjg1MTU2LS4wMzUxNTYuNTUwNzgxLS4yNS43NUw5LjQ2ODc1IDguMDMxMjVsMi4yNSAyLjI1Yy4xODc1LjE4NzUuMjgxMjUuNDUzMTI1LjI4MTI1LjcxODc1djFoLTFjLS4yNjU2MjUgMC0uNTMxMjUtLjA5Mzc1LS43MTg3NS0uMjgxMjVMOCA5LjQzNzVsLTIuMjgxMjUgMi4yODEyNUM1LjUzMTI1IDExLjkwNjI1IDUuMjY1NjI1IDEyIDUgMTJINHYtMWMwLS4yNjU2MjUuMDkzNzUtLjUzMTI1LjI4MTI1LS43MTg3NWwyLjI4MTI1LTIuMjVMNC4yODEyNSA1Ljc1QzQuMDcwMzEyIDUuNTU0Njg4IDMuOTc2NTYyIDUuMjgxMjUgNCA1em0wIDAiLz48L3N2Zz4=");
   --adwaita-icon-window-maximize-symbolic: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNnB4IiBoZWlnaHQ9IjE2cHgiIHZpZXdCb3g9IjAgMCAxNiAxNiI+PHBhdGggZmlsbD0iIzJlMzQzNiIgZD0iTTMuOTg4MjgxIDMuOTkyMTg4djguMDExNzE4SDEyVjMuOTkyMTg4em0yIDJIMTB2NC4wMTE3MThINS45ODgyODF6bTAgMCIvPjwvc3ZnPg==");
   --adwaita-icon-window-minimize-symbolic: url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTZweCIgaGVpZ2h0PSIxNnB4IiB2aWV3Qm94PSIwIDAgMTYgMTYiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHBhdGggZD0ibTQgMTAuMDA3OGg4djEuOTg4MjhoLTh6IiBmaWxsPSIjMmUzNDM2Ii8+PC9zdmc+Cg=="); }
@@ -684,8 +688,8 @@ body.adwaita-all-platforms {
   body.adwaita-all-platforms .workspace-tab-header-tab-list .clickable-icon::after {
     content: '';
     background-color: currentColor !important;
-    -webkit-mask-image: var(--adwaita-icon-go-down-symbolic);
-    mask-image: var(--adwaita-icon-go-down-symbolic);
+    -webkit-mask-image: var(--adwaita-icon-pan-down-symbolic);
+    mask-image: var(--adwaita-icon-pan-down-symbolic);
     width: 16px;
     height: 16px;
     margin: auto; }
@@ -701,27 +705,115 @@ body.adwaita-all-platforms {
     width: 16px;
     height: 16px;
     margin: auto; }
-  body.mod-linux .workspace-tab-header[data-type='file-explorer'] .workspace-tab-header-inner-icon svg,
-  body.adwaita-all-platforms .workspace-tab-header[data-type='file-explorer'] .workspace-tab-header-inner-icon svg {
+  body.mod-linux .clickable-icon:has(> svg.lucide-folder-closed) svg,
+  body.mod-linux .workspace-tab-header-inner-icon:has(> svg.lucide-folder-closed) svg,
+  body.adwaita-all-platforms .clickable-icon:has(> svg.lucide-folder-closed) svg,
+  body.adwaita-all-platforms .workspace-tab-header-inner-icon:has(> svg.lucide-folder-closed) svg {
     display: none; }
-  body.mod-linux .workspace-tab-header[data-type='file-explorer'] .workspace-tab-header-inner-icon::after,
-  body.adwaita-all-platforms .workspace-tab-header[data-type='file-explorer'] .workspace-tab-header-inner-icon::after {
+  body.mod-linux .clickable-icon:has(> svg.lucide-folder-closed)::after,
+  body.mod-linux .workspace-tab-header-inner-icon:has(> svg.lucide-folder-closed)::after,
+  body.adwaita-all-platforms .clickable-icon:has(> svg.lucide-folder-closed)::after,
+  body.adwaita-all-platforms .workspace-tab-header-inner-icon:has(> svg.lucide-folder-closed)::after {
     content: '';
     background-color: currentColor !important;
-    -webkit-mask-image: var(--adwaita-icon-folder-visiting-symbolic);
-    mask-image: var(--adwaita-icon-folder-visiting-symbolic);
+    -webkit-mask-image: var(--adwaita-icon-folder-symbolic);
+    mask-image: var(--adwaita-icon-folder-symbolic);
     width: 16px;
     height: 16px;
     margin: auto; }
-  body.mod-linux .workspace-tab-header[data-type='search'] .workspace-tab-header-inner-icon svg,
-  body.adwaita-all-platforms .workspace-tab-header[data-type='search'] .workspace-tab-header-inner-icon svg {
+  body.mod-linux .clickable-icon:has(> svg.lucide-search) svg,
+  body.mod-linux .workspace-tab-header-inner-icon:has(> svg.lucide-search) svg,
+  body.adwaita-all-platforms .clickable-icon:has(> svg.lucide-search) svg,
+  body.adwaita-all-platforms .workspace-tab-header-inner-icon:has(> svg.lucide-search) svg {
     display: none; }
-  body.mod-linux .workspace-tab-header[data-type='search'] .workspace-tab-header-inner-icon::after,
-  body.adwaita-all-platforms .workspace-tab-header[data-type='search'] .workspace-tab-header-inner-icon::after {
+  body.mod-linux .clickable-icon:has(> svg.lucide-search)::after,
+  body.mod-linux .workspace-tab-header-inner-icon:has(> svg.lucide-search)::after,
+  body.adwaita-all-platforms .clickable-icon:has(> svg.lucide-search)::after,
+  body.adwaita-all-platforms .workspace-tab-header-inner-icon:has(> svg.lucide-search)::after {
     content: '';
     background-color: currentColor !important;
-    -webkit-mask-image: var(--adwaita-icon-folder-saved-search-symbolic);
-    mask-image: var(--adwaita-icon-folder-saved-search-symbolic);
+    -webkit-mask-image: var(--adwaita-icon-system-search-symbolic);
+    mask-image: var(--adwaita-icon-system-search-symbolic);
+    width: 16px;
+    height: 16px;
+    margin: auto; }
+  body.mod-linux .clickable-icon:has(> svg.lucide-bookmark) svg,
+  body.mod-linux .workspace-tab-header-inner-icon:has(> svg.lucide-bookmark) svg,
+  body.adwaita-all-platforms .clickable-icon:has(> svg.lucide-bookmark) svg,
+  body.adwaita-all-platforms .workspace-tab-header-inner-icon:has(> svg.lucide-bookmark) svg {
+    display: none; }
+  body.mod-linux .clickable-icon:has(> svg.lucide-bookmark)::after,
+  body.mod-linux .workspace-tab-header-inner-icon:has(> svg.lucide-bookmark)::after,
+  body.adwaita-all-platforms .clickable-icon:has(> svg.lucide-bookmark)::after,
+  body.adwaita-all-platforms .workspace-tab-header-inner-icon:has(> svg.lucide-bookmark)::after {
+    content: '';
+    background-color: currentColor !important;
+    -webkit-mask-image: var(--adwaita-icon-user-bookmarks-symbolic);
+    mask-image: var(--adwaita-icon-user-bookmarks-symbolic);
+    width: 16px;
+    height: 16px;
+    margin: auto; }
+  body.mod-linux .clickable-icon:has(> svg.lucide-more-vertical) svg,
+  body.mod-linux .workspace-tab-header-inner-icon:has(> svg.lucide-more-vertical) svg,
+  body.adwaita-all-platforms .clickable-icon:has(> svg.lucide-more-vertical) svg,
+  body.adwaita-all-platforms .workspace-tab-header-inner-icon:has(> svg.lucide-more-vertical) svg {
+    display: none; }
+  body.mod-linux .clickable-icon:has(> svg.lucide-more-vertical)::after,
+  body.mod-linux .workspace-tab-header-inner-icon:has(> svg.lucide-more-vertical)::after,
+  body.adwaita-all-platforms .clickable-icon:has(> svg.lucide-more-vertical)::after,
+  body.adwaita-all-platforms .workspace-tab-header-inner-icon:has(> svg.lucide-more-vertical)::after {
+    content: '';
+    background-color: currentColor !important;
+    -webkit-mask-image: var(--adwaita-icon-view-more-symbolic);
+    mask-image: var(--adwaita-icon-view-more-symbolic);
+    width: 16px;
+    height: 16px;
+    margin: auto; }
+  body.mod-linux .clickable-icon:has(> svg.lucide-edit) svg,
+  body.mod-linux .workspace-tab-header-inner-icon:has(> svg.lucide-edit) svg,
+  body.adwaita-all-platforms .clickable-icon:has(> svg.lucide-edit) svg,
+  body.adwaita-all-platforms .workspace-tab-header-inner-icon:has(> svg.lucide-edit) svg {
+    display: none; }
+  body.mod-linux .clickable-icon:has(> svg.lucide-edit)::after,
+  body.mod-linux .workspace-tab-header-inner-icon:has(> svg.lucide-edit)::after,
+  body.adwaita-all-platforms .clickable-icon:has(> svg.lucide-edit)::after,
+  body.adwaita-all-platforms .workspace-tab-header-inner-icon:has(> svg.lucide-edit)::after {
+    content: '';
+    background-color: currentColor !important;
+    -webkit-mask-image: var(--adwaita-icon-document-new-symbolic);
+    mask-image: var(--adwaita-icon-document-new-symbolic);
+    width: 16px;
+    height: 16px;
+    margin: auto; }
+  body.mod-linux .clickable-icon:has(> svg.lucide-folder-plus) svg,
+  body.mod-linux .workspace-tab-header-inner-icon:has(> svg.lucide-folder-plus) svg,
+  body.adwaita-all-platforms .clickable-icon:has(> svg.lucide-folder-plus) svg,
+  body.adwaita-all-platforms .workspace-tab-header-inner-icon:has(> svg.lucide-folder-plus) svg {
+    display: none; }
+  body.mod-linux .clickable-icon:has(> svg.lucide-folder-plus)::after,
+  body.mod-linux .workspace-tab-header-inner-icon:has(> svg.lucide-folder-plus)::after,
+  body.adwaita-all-platforms .clickable-icon:has(> svg.lucide-folder-plus)::after,
+  body.adwaita-all-platforms .workspace-tab-header-inner-icon:has(> svg.lucide-folder-plus)::after {
+    content: '';
+    background-color: currentColor !important;
+    -webkit-mask-image: var(--adwaita-icon-folder-new-symbolic);
+    mask-image: var(--adwaita-icon-folder-new-symbolic);
+    width: 16px;
+    height: 16px;
+    margin: auto; }
+  body.mod-linux .clickable-icon:has(> svg.lucide-sort-asc) svg,
+  body.mod-linux .workspace-tab-header-inner-icon:has(> svg.lucide-sort-asc) svg,
+  body.adwaita-all-platforms .clickable-icon:has(> svg.lucide-sort-asc) svg,
+  body.adwaita-all-platforms .workspace-tab-header-inner-icon:has(> svg.lucide-sort-asc) svg {
+    display: none; }
+  body.mod-linux .clickable-icon:has(> svg.lucide-sort-asc)::after,
+  body.mod-linux .workspace-tab-header-inner-icon:has(> svg.lucide-sort-asc)::after,
+  body.adwaita-all-platforms .clickable-icon:has(> svg.lucide-sort-asc)::after,
+  body.adwaita-all-platforms .workspace-tab-header-inner-icon:has(> svg.lucide-sort-asc)::after {
+    content: '';
+    background-color: currentColor !important;
+    -webkit-mask-image: var(--adwaita-icon-view-sort-ascending-symbolic);
+    mask-image: var(--adwaita-icon-view-sort-ascending-symbolic);
     width: 16px;
     height: 16px;
     margin: auto; }

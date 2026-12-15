@@ -6,8 +6,12 @@ ui/window-minimize-symbolic.svg
 actions/sidebar-show-symbolic.svg
 actions/tab-new-symbolic.svg
 actions/view-more-symbolic.svg
-actions/go-down-symbolic.svg
+ui/pan-down-symbolic.svg
 actions/go-previous-symbolic.svg
 actions/go-next-symbolic.svg
-status/folder-visiting-symbolic.svg
-places/folder-saved-search-symbolic.svg
+places/folder-symbolic.svg
+actions/system-search-symbolic.svg
+places/user-bookmarks-symbolic.svg
+actions/document-new-symbolic.svg
+actions/folder-new-symbolic.svg
+actions/view-sort-ascending-symbolic.svg
