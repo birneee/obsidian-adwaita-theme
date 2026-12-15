@@ -7,6 +7,8 @@
 //   compare-*.png           Obsidian default (top) vs. Adwaita (bottom), zoomed
 //   ../theme-store-preview.png  512x288 thumbnail for the Obsidian theme store
 //   ../videos/*.mp4         short clips of animations (needs ffmpeg)
+// With --selectors <file>, it also writes which theme selectors match the
+// default layout (used by obsidian-compat.sh).
 //
 // Run it inside an X server (e.g. `xvfb-run`), or use `nix run .#screenshots`,
 // which provides Obsidian, Xvfb and fonts. It copies tests/vault to a temporary
@@ -35,6 +37,7 @@ const { values: args } = parseArgs({
     css: { type: "string", default: "theme.css" },
     ffmpeg: { type: "string", default: "ffmpeg" },
     "screenshots-only": { type: "boolean", default: false },
+    selectors: { type: "string" },
   },
 });
 
@@ -59,6 +62,91 @@ const crops = [
   { name: "feature-header-bar", clip: { x: 0, y: 0, width, height: 92 } },
   { name: "feature-sidebar", clip: { x: 0, y: 0, width: 304, height: 260 } },
 ];
+
+// Animations as filmstrips: all animations are paused (CDP Animation domain)
+// and seeked to fixed times, so the frames don't depend on CPU speed.
+const filmstrips = [
+  { name: "animation-sidebar-collapse", collapsed: false },
+  { name: "animation-sidebar-expand", collapsed: true },
+];
+const filmstripClip = { x: 0, y: 0, width: 600, height: 300 };
+const filmstripStepMs = 35;
+
+// put PNG buffers side by side
+function hstack(buffers, gap = 4) {
+  const imgs = buffers.map((b) => PNG.sync.read(b));
+  const w = imgs.reduce((a, i) => a + i.width, 0) + gap * (imgs.length - 1);
+  const h = Math.max(...imgs.map((i) => i.height));
+  const outImg = new PNG({ width: w, height: h });
+  outImg.data.fill(0);
+  let x = 0;
+  for (const i of imgs) {
+    PNG.bitblt(i, outImg, 0, 0, i.width, i.height, x, 0);
+    x += i.width + gap;
+  }
+  return PNG.sync.write(outImg);
+}
+
+async function filmstrip(page, cdp, collapsed) {
+  await page.evaluate(
+    (c) =>
+      c ? app.workspace.leftSplit.collapse() : app.workspace.leftSplit.expand(),
+    collapsed,
+  );
+  await page.waitForTimeout(800);
+  await page.mouse.move(width / 2, height - 1); // no hover, no tooltip
+  await cdp.send("Animation.enable");
+  await cdp.send("Animation.setPlaybackRate", { playbackRate: 0 });
+  const anims = new Map();
+  const onStart = (e) => anims.set(e.animation.id, e.animation);
+  cdp.on("Animation.animationStarted", onStart);
+  await page.evaluate(() =>
+    document
+      .querySelector(".sidebar-toggle-button.mod-left .clickable-icon")
+      .click(),
+  );
+  await page.waitForTimeout(400);
+  cdp.off("Animation.animationStarted", onStart);
+  const ids = [...anims.keys()];
+  const end = Math.max(
+    0,
+    ...[...anims.values()].map(
+      (a) => (a.source?.delay || 0) + (a.source?.duration || 0),
+    ),
+  );
+  const frames = [];
+  for (let t = 0; t <= end + filmstripStepMs; t += filmstripStepMs) {
+    for (const id of [...ids]) {
+      try {
+        await cdp.send("Animation.seekAnimations", {
+          animations: [id],
+          currentTime: t,
+        });
+      } catch {
+        ids.splice(ids.indexOf(id), 1); // already gone, e.g. a cancelled transition
+      }
+    }
+    await page.evaluate(
+      () =>
+        new Promise((r) =>
+          requestAnimationFrame(() => requestAnimationFrame(r)),
+        ),
+    );
+    const { data } = await cdp.send("Page.captureScreenshot", {
+      format: "png",
+      clip: { ...filmstripClip, scale: 0.5 },
+    });
+    frames.push(Buffer.from(data, "base64"));
+  }
+  await cdp.send("Animation.setPlaybackRate", { playbackRate: 1 });
+  await cdp
+    .send("Animation.releaseAnimations", { animations: ids })
+    .catch(() => {});
+  await cdp.send("Animation.disable");
+  await page.evaluate(() => app.workspace.leftSplit.expand());
+  await page.waitForTimeout(500);
+  return hstack(frames);
+}
 
 // README feature comparisons: Obsidian's default theme above, Adwaita below.
 const comparisons = [
@@ -321,6 +409,56 @@ async function main() {
     });
     await page.mouse.move(width / 2, height - 1);
 
+    // Which selectors of the theme match the default layout? Comparing this
+    // between two Obsidian versions shows rules that stopped matching.
+    if (args.selectors) {
+      await setScene(page, { scheme: "light" });
+      await page.evaluate(() => app.workspace.rightSplit.expand());
+      await page.waitForTimeout(800);
+      const result = await page.evaluate(() => {
+        const sheet = [...document.styleSheets].find(
+          (s) =>
+            s.ownerNode?.id === "css-theme" ||
+            [...(s.cssRules || [])].some((r) =>
+              r.selectorText?.includes("adwaita"),
+            ),
+        );
+        const selectors = new Set();
+        const walk = (rules) => {
+          for (const r of rules) {
+            if (r.selectorText)
+              for (const sel of r.selectorText.split(","))
+                selectors.add(sel.trim());
+            if (r.cssRules) walk(r.cssRules);
+          }
+        };
+        walk(sheet.cssRules);
+        const out = {};
+        for (const sel of selectors) {
+          // drop states and pseudo-elements, they never match a static query
+          const base = sel
+            .replace(
+              /::?(before|after|placeholder|selection|-webkit-[a-z-]+)/g,
+              "",
+            )
+            .replace(/:(hover|active|focus|focus-visible|focus-within)/g, "")
+            .trim();
+          try {
+            out[sel] = !!document.querySelector(base || "*");
+          } catch {
+            out[sel] = null; // invalid in this engine
+          }
+        }
+        return out;
+      });
+      writeFileSync(resolve(args.selectors), JSON.stringify(result, null, 2));
+      const matched = Object.values(result).filter(Boolean).length;
+      console.log(
+        `selectors: ${matched} of ${Object.keys(result).length} match the default layout`,
+      );
+      await page.evaluate(() => app.workspace.rightSplit.collapse());
+    }
+
     mkdirSync(out, { recursive: true });
     for (const scheme of ["light", "dark"]) {
       for (const s of scenarios) {
@@ -351,6 +489,22 @@ async function main() {
         }
       }
     }
+    // animation filmstrips (part of the screenshots, so visual-diff covers them)
+    {
+      const cdp = await page.context().newCDPSession(page);
+      await noAnimations.evaluate((e) => (e.disabled = true));
+      for (const scheme of ["light", "dark"]) {
+        for (const f of filmstrips) {
+          await setScene(page, { scheme });
+          const file = join(out, `${f.name}-${scheme}.png`);
+          writeFileSync(file, await filmstrip(page, cdp, f.collapsed));
+          console.log("wrote", file);
+        }
+      }
+      await noAnimations.evaluate((e) => (e.disabled = false));
+      await cdp.detach();
+    }
+
     if (!args["screenshots-only"]) {
       const cdp = await page.context().newCDPSession(page);
 
@@ -383,7 +537,7 @@ async function main() {
 
       // animation clips
       if (spawnSync(args.ffmpeg, ["-version"]).status === 0) {
-        await noAnimations.evaluate((e) => e.remove());
+        await noAnimations.evaluate((e) => (e.disabled = true));
         const videos = join(out, "../videos");
         mkdirSync(videos, { recursive: true });
         for (const c of clips) {

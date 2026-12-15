@@ -15,6 +15,10 @@ on:
         description: "Take screenshots in Obsidian and upload them as an artifact"
         type: boolean
         default: true
+      obsidian_version:
+        description: "Test the theme with this Obsidian version, e.g. 1.16.0 (empty: skip)"
+        type: string
+        default: ""
       compare_to:
         description: "Visual diff against this revision (empty: skip)"
         type: string
@@ -35,7 +39,9 @@ jobs:
   # On main: if someone pushed SCSS without rebuilding, commit the new theme.css
   # (Obsidian loads theme.css straight from the repository).
   update-css:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -86,6 +92,60 @@ jobs:
         with:
           name: visual-diff
           path: build/visual-diff/
+
+  # By hand only: the theme in the pinned Obsidian vs. another version.
+  # Report only (screenshot diff + selectors that stopped matching).
+  obsidian-compat:
+    if: github.event_name == 'workflow_dispatch' && inputs.obsidian_version != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+      - run: nix run .#obsidian-compat -- "${{ inputs.obsidian_version }}"
+      - run: cat build/obsidian-compat/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: obsidian-compat-${{ inputs.obsidian_version }}
+          path: build/obsidian-compat/
+
+  # Screenshots, comparisons and animation clips are build artifacts, not
+  # committed: on main they are published to the 'media' branch (force-pushed,
+  # one commit, so the repository doesn't grow). The README links there.
+  # Only the theme store preview is committed, Obsidian loads it from the repo.
+  media:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    needs: update-css
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main # include the theme.css commit from update-css
+      - uses: cachix/install-nix-action@v31
+      - run: nix run .#screenshots
+      - name: Publish to the media branch
+        run: |
+          media="$(mktemp -d)"
+          # only what the README shows; all other variants, filmstrips and
+          # videos are for tests and local development (screenshots artifact)
+          mkdir -p "$media/screenshots"
+          cp generated/screenshots/overview-{light,dark}.png generated/screenshots/compare-*.png "$media/screenshots/"
+          cd "$media"
+          git init -q -b media
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Media for ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" media
+      - name: Commit the theme store preview if it changed
+        run: |
+          if git diff --quiet -- generated/theme-store-preview.png; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update theme store preview [skip ci]" -- generated/theme-store-preview.png
+          git push
 
   release:
     if: startsWith(github.ref, 'refs/tags/')

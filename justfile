@@ -16,6 +16,10 @@ check:
 screenshots:
     nix run .#screenshots
 
+# test the theme with another Obsidian version: build/obsidian-compat/index.html
+obsidian-compat version:
+    nix run .#obsidian-compat -- {{ version }}
+
 # compare screenshots against a base revision: build/visual-diff/index.html
 visual-diff base="main":
     nix run .#visual-diff -- {{ base }}

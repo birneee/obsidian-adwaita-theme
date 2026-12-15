@@ -135,6 +135,9 @@
                     pkgs.xvfb-run
                     pkgs.git
                     pkgs.ffmpeg-headless
+                    pkgs.curl
+                    pkgs.gnutar
+                    pkgs.gzip
                   ];
                   text = ''
                     cd "$(git rev-parse --show-toplevel)"
@@ -154,6 +157,14 @@
             name = "screenshots";
             description = "Take README screenshots of the theme in Obsidian (Xvfb)";
             command = ''node scripts/screenshots.mjs --obsidian "$OBSIDIAN" "$@"'';
+          };
+
+          # Test the theme against another Obsidian version (started by hand):
+          # `nix run .#obsidian-compat -- 1.16.0` → build/obsidian-compat/
+          obsidian-compat = obsidianApp {
+            name = "obsidian-compat";
+            description = "Compare the theme in the pinned Obsidian with another Obsidian version";
+            command = ''bash scripts/obsidian-compat.sh "$OBSIDIAN" "$@"'';
           };
 
           # Compare screenshots of a base revision's theme.css with the working
