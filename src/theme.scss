@@ -224,6 +224,34 @@ body {
                 .workspace-leaf {
                     background-color: inherit;
                 }
+
+                // resize handle between stacked panes: short rounded bar
+                .workspace-tabs > hr.workspace-leaf-resize-handle {
+                    border: none;
+                    display: flex;
+                    justify-content: center;
+                    opacity: 0.5;
+
+                    &:hover {
+                        background-color: transparent;
+                        opacity: 1;
+                    }
+
+                    &::before {
+                        content: '';
+                        position: absolute;
+                        height: 2px;
+                        width: calc(100% - 20px);
+                        border-radius: 1px;
+                        background-color: var(--adwaita-sidebar-fg-color);
+                        opacity: 0.3;
+                    }
+                }
+
+                // nothing to resize below the last pane
+                .workspace-tabs:last-child > hr.workspace-leaf-resize-handle {
+                    display: none;
+                }
             }
 
             .mod-sidedock > hr.workspace-leaf-resize-handle {

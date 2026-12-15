@@ -354,6 +354,48 @@ body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .mod-sided
 body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .mod-top .workspace-leaf {
   background-color: inherit;
 }
+body.mod-linux:not(.adwaita-headerbar-classic) .workspace .side-dock-ribbon .workspace-tabs > hr.workspace-leaf-resize-handle,
+body.mod-linux:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .workspace-tabs > hr.workspace-leaf-resize-handle,
+body.mod-linux:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .mod-top .workspace-tabs > hr.workspace-leaf-resize-handle,
+body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .side-dock-ribbon .workspace-tabs > hr.workspace-leaf-resize-handle,
+body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .workspace-tabs > hr.workspace-leaf-resize-handle,
+body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .mod-top .workspace-tabs > hr.workspace-leaf-resize-handle {
+  border: none;
+  display: flex;
+  justify-content: center;
+  opacity: 0.5;
+}
+body.mod-linux:not(.adwaita-headerbar-classic) .workspace .side-dock-ribbon .workspace-tabs > hr.workspace-leaf-resize-handle:hover,
+body.mod-linux:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .workspace-tabs > hr.workspace-leaf-resize-handle:hover,
+body.mod-linux:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .mod-top .workspace-tabs > hr.workspace-leaf-resize-handle:hover,
+body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .side-dock-ribbon .workspace-tabs > hr.workspace-leaf-resize-handle:hover,
+body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .workspace-tabs > hr.workspace-leaf-resize-handle:hover,
+body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .mod-top .workspace-tabs > hr.workspace-leaf-resize-handle:hover {
+  background-color: transparent;
+  opacity: 1;
+}
+body.mod-linux:not(.adwaita-headerbar-classic) .workspace .side-dock-ribbon .workspace-tabs > hr.workspace-leaf-resize-handle::before,
+body.mod-linux:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .workspace-tabs > hr.workspace-leaf-resize-handle::before,
+body.mod-linux:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .mod-top .workspace-tabs > hr.workspace-leaf-resize-handle::before,
+body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .side-dock-ribbon .workspace-tabs > hr.workspace-leaf-resize-handle::before,
+body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .workspace-tabs > hr.workspace-leaf-resize-handle::before,
+body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .mod-top .workspace-tabs > hr.workspace-leaf-resize-handle::before {
+  content: "";
+  position: absolute;
+  height: 2px;
+  width: calc(100% - 20px);
+  border-radius: 1px;
+  background-color: var(--adwaita-sidebar-fg-color);
+  opacity: 0.3;
+}
+body.mod-linux:not(.adwaita-headerbar-classic) .workspace .side-dock-ribbon .workspace-tabs:last-child > hr.workspace-leaf-resize-handle,
+body.mod-linux:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .workspace-tabs:last-child > hr.workspace-leaf-resize-handle,
+body.mod-linux:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .mod-top .workspace-tabs:last-child > hr.workspace-leaf-resize-handle,
+body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .side-dock-ribbon .workspace-tabs:last-child > hr.workspace-leaf-resize-handle,
+body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .workspace-tabs:last-child > hr.workspace-leaf-resize-handle,
+body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .mod-top .workspace-tabs:last-child > hr.workspace-leaf-resize-handle {
+  display: none;
+}
 body.mod-linux:not(.adwaita-headerbar-classic) .workspace .mod-sidedock > hr.workspace-leaf-resize-handle,
 body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .mod-sidedock > hr.workspace-leaf-resize-handle {
   border-color: var(--sidebar-border-color);
