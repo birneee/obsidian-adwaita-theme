@@ -101,12 +101,21 @@
       # Obsidian, fonts and GNOME Shell (screenshots, demo)
       obsidianEnv = system: pkgs: {
         NODE_PATH = "${self.packages.${system}.node-tools}/node_modules";
-        FONTCONFIG_FILE = "${pkgs.makeFontsConf {
-          fontDirectories = [
-            pkgs.adwaita-fonts
-            pkgs.noto-fonts-color-emoji
-          ];
-        }}";
+        # only these fonts and fontconfig's default rules, nothing of the host:
+        # the same rendering everywhere; GNOME's fonts for the generic families
+        FONTCONFIG_FILE = pkgs.writeText "fonts.conf" ''
+          <?xml version="1.0"?>
+          <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+          <fontconfig>
+            <include>${pkgs.fontconfig.out}/etc/fonts/conf.d</include>
+            <dir>${pkgs.adwaita-fonts}</dir>
+            <dir>${pkgs.noto-fonts-color-emoji}</dir>
+            <cachedir prefix="xdg">fontconfig</cachedir>
+            <alias binding="same"><family>sans-serif</family><prefer><family>Adwaita Sans</family></prefer></alias>
+            <alias binding="same"><family>system-ui</family><prefer><family>Adwaita Sans</family></prefer></alias>
+            <alias binding="same"><family>monospace</family><prefer><family>Adwaita Mono</family></prefer></alias>
+          </fontconfig>
+        '';
         OBSIDIAN = pkgs.lib.getExe (obsidianFor system);
         OBSIDIAN_TRANSPARENT = pkgs.lib.getExe (
           pkgs.callPackage ./nix/transparent-obsidian.nix { obsidian = obsidianFor system; }
