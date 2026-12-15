@@ -219,6 +219,16 @@ body {
     }
 }
 
+// Settings window (a popout in Obsidian 1.15+): the window buttons come from
+// the main rules; only give its navigation the sidebar color, like the main
+// window's sidebar layout.
+@include adwaita {
+    &.is-popout-modal:not(.adwaita-headerbar-classic) .vertical-tab-header {
+        background-color: var(--sidebar-background);
+        border-right: 1px solid var(--sidebar-border-color);
+    }
+}
+
 // Back/forward buttons: GNOME apps have navigation in the header bar, Obsidian
 // has it in each note's view header. Pull the view header's left part (nav
 // buttons) up into the tab bar row of the main area.

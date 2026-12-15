@@ -327,6 +327,11 @@ body.adwaita-all-platforms:not(.adwaita-headerbar-classic) {
   body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .titlebar-button-container {
     background-color: inherit !important; }
 
+body.mod-linux.is-popout-modal:not(.adwaita-headerbar-classic) .vertical-tab-header,
+body.adwaita-all-platforms.is-popout-modal:not(.adwaita-headerbar-classic) .vertical-tab-header {
+  background-color: var(--sidebar-background);
+  border-right: 1px solid var(--sidebar-border-color); }
+
 body.mod-linux,
 body.adwaita-all-platforms {
   --header-height: 46px; }
