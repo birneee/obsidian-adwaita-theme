@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // Compare two folders of screenshots and write a report with before / after / diff.
 //
-// Usage: node scripts/visual-diff.mjs <before-dir> <after-dir> <report-dir> [--threshold 0.001]
+// Usage: node scripts/visual-diff.mjs <before-dir> <after-dir> <report-dir>
 //
-// Never fails on visual changes (exit code 0): it is a review aid, not a gate.
+// Every changed pixel counts. Never fails on visual changes (exit code 0): it
+// is a review aid, not a gate.
 // Writes <report-dir>/index.html, <report-dir>/summary.md and diff images.
 
 import { createRequire } from "node:module";
@@ -16,24 +17,17 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
-import { parseArgs } from "node:util";
 
 // require() honors NODE_PATH (see screenshots.mjs)
 const require = createRequire(import.meta.url);
 const pixelmatch = require("pixelmatch").default;
 const { PNG } = require("pngjs");
 
-const { values, positionals } = parseArgs({
-  allowPositionals: true,
-  options: { threshold: { type: "string", default: "0.001" } },
-});
-const [beforeDir, afterDir, reportDir] = positionals;
+const [beforeDir, afterDir, reportDir] = process.argv.slice(2);
 if (!reportDir) {
   console.error("usage: visual-diff.mjs <before-dir> <after-dir> <report-dir>");
   process.exit(2);
 }
-// share of pixels that must differ before a screenshot counts as changed
-const threshold = Number(values.threshold);
 
 mkdirSync(reportDir, { recursive: true });
 const names = [
@@ -76,7 +70,7 @@ for (const name of names) {
     { threshold: 0.1 },
   );
   const ratio = changed / (width * height);
-  const status = ratio > threshold ? "changed" : "same";
+  const status = changed > 0 ? "changed" : "same";
   if (status === "changed") {
     copyFileSync(b, join(reportDir, `${base}.before.png`));
     copyFileSync(a, join(reportDir, `${base}.after.png`));

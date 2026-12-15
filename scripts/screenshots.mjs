@@ -52,7 +52,12 @@ const scenarios = [
   { name: "classic-header-bar", classes: ["adwaita-headerbar-classic"] },
   { name: "sidebar-collapsed", classes: [], collapseLeft: true },
   { name: "window-buttons-left", classes: ["adwaita-window-buttons-left"] },
+  // tiling: back/forward and tab bars must work in every pane
+  { name: "split-side-by-side", classes: [], layout: "vertical" },
+  { name: "split-stacked", classes: [], layout: "horizontal" },
 ];
+// "no-document" is taken last (see main): closing all notes can't be undone
+// cleanly, re-creating views via changeLayout renders callout icons empty.
 // Cropped feature shots, taken from the light overview.
 const crops = [
   {
@@ -405,7 +410,11 @@ async function main() {
     // deterministic rendering: no animations, no blinking caret, no hover
     const noAnimations = await page.addStyleTag({
       content:
-        "*, *::before, *::after { transition: none !important; animation: none !important; caret-color: transparent !important; }",
+        "*, *::before, *::after { transition: none !important; animation: none !important; }",
+    });
+    // always: the blinking caret is not an animation the Animation domain controls
+    await page.addStyleTag({
+      content: "* { caret-color: transparent !important; }",
     });
     await page.mouse.move(width / 2, height - 1);
 
@@ -462,17 +471,24 @@ async function main() {
     mkdirSync(out, { recursive: true });
     for (const scheme of ["light", "dark"]) {
       for (const s of scenarios) {
+        // split views: open a second pane, screenshot, close it again
+        if (s.layout) {
+          await page.evaluate(async (layout) => {
+            const file = app.vault.getAbstractFileByPath("Second note.md");
+            await app.workspace.getLeaf("split", layout).openFile(file);
+          }, s.layout);
+        }
         await page.evaluate(
-          ({ scheme, classes, collapseLeft }) => {
+          ({ scheme, classes, collapseLeft, layout }) => {
             app.changeTheme(scheme === "dark" ? "obsidian" : "moonstone");
             for (const c of [...document.body.classList])
               if (c.startsWith("adwaita-")) document.body.classList.remove(c);
             for (const c of classes) document.body.classList.add(c);
             if (collapseLeft) app.workspace.leftSplit.collapse();
             else app.workspace.leftSplit.expand();
-            app.workspace.setActiveLeaf(app.workspace.getLeafById("welcome"), {
-              focus: true,
-            });
+            const welcome = app.workspace.getLeafById("welcome");
+            if (welcome && !layout)
+              app.workspace.setActiveLeaf(welcome, { focus: true });
           },
           { scheme, ...s },
         );
@@ -480,6 +496,21 @@ async function main() {
         const file = join(out, `${s.name}-${scheme}.png`);
         await page.screenshot({ path: file });
         console.log("wrote", file);
+        if (s.layout) {
+          await page.evaluate(() => {
+            const leaves = [];
+            app.workspace.iterateAllLeaves((l) => {
+              if (
+                l.getRoot() === app.workspace.rootSplit &&
+                l.getViewState().state?.file === "Second note.md" &&
+                l.id !== "second"
+              )
+                leaves.push(l);
+            });
+            for (const l of leaves) l.detach();
+          });
+          await page.waitForTimeout(500);
+        }
         if (s.name === "overview") {
           for (const c of crops) {
             const cropFile = join(out, `${c.name}-${scheme}.png`);
@@ -562,6 +593,25 @@ async function main() {
       } else {
         console.warn("ffmpeg not found, skipping videos");
       }
+    }
+    // last: no open document (closes all notes of the main area)
+    await noAnimations.evaluate((e) => (e.disabled = false));
+    for (const scheme of ["light", "dark"]) {
+      await setScene(page, { scheme });
+      await page.evaluate(async () => {
+        // all leaves of the main area, including deferred background tabs
+        const leaves = [];
+        app.workspace.iterateAllLeaves((l) => {
+          if (l.getRoot() === app.workspace.rootSplit) leaves.push(l);
+        });
+        for (const l of leaves.slice(1)) l.detach();
+        await leaves[0].setViewState({ type: "empty" });
+      });
+      await page.waitForTimeout(800);
+      await page.mouse.move(width / 2, height - 1);
+      const file = join(out, `no-document-${scheme}.png`);
+      await page.screenshot({ path: file });
+      console.log("wrote", file);
     }
     await browser.close();
   } finally {
