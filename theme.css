@@ -379,6 +379,24 @@ body.adwaita-all-platforms {
             height: 16px;
             margin: auto; }
 
+body.mod-linux .menu,
+body.adwaita-all-platforms .menu {
+  --menu-background: var(--adwaita-popover-bg-color);
+  --menu-border-color: var(--adwaita-popover-shade-color);
+  --menu-radius: 12px;
+  --menu-padding: 6px;
+  --menu-shadow: 0 1px 5px 1px rgba(0, 0, 0, 0.09), 0 2px 14px 3px rgba(0, 0, 0, 0.05);
+  --background-modifier-hover: color-mix(in sRGB, currentColor 7%, transparent);
+  color: var(--adwaita-popover-fg-color); }
+  body.mod-linux .menu .menu-item,
+  body.adwaita-all-platforms .menu .menu-item {
+    min-height: 32px;
+    padding: 0 12px;
+    border-radius: 6px; }
+  body.mod-linux .menu .menu-separator,
+  body.adwaita-all-platforms .menu .menu-separator {
+    margin: 6px 0; }
+
 body.mod-linux,
 body.adwaita-all-platforms {
   --adwaita-window-buttons-space: 120px;

@@ -488,6 +488,19 @@ async function main() {
           }
         }
       }
+
+      // context menu (Obsidian's own menu, not the native one)
+      await setScene(page, { scheme });
+      await page
+        .locator(".nav-file-title", { hasText: "Second note" })
+        .click({ button: "right" });
+      await page.locator(".menu .menu-item").nth(1).hover();
+      await page.waitForTimeout(500);
+      const menuFile = join(out, `context-menu-${scheme}.png`);
+      await page.screenshot({ path: menuFile });
+      console.log("wrote", menuFile);
+      await page.keyboard.press("Escape");
+      await page.mouse.move(width / 2, height - 1);
     }
     // animation filmstrips (part of the screenshots, so visual-diff covers them)
     {

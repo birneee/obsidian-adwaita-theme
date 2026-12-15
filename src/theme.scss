@@ -266,6 +266,32 @@ body {
     }
 }
 
+// Context menus like libadwaita popover menus. Users with "native menus"
+// enabled get GTK menus from the system instead, this only styles Obsidian's
+// own menus.
+@include adwaita {
+    .menu {
+        --menu-background: var(--adwaita-popover-bg-color);
+        --menu-border-color: var(--adwaita-popover-shade-color);
+        --menu-radius: 12px;
+        --menu-padding: 6px;
+        --menu-shadow: 0 1px 5px 1px rgba(0, 0, 0, 0.09), 0 2px 14px 3px rgba(0, 0, 0, 0.05);
+        --background-modifier-hover: color-mix(in sRGB, currentColor 7%, transparent);
+
+        color: var(--adwaita-popover-fg-color);
+
+        .menu-item {
+            min-height: 32px;
+            padding: 0 12px;
+            border-radius: 6px;
+        }
+
+        .menu-separator {
+            margin: 6px 0;
+        }
+    }
+}
+
 // Adwaita window mod buttons
 @include adwaita {
     --adwaita-window-buttons-space: 120px;
