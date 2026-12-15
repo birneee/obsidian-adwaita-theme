@@ -1,5 +1,3 @@
 {
-    "recommendations": [
-        "bbenoist.nix"
-    ]
+  "recommendations": ["bbenoist.nix"]
 }

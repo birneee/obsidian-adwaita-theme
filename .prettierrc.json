@@ -1,0 +1,8 @@
+{
+  "overrides": [
+    {
+      "files": "*.scss",
+      "options": { "tabWidth": 4, "singleQuote": true, "printWidth": 1000 }
+    }
+  ]
+}

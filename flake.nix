@@ -45,14 +45,49 @@
             '';
           };
           default = self.packages.${system}.theme;
+
+          # prettier + stylelint at the versions pinned in package-lock.json.
+          # The same versions are used by `npm ci` outside of Nix.
+          lint-tools = pkgs.buildNpmPackage {
+            pname = "obsidian-adwaita-theme-lint-tools";
+            version = "0";
+            src = pkgs.lib.fileset.toSource {
+              root = ./.;
+              fileset = pkgs.lib.fileset.unions [
+                ./package.json
+                ./package-lock.json
+              ];
+            };
+            npmDeps = pkgs.importNpmLock {
+              package = pkgs.lib.importJSON ./package.json;
+              packageLock = pkgs.lib.importJSON ./package-lock.json;
+            };
+            npmConfigHook = pkgs.importNpmLock.npmConfigHook;
+            dontNpmBuild = true;
+            nativeBuildInputs = [ pkgs.makeWrapper ];
+            installPhase = ''
+              runHook preInstall
+              mkdir -p $out/bin
+              cp -r node_modules $out/node_modules
+              makeWrapper ${pkgs.lib.getExe pkgs.nodejs} $out/bin/prettier \
+                --add-flags $out/node_modules/prettier/bin/prettier.cjs
+              makeWrapper ${pkgs.lib.getExe pkgs.nodejs} $out/bin/stylelint \
+                --add-flags $out/node_modules/stylelint/bin/stylelint.mjs
+              runHook postInstall
+            '';
+          };
         }
       );
+
+      # `nix fmt`
+      formatter = forAllSystems (system: pkgs: pkgs.nixfmt-tree);
 
       apps = forAllSystems (
         system: pkgs: {
           # Rebuild theme.css in the working tree: `nix run .#update-css`
           update-css = {
             type = "app";
+            meta.description = "Rebuild theme.css from src/ in the working tree";
             program = pkgs.lib.getExe (
               pkgs.writeShellApplication {
                 name = "update-css";
@@ -85,6 +120,30 @@
             touch $out
           '';
 
+          # Same commands as `just lint`.
+          lint =
+            pkgs.runCommand "lint"
+              {
+                nativeBuildInputs = [
+                  self.packages.${system}.lint-tools
+                  pkgs.shellcheck
+                  pkgs.nixfmt
+                  pkgs.just
+                ];
+              }
+              ''
+                cp -r ${self} src && chmod -R u+w src && cd src
+                # stylelint resolves its config packages from ./node_modules
+                ln -s ${self.packages.${system}.lint-tools}/node_modules node_modules
+                export HOME=$TMPDIR
+                stylelint 'src/**/*.scss'
+                prettier --check .
+                shellcheck scripts/*.sh
+                nixfmt --check flake.nix
+                just --fmt --check --unstable
+                touch $out
+              '';
+
           manifest = pkgs.runCommand "manifest" { nativeBuildInputs = [ pkgs.jq ]; } ''
             jq -e '
               (.name | type == "string" and length > 0)
@@ -108,6 +167,9 @@
               watchexec
               sassc
               jq
+              shellcheck
+              nixfmt
+              self.packages.${system}.lint-tools
             ];
           };
         }

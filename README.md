@@ -1,40 +1,48 @@
 # Obsidian Adwaita Theme
 
-This is an [Obisidian](https://obsidian.md/) theme in the style of [Gnome](https://www.gnome.org/) [Adwaita](https://en.wikipedia.org/wiki/Adwaita_(design_language)). The goal of this project is to make Obsidian look more native on Gnome Desktop Environments like on [Ubuntu](https://ubuntu.com/) or [Fedora](https://getfedora.org/). 
+This is an [Obisidian](https://obsidian.md/) theme in the style of [Gnome](https://www.gnome.org/) [Adwaita](<https://en.wikipedia.org/wiki/Adwaita_(design_language)>). The goal of this project is to make Obsidian look more native on Gnome Desktop Environments like on [Ubuntu](https://ubuntu.com/) or [Fedora](https://getfedora.org/).
 
 ![](generated/theme-preview.png)
 
-## Features 
+## Features
 
 <table>
 <tr>
 <td>
 
 ### Window Buttons
+
 <img src="generated/compare-window-buttons.png">
 
 ### Tabs
+
 <img src="generated/compare-tabs.png">
 
 ### Icons
+
 <img src="generated/compare-icons.png">
 
 ### Dark and Light Theme
+
 Change under `Settings > Options > Appearance > Base color scheme`.
 
 </td>
 <td>
 
 ### Colors
+
 <img src="generated/compare-color.png">
 
 ### Font
+
 <img src="generated/compare-font.png">
 
 ### Style Settings Plugin Support
+
 For customization see [Style Settings](#style-settings).
 
 ### TBD Rounded Window Corners
+
 As a workaround use the [Rounded Window Corners](https://extensions.gnome.org/extension/5237/rounded-window-corners/) Gnome Extension.
 
 </td>
@@ -44,11 +52,13 @@ As a workaround use the [Rounded Window Corners](https://extensions.gnome.org/ex
 ## Installation
 
 ### Obsidian Community Theme Store
+
 1. In Obsidian go to `Settings >  Options > Appearance > Themes > Manage` search for `Adwaita`
 2. Click `Install and use`
 3. Optionally install the [Obsidian Style Settings Plugin](https://github.com/mgmeyers/obsidian-style-settings) for customization. Adjust under `Settings > Community Plugins > Style Settings > Adwaita`
 
 ### Automatic
+
 1. Install [just](https://github.com/casey/just)
 2. Set `OBSIDIAN_HOME` environment variable to your vault path
 3. run `just install`
@@ -76,10 +86,12 @@ CI fails if it doesn't match `src/`, so always commit it together with SCSS chan
 Without Nix: install [just](https://github.com/casey/just) and [sassc](https://github.com/sass/sassc), then run `just`.
 
 ## Style Settings
+
 Requires the [Obsidian Style Settings Plugin](https://github.com/mgmeyers/obsidian-style-settings).
 Adjust under `Settings > Community Plugins > Style Settings > Adwaita`.
 
 ![](src/preview/style-settings.png)
 
 ## Contribution
+
 Feel free to create Issues and Pull Requests.
