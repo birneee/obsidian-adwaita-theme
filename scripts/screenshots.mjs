@@ -6,6 +6,7 @@
 // Besides the scenario screenshots it writes, unless --screenshots-only:
 //   compare-*.png           Obsidian default (top) vs. Adwaita (bottom), zoomed
 //   ../theme-store-preview.png  512x288 thumbnail for the Obsidian theme store
+//   banner.png                   README banner with the theme name
 //   ../videos/*.mp4         short clips of animations (needs ffmpeg)
 // With --selectors <file>, it also writes which theme selectors match the
 // default layout (used by obsidian-compat.sh).
@@ -21,7 +22,14 @@
 // playwright-core over the Chrome DevTools Protocol.
 
 import { spawn, spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
@@ -42,6 +50,8 @@ const { values: args } = parseArgs({
     ffmpeg: { type: "string", default: "ffmpeg" },
     "screenshots-only": { type: "boolean", default: false },
     selectors: { type: "string" },
+    // GNOME's default wallpaper, light.jpg and dark.jpg (set by Nix)
+    wallpaper: { type: "string", default: process.env.WALLPAPER },
     desktop: { type: "boolean", default: false },
     snippet: {
       type: "string",
@@ -255,6 +265,51 @@ async function capture(page, cdp, clip, scale, viewport = { width, height }) {
   } finally {
     await page.setViewportSize({ width, height });
     await page.waitForTimeout(300);
+  }
+}
+
+// The theme store thumbnail and the README banner: GNOME's default wallpaper,
+// light and dark split diagonally, the theme name in Adwaita Sans and
+// optionally windows (screenshots) on it. Drawn as an overlay in Obsidian.
+async function poster(page, cdp, { size, scale, windows = [], subtitle }) {
+  const url = (scheme) =>
+    args.wallpaper
+      ? `url(data:image/jpeg;base64,${readFileSync(join(args.wallpaper, `${scheme}.jpg`)).toString("base64")})`
+      : scheme === "light"
+        ? "var(--adwaita-blue-2)"
+        : "var(--adwaita-blue-5)";
+  await page.evaluate(
+    ({ size, light, dark, windows, subtitle }) => {
+      const el = document.body.createDiv({ attr: { id: "poster" } });
+      el.style.cssText = `position: fixed; inset: 0; z-index: 99999; width: ${size.width}px; height: ${size.height}px;
+        background: ${light} center / cover; font-family: "Adwaita Sans"; overflow: hidden`;
+      const half = el.createDiv();
+      half.style.cssText = `position: absolute; inset: 0; background: ${dark} center / cover;
+        clip-path: polygon(100% 0, 100% 100%, 0 100%)`;
+      const title = el.createDiv({ text: "Adwaita" });
+      title.style.cssText = `position: absolute; left: 6%; top: ${windows.length ? 7 : 18}%;
+        font-size: ${size.height * (windows.length ? 0.14 : 0.32)}px; font-weight: 800; color: white;
+        letter-spacing: -0.02em; text-shadow: 0 2px 12px rgb(0 0 0 / 30%)`;
+      if (subtitle) {
+        const sub = title.createDiv({ text: subtitle });
+        sub.style.cssText =
+          "font-size: 0.22em; font-weight: 600; letter-spacing: 0; opacity: 0.9";
+      }
+      for (const w of windows) {
+        const img = el.createEl("img", {
+          attr: { src: `data:image/png;base64,${w.png}` },
+        });
+        img.style.cssText = `position: absolute; left: ${w.x}%; top: ${w.y}%; width: ${w.width}%;
+          border-radius: 12px; box-shadow: 0 0 0 1px rgb(0 0 0 / 10%), 0 8px 32px rgb(0 0 0 / 35%)`;
+      }
+    },
+    { size, light: url("light"), dark: url("dark"), windows, subtitle },
+  );
+  await page.waitForTimeout(500);
+  try {
+    return await capture(page, cdp, { x: 0, y: 0, ...size }, scale, size);
+  } finally {
+    await page.evaluate(() => document.getElementById("poster")?.remove());
   }
 }
 
@@ -713,20 +768,37 @@ async function main() {
         console.log("wrote", file);
       }
 
-      // theme store thumbnail: 1280x720 layout at 0.4 = 512x288
-      await setScene(page, { scheme: "dark" });
+      // theme store thumbnail (1280x720 at 0.4 = 512x288): both color schemes
+      // as overlapping windows; README banner: just the name
+      const windows = [];
+      for (const [scheme, x, y] of [
+        ["light", 6, 34],
+        ["dark", 38, 46],
+      ]) {
+        await setScene(page, { scheme });
+        const png = await capture(page, cdp, { x: 0, y: 0, width, height }, 1);
+        windows.push({ png: png.toString("base64"), x, y, width: 56 });
+      }
       const store = join(out, "../theme-store-preview.png");
       writeFileSync(
         store,
-        await capture(
-          page,
-          cdp,
-          { x: 0, y: 0, width: 1280, height: 720 },
-          0.4,
-          { width: 1280, height: 720 },
-        ),
+        await poster(page, cdp, {
+          size: { width: 1280, height: 720 },
+          scale: 0.4,
+          windows,
+        }),
       );
       console.log("wrote", store);
+      const banner = join(out, "banner.png");
+      writeFileSync(
+        banner,
+        await poster(page, cdp, {
+          size: { width: 1280, height: 320 },
+          scale: 1,
+          subtitle: "Obsidian theme in the style of GNOME",
+        }),
+      );
+      console.log("wrote", banner);
 
       // animation clips
       if (spawnSync(args.ffmpeg, ["-version"]).status === 0) {

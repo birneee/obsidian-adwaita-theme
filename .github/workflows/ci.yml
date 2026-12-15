@@ -156,7 +156,7 @@ jobs:
           # only what the README shows; all other variants, filmstrips and
           # videos are for tests and local development (screenshots artifact)
           mkdir -p "$media/screenshots"
-          cp generated/screenshots/overview-{light,dark}.png generated/screenshots/compare-*.png "$media/screenshots/"
+          cp generated/screenshots/{overview-light,overview-dark,banner}.png generated/screenshots/compare-*.png "$media/screenshots/"
           cd "$media"
           git init -q -b media
           git add -A

@@ -1,48 +1,75 @@
-# Obsidian Adwaita Theme
+<img alt="Adwaita: Obsidian theme in the style of GNOME" src="https://raw.githubusercontent.com/birneee/obsidian-adwaita-theme/media/screenshots/banner.png">
 
-This is an [Obisidian](https://obsidian.md/) theme in the style of [Gnome](https://www.gnome.org/) [Adwaita](<https://en.wikipedia.org/wiki/Adwaita_(design_language)>). The goal of this project is to make Obsidian look more native on Gnome Desktop Environments like on [Ubuntu](https://ubuntu.com/) or [Fedora](https://getfedora.org/).
+An [Obsidian](https://obsidian.md/) theme in the style of [GNOME](https://www.gnome.org/) [Adwaita](<https://en.wikipedia.org/wiki/Adwaita_(design_language)>): it makes Obsidian look like a native GNOME app, on [Fedora](https://fedoraproject.org/), [Ubuntu](https://ubuntu.com/) or any other GNOME desktop. Colors, sizes and icons come straight from the libadwaita sources.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/birneee/obsidian-adwaita-theme/media/screenshots/overview-dark.png">
-  <img alt="Obsidian with the Adwaita theme" src="https://raw.githubusercontent.com/birneee/obsidian-adwaita-theme/media/screenshots/overview-light.png">
-</picture>
+<p>
+  <img alt="Light" src="https://raw.githubusercontent.com/birneee/obsidian-adwaita-theme/media/screenshots/overview-light.png" width="49%">
+  <img alt="Dark" src="https://raw.githubusercontent.com/birneee/obsidian-adwaita-theme/media/screenshots/overview-dark.png" width="49%">
+</p>
 
 ## Features
 
-Top: Obsidian's default theme. Bottom: Adwaita. All images are generated from a real Obsidian by `just screenshots` and published to the [`media` branch](https://github.com/birneee/obsidian-adwaita-theme/tree/media) by CI.
+- **Layout like GNOME apps:** a colored sidebar, the header bar blends into the content, back and forward in the header bar
+- **Like libadwaita:** window buttons, tabs, menus, check boxes, switches, scrollbars and tooltips
+- **Adwaita icons**, and the fonts of your desktop
+- **Light and dark**, following Obsidian's color scheme setting
+- **Accent color:** libadwaita's blue, the accent color set in Obsidian, or with the [GNOME Integration](https://github.com/birneee/obsidian-gnome-integration) plugin the desktop's
+- **Window buttons like your desktop** (which ones, and on which side) with the [GNOME Integration](https://github.com/birneee/obsidian-gnome-integration) plugin
+- **Rounded window corners** with the [Home Manager module](#nix--home-manager)
 
-<table>
-<tr>
-<td>
+### Compared with Obsidian's default theme
 
-### Window Buttons
+Top: Obsidian's default theme, bottom: Adwaita. All images are taken in a real Obsidian by `just screenshots` and published to the [`media` branch](https://github.com/birneee/obsidian-adwaita-theme/tree/media) by CI.
 
-<img src="https://raw.githubusercontent.com/birneee/obsidian-adwaita-theme/media/screenshots/compare-window-buttons.png">
+#### Window buttons
 
-### Tabs
+<img alt="Window buttons" src="https://raw.githubusercontent.com/birneee/obsidian-adwaita-theme/media/screenshots/compare-window-buttons.png">
 
-<img src="https://raw.githubusercontent.com/birneee/obsidian-adwaita-theme/media/screenshots/compare-tabs.png">
+#### Tabs
 
-### Icons
+<img alt="Tabs" src="https://raw.githubusercontent.com/birneee/obsidian-adwaita-theme/media/screenshots/compare-tabs.png">
 
-<img src="https://raw.githubusercontent.com/birneee/obsidian-adwaita-theme/media/screenshots/compare-icons.png">
+#### Icons
 
-### Dark and Light Theme
+<img alt="Icons" src="https://raw.githubusercontent.com/birneee/obsidian-adwaita-theme/media/screenshots/compare-icons.png">
 
-Change under `Settings > Options > Appearance > Base color scheme`.
+#### Colors
 
-</td>
-<td>
+<img alt="Colors" src="https://raw.githubusercontent.com/birneee/obsidian-adwaita-theme/media/screenshots/compare-color.png">
 
-### Colors
+#### Font
 
-<img src="https://raw.githubusercontent.com/birneee/obsidian-adwaita-theme/media/screenshots/compare-color.png">
+<img alt="Font" src="https://raw.githubusercontent.com/birneee/obsidian-adwaita-theme/media/screenshots/compare-font.png">
 
-### Font
+## Supported plugins
 
-<img src="https://raw.githubusercontent.com/birneee/obsidian-adwaita-theme/media/screenshots/compare-font.png">
+- [GNOME Integration](https://github.com/birneee/obsidian-gnome-integration) (recommended): follows the desktop's accent color and window button layout, also when you change them
+- [Style Settings](https://github.com/mgmeyers/obsidian-style-settings): the theme's [options](docs/options.md)
 
-### Home Manager
+## Installation
+
+### Obsidian Community Theme Store
+
+1. In Obsidian go to `Settings >  Options > Appearance > Themes > Manage` search for `Adwaita`
+2. Click `Install and use`
+3. Recommended: install the [GNOME Integration](https://github.com/birneee/obsidian-gnome-integration) plugin, so the theme follows your desktop's accent color and window buttons
+
+### Automatic
+
+1. Install [just](https://github.com/casey/just)
+2. Set `OBSIDIAN_HOME` environment variable to your vault path
+3. run `just install`
+4. In Obsidian go to `Settings > Options > Appearance > Themes` and select the `Adwaita` theme
+5. Recommended: install the [GNOME Integration](https://github.com/birneee/obsidian-gnome-integration) plugin, so the theme follows your desktop's accent color and window buttons
+
+### Manual
+
+1. create a `.obsidian/themes/Adwaita` directory in your Obsidian vault
+2. Copy `theme.css` and `manifest.json` to the created `Adwaita` folder
+3. In Obsidian go to `Settings > Options > Appearance > Themes` and select the `Adwaita` theme
+4. Recommended: install the [GNOME Integration](https://github.com/birneee/obsidian-gnome-integration) plugin, so the theme follows your desktop's accent color and window buttons
+
+### Nix / Home Manager
 
 The flake has a Home Manager module that extends Home Manager's `programs.obsidian`:
 
@@ -61,43 +88,7 @@ The flake has a Home Manager module that extends Home Manager's `programs.obsidi
 }
 ```
 
-`roundedCorners` patches Obsidian to create a transparent window (`nix/transparent-obsidian.nix`, two edits) and adds the CSS snippet `snippets/adwaita-rounded-corners.css` with libadwaita's window radius. Turn off Obsidian's automatic updates, an updated app would replace the patch. Without Nix the snippet works with any Obsidian that has a transparent window.
-
-## Supported Plugins
-
-- [Style Settings](https://github.com/mgmeyers/obsidian-style-settings): theme options, see [Style Settings](#style-settings).
-- [GNOME Integration](https://github.com/birneee/obsidian-gnome-integration): the desktop's accent color and window button layout (side, which buttons), also when you change them. Without it the theme uses libadwaita's blue (or the accent color set in Obsidian) and the window button options in Style Settings.
-
-### Rounded Window Corners
-
-With Nix: `roundedCorners` in the [Home Manager module](#home-manager). Otherwise use the [Rounded Window Corners](https://extensions.gnome.org/extension/5237/rounded-window-corners/) GNOME extension.
-
-</td>
-</tr>
-</table>
-
-## Installation
-
-### Obsidian Community Theme Store
-
-1. In Obsidian go to `Settings >  Options > Appearance > Themes > Manage` search for `Adwaita`
-2. Click `Install and use`
-3. Optionally install the [Obsidian Style Settings Plugin](https://github.com/mgmeyers/obsidian-style-settings) for customization. Adjust under `Settings > Community Plugins > Style Settings > Adwaita`
-
-### Automatic
-
-1. Install [just](https://github.com/casey/just)
-2. Set `OBSIDIAN_HOME` environment variable to your vault path
-3. run `just install`
-4. In Obsidian go to `Settings > Options > Appearance > Themes` and select the `Adwaita` theme
-5. Optionally install the [Obsidian Style Settings Plugin](https://github.com/mgmeyers/obsidian-style-settings) for customization. Adjust under `Settings > Community Plugins > Style Settings > Adwaita`
-
-### Manual
-
-1. create a `.obsidian/themes/Adwaita` directory in your Obsidian vault
-2. Copy `theme.css` and `manifest.json` to the created `Adwaita` folder
-3. In Obsidian go to `Settings > Options > Appearance > Themes` and select the `Adwaita` theme
-4. Optionally install the [Obsidian Style Settings Plugin](https://github.com/mgmeyers/obsidian-style-settings) for customization. Adjust under `Settings > Community Plugins > Style Settings > Adwaita`
+`roundedCorners` patches Obsidian to create a transparent window (`nix/transparent-obsidian.nix`, two edits) and adds the CSS snippet `snippets/adwaita-rounded-corners.css` with libadwaita's window radius. Turn off Obsidian's automatic updates, an updated app would replace the patch. Without Nix, the snippet works with any Obsidian that has a transparent window, or use the [Rounded Window Corners](https://extensions.gnome.org/extension/5237/rounded-window-corners/) GNOME extension.
 
 ## Build
 
@@ -118,18 +109,6 @@ With [Nix](https://nixos.org/) (same tools and versions as CI):
 CI fails if it doesn't match `src/`, so always commit it together with SCSS changes.
 
 Without Nix: install [just](https://github.com/casey/just) and [Dart Sass](https://sass-lang.com/dart-sass/), then run `just`.
-
-## Style Settings
-
-Requires the [Obsidian Style Settings Plugin](https://github.com/mgmeyers/obsidian-style-settings).
-Adjust under `Settings > Community Plugins > Style Settings > Adwaita`.
-
-- **Apply on all platforms:** by default the Adwaita style is only applied on Linux, so a vault synced to Windows or macOS keeps the native look there.
-- **Window buttons on the left** and **hide minimize / maximize / close button:** match your GNOME window button layout (`gsettings get org.gnome.desktop.wm.preferences button-layout`). Themes can't read the GNOME setting; the [GNOME Integration](https://github.com/birneee/obsidian-gnome-integration) plugin does it automatically.
-- **Tabs: Short**
-
-Fonts follow your desktop settings (Adwaita Sans and Adwaita Mono on GNOME 48+, Cantarell before).
-To make the window buttons bigger or smaller, zoom the whole window (`Ctrl +` / `Ctrl -`).
 
 ## Contribution
 

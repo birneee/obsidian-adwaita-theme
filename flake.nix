@@ -133,6 +133,15 @@
               inherit system;
               config.allowUnfreePredicate = p: pkgs.lib.getName p == "obsidian";
             }).obsidian;
+          # GNOME's default wallpaper (light and dark) for the store thumbnail
+          # and the README banner, as JPEG (Chromium can't read JPEG XL)
+          wallpaper = pkgs.runCommand "gnome-wallpaper" { nativeBuildInputs = [ pkgs.imagemagick ]; } ''
+            mkdir $out
+            for scheme in l:light d:dark; do
+              magick ${pkgs.gnome-backgrounds}/share/backgrounds/gnome/adwaita-''${scheme%%:*}.jxl \
+                -resize 1920x1080^ -quality 90 $out/''${scheme#*:}.jpg
+            done
+          '';
           fonts = pkgs.makeFontsConf {
             fontDirectories = [
               pkgs.adwaita-fonts
@@ -166,6 +175,7 @@
                     export NODE_PATH=${self.packages.${system}.lint-tools}/node_modules
                     export FONTCONFIG_FILE=${fonts}
                     export OBSIDIAN=${pkgs.lib.getExe obsidian}
+                    export WALLPAPER=${wallpaper}
                     xvfb-run -a -s "-screen 0 1400x900x24" ${command}
                   '';
                 }
