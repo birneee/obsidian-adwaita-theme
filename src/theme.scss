@@ -69,15 +69,6 @@ $wc-edge: list.nth($adw-headerbar-padding, 2) + $adw-windowcontrols-button-paddi
     @return string.unquote(string.slice($value, 1, $i - 1) + $color + string.slice($value, $i + 12));
 }
 
-// horizontal space taken by n window buttons
-@function wc-space($n) {
-    @if $n == 0 {
-        @return 0;
-    }
-
-    @return $wc-edge + $n * ($wc-circle + $wc-gap);
-}
-
 // Everything Adwaita-specific is scoped to Linux, or to all platforms when
 // "Apply on all platforms" is enabled in Style Settings.
 @mixin adwaita {
@@ -96,16 +87,11 @@ $wc-edge: list.nth($adw-headerbar-padding, 2) + $adw-windowcontrols-button-paddi
     &::after {
         content: '';
         background-color: currentColor !important;
-        -webkit-mask-image: $icon-url;
         mask-image: $icon-url;
         width: 16px;
         height: 16px;
         margin: auto;
     }
-}
-
-:root {
-    /* TODO window radius */
 }
 
 body {
@@ -285,8 +271,6 @@ body {
 // has it in each note's view header. Pull the view header's left part (nav
 // buttons) up into the tab bar row of the main area.
 @include adwaita {
-    --header-height: 46px;
-
     // leave room on the left of the tab bar for the nav buttons below it,
     // and some empty space on the right to drag the window
     .mod-root .workspace-tab-header-container {
@@ -338,7 +322,6 @@ body {
         --menu-radius: #{$adw-popover-radius};
         --menu-padding: #{$adw-menu-margin};
         --menu-shadow: #{$adw-popover-shadow};
-        --background-modifier-hover: #{$adw-hover-color};
 
         color: var(--adwaita-popover-fg-color);
 
@@ -354,50 +337,25 @@ body {
     }
 }
 
-// Adwaita window mod buttons
+// Window buttons (minimize, maximize, close)
 @include adwaita {
-    --adwaita-window-buttons-space: #{wc-space(3)};
+    // space for the visible buttons; each "Hide ... button" option removes one
+    --adwaita-window-buttons-space: calc(#{$wc-edge} + (var(--wc-minimize, 1) + var(--wc-maximize, 1) + var(--wc-close, 1)) * #{$wc-circle + $wc-gap});
     --frame-right-space: var(--adwaita-window-buttons-space);
-    --adwaita-mod-foreground-focus: var(--adwaita-headerbar-fg-color);
 
-    // libadwaita button colors are currentColor mixes, so they work in both
-    // color schemes; unfocused windows dim the header bar content
-    --adwaita-mod-foreground: var(--adwaita-headerbar-fg-color);
-    --adwaita-mod-background: #{$adw-button-color};
-    --adwaita-mod-background-focus: #{$adw-button-color};
-    --adwaita-mod-background-hover: #{$adw-button-hover-color};
-    --adwaita-mod-background-active: #{$adw-button-active-color};
+    @each $button in minimize, maximize, close {
+        &.adwaita-window-button-#{$button}-hide {
+            --wc-#{$button}: 0;
 
+            .titlebar-button.mod-#{$button} {
+                display: none;
+            }
+        }
+    }
+
+    // unfocused windows dim the header bar content, like libadwaita
     &:not(.is-focused) .titlebar-button-container .titlebar-button {
         opacity: $adw-headerbar-backdrop-opacity;
-    }
-
-    &.adwaita-window-button-minimize-hide .titlebar-button-container.mod-right .titlebar-button.mod-minimize {
-        display: none;
-    }
-
-    &.adwaita-window-button-maximize-hide .titlebar-button-container.mod-right .titlebar-button.mod-maximize {
-        display: none;
-    }
-
-    &.adwaita-window-button-close-hide .titlebar-button-container.mod-right .titlebar-button.mod-close {
-        display: none;
-    }
-
-    &.adwaita-window-button-minimize-hide:not(.adwaita-window-button-maximize-hide.adwaita-window-button-close-hide),
-    &.adwaita-window-button-maximize-hide:not(.adwaita-window-button-close-hide.adwaita-window-button-minimize-hide),
-    &.adwaita-window-button-close-hide:not(.adwaita-window-button-minimize-hide.adwaita-window-button-maximize-hide) {
-        --adwaita-window-buttons-space: #{wc-space(2)};
-    }
-
-    &.adwaita-window-button-minimize-hide.adwaita-window-button-maximize-hide:not(.adwaita-window-button-close-hide),
-    &.adwaita-window-button-maximize-hide.adwaita-window-button-close-hide:not(.adwaita-window-button-minimize-hide),
-    &.adwaita-window-button-close-hide.adwaita-window-button-minimize-hide:not(.adwaita-window-button-maximize-hide) {
-        --adwaita-window-buttons-space: #{wc-space(1)};
-    }
-
-    &.adwaita-window-button-minimize-hide.adwaita-window-button-maximize-hide.adwaita-window-button-close-hide {
-        --adwaita-window-buttons-space: #{wc-space(0)};
     }
 
     // Window buttons on the left (based on PR #28 by 7system7)
@@ -462,7 +420,6 @@ body {
         }
     }
 
-    // libadwaita header bar: 11px from the window edge
     .titlebar-button-container.mod-right {
         margin-right: $wc-edge;
 
@@ -472,102 +429,42 @@ body {
             border-radius: 50%;
             padding: 0;
             margin: auto 0 auto $wc-gap;
-            background: var(--adwaita-mod-background);
-            color: var(--adwaita-mod-foreground);
 
-            &.mod-minimize,
-            &.mod-maximize,
-            &.mod-close {
-                svg {
-                    display: none;
+            @each $button in minimize, maximize, close {
+                &.mod-#{$button} {
+                    @include replace-svg(var(--adwaita-icon-window-#{$button}-symbolic));
                 }
             }
-
-            &::after {
-                content: '';
-                background-color: currentColor;
-                width: 16px;
-                height: 16px;
-                margin: auto;
-            }
-
-            &.mod-minimize::after {
-                -webkit-mask-image: var(--adwaita-icon-window-minimize-symbolic);
-                mask-image: var(--adwaita-icon-window-minimize-symbolic);
-            }
-
-            &.mod-maximize::after {
-                -webkit-mask-image: var(--adwaita-icon-window-maximize-symbolic);
-                mask-image: var(--adwaita-icon-window-maximize-symbolic);
-            }
-
-            &.mod-close::after {
-                -webkit-mask-image: var(--adwaita-icon-window-close-symbolic);
-                mask-image: var(--adwaita-icon-window-close-symbolic);
-            }
-
-            &:hover {
-                background: var(--adwaita-mod-background) !important;
-            }
-
-            svg {
-                width: 12px;
-                height: 12px;
-                margin: auto;
-            }
         }
     }
 
-    &.is-focused {
-        .titlebar-button-container.mod-right .titlebar-button,
-        .modal-close-button,
-        .modal-header-button:has(> .lucide-x) {
-            background: var(--adwaita-mod-background-focus);
-            color: var(--adwaita-mod-foreground-focus);
+    // the close buttons of the image lightbox and of modals (Obsidian 1.14+:
+    // the header button with an x icon, from PR #29 by nemofq)
+    $close-buttons: '.modal-close-button, .modal-header-button:has(> .lucide-x)';
 
-            &:hover {
-                background: var(--adwaita-mod-background-hover) !important;
-            }
+    // window buttons and the close button of dialogs: libadwaita button colors
+    .titlebar-button-container.mod-right .titlebar-button,
+    #{$close-buttons} {
+        color: var(--adwaita-headerbar-fg-color);
+        background: $adw-button-color;
 
-            &:active {
-                background: var(--adwaita-mod-background-active) !important;
-            }
+        &:hover {
+            background: $adw-button-hover-color !important;
+        }
+
+        &:active {
+            background: $adw-button-active-color !important;
         }
     }
 
-    // .modal-header-button with an x icon is the close button of modals in
-    // Obsidian 1.14+; other header buttons keep their look
-    // (from PR #29 by nemofq)
-    .modal-header-button:has(> .lucide-x) {
-        padding: 0;
-        opacity: 1;
-
-        svg {
-            display: none;
-        }
-    }
-
-    .modal-close-button,
-    .modal-header-button:has(> .lucide-x) {
+    #{$close-buttons} {
+        display: flex;
         height: $wc-circle;
         width: $wc-circle;
+        padding: 0;
         border-radius: 50%;
-        color: var(--adwaita-mod-foreground);
-        background: var(--adwaita-mod-background);
 
-        &::before {
-            content: '';
-            display: block;
-            width: 16px;
-            height: 16px;
-            margin: auto;
-            top: 50%;
-            position: absolute;
-            transform: translateY(-50%);
-            -webkit-mask-image: var(--adwaita-icon-window-close-symbolic);
-            mask-image: var(--adwaita-icon-window-close-symbolic);
-            background-color: currentColor;
-        }
+        @include replace-svg(var(--adwaita-icon-window-close-symbolic));
     }
 }
 
@@ -653,14 +550,13 @@ body {
 
 // Adwaita font: follow the desktop font settings (Adwaita Sans / Adwaita Mono on GNOME 48+, Cantarell before)
 @include adwaita {
-    --titlebar-height: 45px;
     --font-interface-theme: system-ui;
     --font-monospace-theme: monospace;
     --font-ui-small: 15px;
     --h1-weight: 900;
 }
 
-// Adwaita icons
+// Header bar layout and Adwaita icons
 @include adwaita {
     --titlebar-height: 45px;
     --header-height: 46px;
