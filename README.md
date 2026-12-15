@@ -79,6 +79,7 @@ With [Nix](https://nixos.org/) (same tools and versions as CI):
 - `nix develop` opens a shell with all tools
 - `just css` (or `nix run .#update-css`) rebuilds `theme.css` from `src/`
 - `just check` (or `nix flake check`) runs all CI checks locally
+- `just generate` (or `nix run .#update-generated`) regenerates the Adwaita colors and icons in `generated/` from the libadwaita and adwaita-icon-theme versions pinned in `flake.lock`. To follow upstream, run `nix flake update` first.
 
 `theme.css` is committed because Obsidian loads it straight from the repository.
 CI fails if it doesn't match `src/`, so always commit it together with SCSS changes.

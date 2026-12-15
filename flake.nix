@@ -27,7 +27,7 @@
               root = ./.;
               fileset = pkgs.lib.fileset.unions [
                 (pkgs.lib.fileset.fileFilter (f: pkgs.lib.hasSuffix ".scss" f.name) ./src)
-                ./generated/_adw_icons.scss
+                (pkgs.lib.fileset.fileFilter (f: pkgs.lib.hasSuffix ".scss" f.name) ./generated)
                 ./scripts/build-css.sh
                 ./manifest.json
               ];
@@ -45,6 +45,26 @@
             '';
           };
           default = self.packages.${system}.theme;
+
+          # generated/*.scss from the libadwaita and adwaita-icon-theme sources
+          # pinned in nixpkgs (flake.lock). Update upstream: `nix flake update`,
+          # then `nix run .#update-generated`.
+          generated =
+            pkgs.runCommand "obsidian-adwaita-theme-generated"
+              {
+                nativeBuildInputs = [ pkgs.python3 ];
+                passthru = {
+                  libadwaitaVersion = pkgs.libadwaita.version;
+                  iconThemeVersion = pkgs.adwaita-icon-theme.version;
+                };
+              }
+              ''
+                mkdir -p $out
+                python3 ${./scripts/gen-adwaita-colors.py} \
+                  ${pkgs.srcOnly pkgs.libadwaita} $out/_adwaita_colors.scss
+                bash ${./scripts/gen-adwaita-icons.sh} \
+                  ${pkgs.srcOnly pkgs.adwaita-icon-theme} ${./src/adwaita-icons.txt} $out/_adw_icons.scss
+              '';
 
           # prettier + stylelint at the versions pinned in package-lock.json.
           # The same versions are used by `npm ci` outside of Nix.
@@ -84,6 +104,24 @@
 
       apps = forAllSystems (
         system: pkgs: {
+          # Regenerate generated/*.scss from the pinned upstream sources:
+          # `nix run .#update-generated`
+          update-generated = {
+            type = "app";
+            meta.description = "Regenerate colors and icons from the pinned libadwaita / adwaita-icon-theme";
+            program = pkgs.lib.getExe (
+              pkgs.writeShellApplication {
+                name = "update-generated";
+                runtimeInputs = [ pkgs.git ];
+                text = ''
+                  cd "$(git rev-parse --show-toplevel)"
+                  install -m644 ${self.packages.${system}.generated}/*.scss generated/
+                  echo "updated generated/ from libadwaita ${pkgs.libadwaita.version}, adwaita-icon-theme ${pkgs.adwaita-icon-theme.version}"
+                '';
+              }
+            );
+          };
+
           # Rebuild theme.css in the working tree: `nix run .#update-css`
           update-css = {
             type = "app";
@@ -108,6 +146,19 @@
 
       checks = forAllSystems (
         system: pkgs: {
+          # generated/ must match what the pinned upstream sources produce.
+          generated-up-to-date = pkgs.runCommand "generated-up-to-date" { } ''
+            for f in _adwaita_colors.scss _adw_icons.scss; do
+              if ! diff -u ${./generated}/$f ${self.packages.${system}.generated}/$f; then
+                echo >&2
+                echo "generated/$f is out of date with the pinned upstream sources." >&2
+                echo "Run 'just generate' or 'nix run .#update-generated' and commit the result." >&2
+                exit 1
+              fi
+            done
+            touch $out
+          '';
+
           # The committed theme.css must be exactly what the SCSS compiles to.
           # Obsidian loads theme.css straight from the repository.
           theme-css-up-to-date = pkgs.runCommand "theme-css-up-to-date" { } ''

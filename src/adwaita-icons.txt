@@ -1,0 +1,13 @@
+# Icons embedded into the theme, relative to Adwaita/symbolic/ in adwaita-icon-theme.
+# Each becomes the CSS variable --adwaita-icon-<file name without .svg>.
+ui/window-close-symbolic.svg
+ui/window-maximize-symbolic.svg
+ui/window-minimize-symbolic.svg
+actions/sidebar-show-symbolic.svg
+actions/tab-new-symbolic.svg
+actions/view-more-symbolic.svg
+actions/go-down-symbolic.svg
+actions/go-previous-symbolic.svg
+actions/go-next-symbolic.svg
+status/folder-visiting-symbolic.svg
+places/folder-saved-search-symbolic.svg

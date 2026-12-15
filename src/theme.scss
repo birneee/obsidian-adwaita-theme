@@ -156,9 +156,7 @@ settings:
 }
 
 @import '../generated/adw_icons';
-@import 'adwaita_colors_dark';
-@import 'adwaita_colors_light';
-@import 'adwaita_colors';
+@import '../generated/adwaita_colors';
 
 body {
     @include adwaita-colors;
@@ -539,12 +537,9 @@ body.adwaita-icons-linux-only.mod-linux {
         margin-bottom: auto;
     }
 
-    .sidebar-toggle-button.mod-left .clickable-icon {
+    // Obsidian mirrors the right toggle itself
+    .sidebar-toggle-button .clickable-icon {
         @include replace-svg(var(--adwaita-icon-sidebar-show-symbolic));
-    }
-
-    .sidebar-toggle-button.mod-right .clickable-icon {
-        @include replace-svg(var(--adwaita-icon-sidebar-show-right-symbolic));
     }
 
     .workspace-tab-header-new-tab .clickable-icon {
