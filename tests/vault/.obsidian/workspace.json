@@ -1,0 +1,57 @@
+{
+  "main": {
+    "id": "main",
+    "type": "split",
+    "direction": "vertical",
+    "children": [
+      {
+        "id": "tabs",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "welcome",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": { "file": "Welcome.md", "mode": "source" }
+            }
+          },
+          {
+            "id": "second",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": { "file": "Second note.md", "mode": "source" }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "left": {
+    "id": "left",
+    "type": "split",
+    "direction": "horizontal",
+    "width": 260,
+    "children": [
+      {
+        "id": "left-tabs",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "files",
+            "type": "leaf",
+            "state": { "type": "file-explorer", "state": {} }
+          },
+          {
+            "id": "search",
+            "type": "leaf",
+            "state": { "type": "search", "state": {} }
+          }
+        ]
+      }
+    ]
+  },
+  "active": "welcome",
+  "lastOpenFiles": []
+}

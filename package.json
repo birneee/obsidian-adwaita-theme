@@ -2,13 +2,16 @@
   "name": "obsidian-adwaita-theme-tools",
   "version": "0.0.0",
   "private": true,
-  "description": "Lint and format tools. Used by `nix flake check` via importNpmLock; versions are pinned in package-lock.json.",
+  "description": "Lint, format and screenshot tools. Used by `nix flake check` via importNpmLock; versions are pinned in package-lock.json.",
   "scripts": {
     "lint": "stylelint 'src/**/*.scss'",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
   "devDependencies": {
+    "pixelmatch": "7.1.0",
+    "playwright-core": "1.63.0",
+    "pngjs": "7.0.0",
     "prettier": "3.6.2",
     "stylelint": "16.23.1",
     "stylelint-config-standard-scss": "15.0.1"

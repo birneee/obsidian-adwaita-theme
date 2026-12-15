@@ -66,7 +66,7 @@
                   ${pkgs.srcOnly pkgs.adwaita-icon-theme} ${./src/adwaita-icons.txt} $out/_adw_icons.scss
               '';
 
-          # prettier + stylelint at the versions pinned in package-lock.json.
+          # Node tools (prettier, stylelint, playwright-core) at the versions pinned in package-lock.json.
           # The same versions are used by `npm ci` outside of Nix.
           lint-tools = pkgs.buildNpmPackage {
             pname = "obsidian-adwaita-theme-lint-tools";
@@ -103,7 +103,67 @@
       formatter = forAllSystems (system: pkgs: pkgs.nixfmt-tree);
 
       apps = forAllSystems (
-        system: pkgs: {
+        system: pkgs:
+        let
+          # Obsidian is unfree, so it is the only package allowed to be.
+          obsidian =
+            (import nixpkgs {
+              inherit system;
+              config.allowUnfreePredicate = p: pkgs.lib.getName p == "obsidian";
+            }).obsidian;
+          fonts = pkgs.makeFontsConf {
+            fontDirectories = [
+              pkgs.adwaita-fonts
+              pkgs.noto-fonts-color-emoji
+            ];
+          };
+          # an app that runs `command` in Xvfb with Obsidian, fonts and node tools
+          obsidianApp =
+            {
+              name,
+              description,
+              command,
+            }:
+            {
+              type = "app";
+              meta.description = description;
+              program = pkgs.lib.getExe (
+                pkgs.writeShellApplication {
+                  inherit name;
+                  runtimeInputs = [
+                    pkgs.nodejs
+                    pkgs.xvfb-run
+                    pkgs.git
+                    pkgs.ffmpeg-headless
+                  ];
+                  text = ''
+                    cd "$(git rev-parse --show-toplevel)"
+                    export NODE_PATH=${self.packages.${system}.lint-tools}/node_modules
+                    export FONTCONFIG_FILE=${fonts}
+                    export OBSIDIAN=${pkgs.lib.getExe obsidian}
+                    xvfb-run -a -s "-screen 0 1400x900x24" ${command}
+                  '';
+                }
+              );
+            };
+        in
+        {
+          # README screenshots in a real Obsidian: `nix run .#screenshots`
+          # Obsidian is unfree, so it is the only package allowed to be.
+          screenshots = obsidianApp {
+            name = "screenshots";
+            description = "Take README screenshots of the theme in Obsidian (Xvfb)";
+            command = ''node scripts/screenshots.mjs --obsidian "$OBSIDIAN" "$@"'';
+          };
+
+          # Compare screenshots of a base revision's theme.css with the working
+          # tree: `nix run .#visual-diff -- main` → build/visual-diff/index.html
+          visual-diff = obsidianApp {
+            name = "visual-diff";
+            description = "Screenshot diff of theme.css against a base revision (default: main)";
+            command = ''bash scripts/visual-diff.sh "$OBSIDIAN" "$@"'';
+          };
+
           # Regenerate generated/*.scss from the pinned upstream sources:
           # `nix run .#update-generated`
           update-generated = {

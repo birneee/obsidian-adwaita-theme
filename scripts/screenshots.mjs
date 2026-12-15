@@ -1,0 +1,414 @@
+#!/usr/bin/env node
+// Take README screenshots of the theme in a real Obsidian.
+//
+// Usage: node scripts/screenshots.mjs --obsidian <obsidian binary> [--out generated/screenshots] [--css theme.css]
+//
+// Besides the scenario screenshots it writes, unless --screenshots-only:
+//   compare-*.png           Obsidian default (top) vs. Adwaita (bottom), zoomed
+//   ../theme-store-preview.png  512x288 thumbnail for the Obsidian theme store
+//   ../videos/*.mp4         short clips of animations (needs ffmpeg)
+//
+// Run it inside an X server (e.g. `xvfb-run`), or use `nix run .#screenshots`,
+// which provides Obsidian, Xvfb and fonts. It copies tests/vault to a temporary
+// directory, installs the current theme.css into it, starts Obsidian with an
+// isolated config directory and remote debugging, and drives it with
+// playwright-core over the Chrome DevTools Protocol.
+
+import { spawn, spawnSync } from "node:child_process";
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { parseArgs } from "node:util";
+import { createRequire } from "node:module";
+
+// require() honors NODE_PATH, so `nix run .#screenshots` can provide
+// playwright-core without a node_modules folder in the repository.
+const require = createRequire(import.meta.url);
+const { chromium } = require("playwright-core");
+const { PNG } = require("pngjs");
+
+const { values: args } = parseArgs({
+  options: {
+    obsidian: { type: "string", default: "obsidian" },
+    out: { type: "string", default: "generated/screenshots" },
+    port: { type: "string", default: "9333" },
+    css: { type: "string", default: "theme.css" },
+    ffmpeg: { type: "string", default: "ffmpeg" },
+    "screenshots-only": { type: "boolean", default: false },
+  },
+});
+
+const repo = resolve(import.meta.dirname, "..");
+const out = resolve(args.out);
+const width = 1200;
+const height = 720;
+
+// Scenarios: body classes are the Style Settings options of the theme.
+const scenarios = [
+  { name: "overview", classes: [] },
+  { name: "classic-header-bar", classes: ["adwaita-headerbar-classic"] },
+  { name: "sidebar-collapsed", classes: [], collapseLeft: true },
+  { name: "window-buttons-left", classes: ["adwaita-window-buttons-left"] },
+];
+// Cropped feature shots, taken from the light overview.
+const crops = [
+  {
+    name: "feature-window-buttons",
+    clip: { x: width - 360, y: 0, width: 360, height: 46 },
+  },
+  { name: "feature-header-bar", clip: { x: 0, y: 0, width, height: 92 } },
+  { name: "feature-sidebar", clip: { x: 0, y: 0, width: 304, height: 260 } },
+];
+
+// README feature comparisons: Obsidian's default theme above, Adwaita below.
+const comparisons = [
+  {
+    name: "window-buttons",
+    clip: { x: width - 200, y: 0, width: 200, height: 46 },
+    scale: 2,
+  },
+  { name: "tabs", clip: { x: 300, y: 0, width: 520, height: 92 }, scale: 2 },
+  { name: "icons", clip: { x: 0, y: 0, width: 304, height: 130 }, scale: 2 },
+  { name: "font", clip: { x: 330, y: 92, width: 560, height: 170 }, scale: 2 },
+  { name: "color", clip: { x: 0, y: 0, width, height }, scale: 0.75 },
+];
+
+// Animations recorded as short MP4 clips (light scheme, animations on).
+const clips = [
+  {
+    name: "sidebar-left",
+    async run(page) {
+      await page.click(".sidebar-toggle-button.mod-left .clickable-icon");
+      await page.waitForTimeout(1200);
+      await page.click(".sidebar-toggle-button.mod-left .clickable-icon");
+      await page.waitForTimeout(1200);
+    },
+  },
+  {
+    name: "sidebar-right",
+    async run(page) {
+      await page.click(".sidebar-toggle-button.mod-right .clickable-icon");
+      await page.waitForTimeout(1200);
+      await page.click(".sidebar-toggle-button.mod-right .clickable-icon");
+      await page.waitForTimeout(1200);
+    },
+  },
+  {
+    name: "tabs",
+    async run(page) {
+      const tab = (n) =>
+        page.locator(".mod-root .workspace-tab-header", { hasText: n }).first();
+      await tab("Second note").click();
+      await page.waitForTimeout(800);
+      await tab("Welcome").click();
+      await page.waitForTimeout(800);
+      await page.click(
+        ".mod-root .workspace-tab-header-new-tab .clickable-icon",
+      );
+      await page.waitForTimeout(800);
+      await page.click(
+        ".mod-root .workspace-tab-header.is-active .workspace-tab-header-inner-close-button",
+      );
+      await page.waitForTimeout(800);
+    },
+  },
+  {
+    name: "window-buttons-hover",
+    async run(page) {
+      for (const b of ["mod-minimize", "mod-maximize", "mod-close"]) {
+        await page.hover(`.titlebar-button.${b}`);
+        await page.waitForTimeout(600);
+      }
+      await page.mouse.move(width / 2, height / 2);
+      await page.waitForTimeout(600);
+    },
+  },
+];
+
+// stack PNG buffers vertically with a gap
+function stack(buffers, gap = 16) {
+  const imgs = buffers.map((b) => PNG.sync.read(b));
+  const w = Math.max(...imgs.map((i) => i.width));
+  const h = imgs.reduce((a, i) => a + i.height, 0) + gap * (imgs.length - 1);
+  const outImg = new PNG({ width: w, height: h });
+  outImg.data.fill(0); // transparent gap
+  let y = 0;
+  for (const i of imgs) {
+    PNG.bitblt(i, outImg, 0, 0, i.width, i.height, 0, y);
+    y += i.height + gap;
+  }
+  return PNG.sync.write(outImg);
+}
+
+// screenshot via CDP, rendered at `scale` (sharp, not upscaled)
+async function capture(page, cdp, clip, scale, viewport = { width, height }) {
+  await page.setViewportSize(viewport);
+  await page.waitForTimeout(500);
+  try {
+    const { data } = await cdp.send("Page.captureScreenshot", {
+      format: "png",
+      clip: { ...clip, scale },
+    });
+    return Buffer.from(data, "base64");
+  } finally {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(300);
+  }
+}
+
+async function setScene(
+  page,
+  { scheme = "light", classes = [], theme = "Adwaita" } = {},
+) {
+  await page.evaluate(
+    ({ scheme, classes, theme }) => {
+      if (app.customCss.theme !== theme) app.customCss.setTheme(theme);
+      app.changeTheme(scheme === "dark" ? "obsidian" : "moonstone");
+      for (const c of [...document.body.classList])
+        if (c.startsWith("adwaita-")) document.body.classList.remove(c);
+      for (const c of classes) document.body.classList.add(c);
+      app.workspace.leftSplit.expand();
+      app.workspace.setActiveLeaf(app.workspace.getLeafById("welcome"), {
+        focus: true,
+      });
+    },
+    { scheme, classes, theme },
+  );
+  await page.waitForTimeout(800);
+}
+
+async function record(page, cdp, file, run) {
+  const frames = [];
+  const onFrame = async (f) => {
+    frames.push({ data: f.data, ts: f.metadata.timestamp });
+    await cdp
+      .send("Page.screencastFrameAck", { sessionId: f.sessionId })
+      .catch(() => {});
+  };
+  cdp.on("Page.screencastFrame", onFrame);
+  await cdp.send("Page.startScreencast", { format: "png", everyNthFrame: 1 });
+  await page.waitForTimeout(400);
+  await run(page);
+  await cdp.send("Page.stopScreencast");
+  cdp.off("Page.screencastFrame", onFrame);
+  if (frames.length < 2) throw new Error(`no frames recorded for ${file}`);
+
+  // frames only arrive when something changes: turn timestamps into durations
+  const dir = mkdtempSync(join(tmpdir(), "frames-"));
+  const list = [];
+  frames.forEach((f, i) => {
+    const name = join(dir, `${String(i).padStart(5, "0")}.png`);
+    writeFileSync(name, Buffer.from(f.data, "base64"));
+    const next = frames[i + 1]?.ts ?? f.ts + 0.5;
+    list.push(
+      `file '${name}'`,
+      `duration ${Math.max(next - f.ts, 0.001).toFixed(3)}`,
+    );
+  });
+  list.push(
+    `file '${join(dir, `${String(frames.length - 1).padStart(5, "0")}.png`)}'`,
+  );
+  writeFileSync(join(dir, "list.txt"), list.join("\n"));
+  const r = spawnSync(
+    args.ffmpeg,
+    [
+      "-y",
+      "-loglevel",
+      "error",
+      "-f",
+      "concat",
+      "-safe",
+      "0",
+      "-i",
+      join(dir, "list.txt"),
+      "-vf",
+      "fps=30,scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p",
+      "-c:v",
+      "libx264",
+      "-preset",
+      "veryfast",
+      "-crf",
+      "23",
+      "-movflags",
+      "+faststart",
+      file,
+    ],
+    { stdio: "inherit" },
+  );
+  rmSync(dir, { recursive: true, force: true });
+  if (r.status !== 0) throw new Error(`ffmpeg failed for ${file}`);
+}
+
+function setup() {
+  const tmp = mkdtempSync(join(tmpdir(), "obsidian-adwaita-"));
+  const vault = join(tmp, "vault");
+  cpSync(join(repo, "tests/vault"), vault, { recursive: true });
+  const themeDir = join(vault, ".obsidian/themes/Adwaita");
+  mkdirSync(themeDir, { recursive: true });
+  cpSync(resolve(args.css), join(themeDir, "theme.css"));
+  cpSync(join(repo, "manifest.json"), join(themeDir, "manifest.json"));
+  const config = join(tmp, "config/obsidian");
+  mkdirSync(config, { recursive: true });
+  writeFileSync(
+    join(config, "obsidian.json"),
+    JSON.stringify({
+      vaults: { screenshots: { path: vault, ts: 0, open: true } },
+      updateDisabled: true,
+    }),
+  );
+  return { tmp, vault };
+}
+
+async function waitForDevtools(port, timeoutMs = 60000) {
+  const end = Date.now() + timeoutMs;
+  while (Date.now() < end) {
+    try {
+      const res = await fetch(`http://127.0.0.1:${port}/json/version`);
+      if (res.ok) return;
+    } catch {
+      // not up yet
+    }
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  throw new Error("Obsidian did not start (no DevTools endpoint)");
+}
+
+async function main() {
+  const { tmp } = setup();
+  const env = {
+    ...process.env,
+    HOME: tmp,
+    XDG_CONFIG_HOME: join(tmp, "config"),
+  };
+  const obsidian = spawn(
+    args.obsidian,
+    [
+      "--no-sandbox",
+      "--disable-gpu",
+      `--remote-debugging-port=${args.port}`,
+      `--window-size=${width},${height}`,
+    ],
+    { env, stdio: "ignore" },
+  );
+  try {
+    await waitForDevtools(args.port);
+    const browser = await chromium.connectOverCDP(
+      `http://127.0.0.1:${args.port}`,
+    );
+    let page;
+    for (let i = 0; i < 60 && !page; i++) {
+      page = browser
+        .contexts()
+        .flatMap((c) => c.pages())
+        .find((p) => p.url().startsWith("app://"));
+      if (!page) await new Promise((r) => setTimeout(r, 500));
+    }
+    if (!page) throw new Error("no Obsidian window found");
+    await page.setViewportSize({ width, height });
+    await page.waitForFunction(
+      () =>
+        window.app?.workspace?.layoutReady &&
+        app.customCss?.theme === "Adwaita",
+      null,
+      {
+        timeout: 60000,
+      },
+    );
+    // deterministic rendering: no animations, no blinking caret, no hover
+    const noAnimations = await page.addStyleTag({
+      content:
+        "*, *::before, *::after { transition: none !important; animation: none !important; caret-color: transparent !important; }",
+    });
+    await page.mouse.move(width / 2, height - 1);
+
+    mkdirSync(out, { recursive: true });
+    for (const scheme of ["light", "dark"]) {
+      for (const s of scenarios) {
+        await page.evaluate(
+          ({ scheme, classes, collapseLeft }) => {
+            app.changeTheme(scheme === "dark" ? "obsidian" : "moonstone");
+            for (const c of [...document.body.classList])
+              if (c.startsWith("adwaita-")) document.body.classList.remove(c);
+            for (const c of classes) document.body.classList.add(c);
+            if (collapseLeft) app.workspace.leftSplit.collapse();
+            else app.workspace.leftSplit.expand();
+            app.workspace.setActiveLeaf(app.workspace.getLeafById("welcome"), {
+              focus: true,
+            });
+          },
+          { scheme, ...s },
+        );
+        await page.waitForTimeout(800);
+        const file = join(out, `${s.name}-${scheme}.png`);
+        await page.screenshot({ path: file });
+        console.log("wrote", file);
+        if (s.name === "overview") {
+          for (const c of crops) {
+            const cropFile = join(out, `${c.name}-${scheme}.png`);
+            await page.screenshot({ path: cropFile, clip: c.clip });
+            console.log("wrote", cropFile);
+          }
+        }
+      }
+    }
+    if (!args["screenshots-only"]) {
+      const cdp = await page.context().newCDPSession(page);
+
+      // README comparisons (dark, like GNOME's default for screenshots)
+      for (const c of comparisons) {
+        const shots = [];
+        for (const theme of ["", "Adwaita"]) {
+          await setScene(page, { scheme: "dark", theme });
+          shots.push(await capture(page, cdp, c.clip, c.scale));
+        }
+        const file = join(out, `compare-${c.name}.png`);
+        writeFileSync(file, stack(shots));
+        console.log("wrote", file);
+      }
+
+      // theme store thumbnail: 1280x720 layout at 0.4 = 512x288
+      await setScene(page, { scheme: "dark" });
+      const store = join(out, "../theme-store-preview.png");
+      writeFileSync(
+        store,
+        await capture(
+          page,
+          cdp,
+          { x: 0, y: 0, width: 1280, height: 720 },
+          0.4,
+          { width: 1280, height: 720 },
+        ),
+      );
+      console.log("wrote", store);
+
+      // animation clips
+      if (spawnSync(args.ffmpeg, ["-version"]).status === 0) {
+        await noAnimations.evaluate((e) => e.remove());
+        const videos = join(out, "../videos");
+        mkdirSync(videos, { recursive: true });
+        for (const c of clips) {
+          await setScene(page, { scheme: "light" });
+          const file = join(videos, `${c.name}.mp4`);
+          await record(page, cdp, file, c.run);
+          console.log("wrote", file);
+        }
+      } else {
+        console.warn("ffmpeg not found, skipping videos");
+      }
+    }
+    await browser.close();
+  } finally {
+    // wait until Obsidian has exited, it still writes its config on shutdown
+    const exited = new Promise((r) => obsidian.once("exit", r));
+    obsidian.kill();
+    await Promise.race([exited, new Promise((r) => setTimeout(r, 5000))]);
+    rmSync(tmp, {
+      recursive: true,
+      force: true,
+      maxRetries: 10,
+      retryDelay: 200,
+    });
+  }
+}
+
+await main();

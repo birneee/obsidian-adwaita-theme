@@ -2,9 +2,14 @@
 
 This is an [Obisidian](https://obsidian.md/) theme in the style of [Gnome](https://www.gnome.org/) [Adwaita](<https://en.wikipedia.org/wiki/Adwaita_(design_language)>). The goal of this project is to make Obsidian look more native on Gnome Desktop Environments like on [Ubuntu](https://ubuntu.com/) or [Fedora](https://getfedora.org/).
 
-![](generated/theme-preview.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="generated/screenshots/overview-dark.png">
+  <img alt="Obsidian with the Adwaita theme" src="generated/screenshots/overview-light.png">
+</picture>
 
 ## Features
+
+Top: Obsidian's default theme. Bottom: Adwaita. All images are generated from a real Obsidian by `just screenshots`.
 
 <table>
 <tr>
@@ -12,15 +17,15 @@ This is an [Obisidian](https://obsidian.md/) theme in the style of [Gnome](https
 
 ### Window Buttons
 
-<img src="generated/compare-window-buttons.png">
+<img src="generated/screenshots/compare-window-buttons.png">
 
 ### Tabs
 
-<img src="generated/compare-tabs.png">
+<img src="generated/screenshots/compare-tabs.png">
 
 ### Icons
 
-<img src="generated/compare-icons.png">
+<img src="generated/screenshots/compare-icons.png">
 
 ### Dark and Light Theme
 
@@ -31,15 +36,19 @@ Change under `Settings > Options > Appearance > Base color scheme`.
 
 ### Colors
 
-<img src="generated/compare-color.png">
+<img src="generated/screenshots/compare-color.png">
 
 ### Font
 
-<img src="generated/compare-font.png">
+<img src="generated/screenshots/compare-font.png">
 
 ### Style Settings Plugin Support
 
 For customization see [Style Settings](#style-settings).
+
+### Animations
+
+Short clips of the animations: [left sidebar](generated/videos/sidebar-left.mp4), [right sidebar](generated/videos/sidebar-right.mp4), [tabs](generated/videos/tabs.mp4), [window buttons](generated/videos/window-buttons-hover.mp4).
 
 ### TBD Rounded Window Corners
 
@@ -79,6 +88,8 @@ With [Nix](https://nixos.org/) (same tools and versions as CI):
 - `nix develop` opens a shell with all tools
 - `just css` (or `nix run .#update-css`) rebuilds `theme.css` from `src/`
 - `just check` (or `nix flake check`) runs all CI checks locally
+- `just screenshots` (or `nix run .#screenshots`) takes the screenshots in `generated/screenshots/` in a real Obsidian with the test vault from `tests/vault/`
+- `just visual-diff [base]` (or `nix run .#visual-diff -- main`) screenshots the `theme.css` of a base revision and of your working tree and writes a before/after/diff report to `build/visual-diff/index.html`
 - `just generate` (or `nix run .#update-generated`) regenerates the Adwaita colors and icons in `generated/` from the libadwaita and adwaita-icon-theme versions pinned in `flake.lock`. To follow upstream, run `nix flake update` first.
 
 `theme.css` is committed because Obsidian loads it straight from the repository.

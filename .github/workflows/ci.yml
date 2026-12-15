@@ -10,6 +10,15 @@ on:
     branches: [main]
     tags: ["*.*.*"]
   workflow_dispatch:
+    inputs:
+      screenshots:
+        description: "Take screenshots in Obsidian and upload them as an artifact"
+        type: boolean
+        default: true
+      compare_to:
+        description: "Visual diff against this revision (empty: skip)"
+        type: string
+        default: "main"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -44,6 +53,39 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Rebuild theme.css [skip ci]" -- theme.css
           git push
+
+  # On demand (Actions → CI → Run workflow): same command as locally.
+  screenshots:
+    if: github.event_name == 'workflow_dispatch' && inputs.screenshots
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+      - run: nix run .#screenshots
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: |
+            generated/screenshots/
+            generated/videos/
+            generated/theme-store-preview.png
+
+  # On demand: screenshot diff against a base revision. Never fails on
+  # visual changes, it only shows them (job summary + report artifact).
+  visual-diff:
+    if: github.event_name == 'workflow_dispatch' && inputs.compare_to != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: cachix/install-nix-action@v31
+      - run: nix run .#visual-diff -- "origin/${{ inputs.compare_to }}"
+      - run: cat build/visual-diff/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: visual-diff
+          path: build/visual-diff/
 
   release:
     if: startsWith(github.ref, 'refs/tags/')
