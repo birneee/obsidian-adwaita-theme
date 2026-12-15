@@ -6,7 +6,7 @@ generate:
     nix run .#update-generated
 
 css:
-    bash scripts/build-css.sh theme.css
+    bash scripts/build-css.sh
 
 # run all CI checks locally (same command as CI)
 check:

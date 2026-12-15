@@ -15,6 +15,7 @@ $adw-selected-active-color: color-mix(in srgb, currentColor 19%, transparent); /
 $adw-button-color: color-mix(in srgb, currentColor 10%, transparent); // widgets/_buttons.scss
 $adw-button-hover-color: color-mix(in srgb, currentColor 15%, transparent); // widgets/_buttons.scss
 $adw-button-active-color: color-mix(in srgb, currentColor 30%, transparent); // widgets/_buttons.scss
+$adw-window-radius: $adw-button-radius + 6; // _common.scss
 $adw-headerbar-min-height: 47px; // widgets/_header-bar.scss
 $adw-headerbar-padding: 6px 7px 7px 7px; // widgets/_header-bar.scss
 $adw-headerbar-backdrop-opacity: 0.5; // widgets/_header-bar.scss

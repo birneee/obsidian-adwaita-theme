@@ -1,0 +1,11 @@
+/* This file is generated; DO NOT EDIT. */
+body.is-frameless:not(.is-maximized, .is-fullscreen) {
+  background-color: transparent;
+}
+body.is-frameless:not(.is-maximized, .is-fullscreen) .app-container {
+  border-radius: 15px;
+  overflow: hidden;
+}
+body.is-frameless:not(.is-maximized, .is-fullscreen) .status-bar {
+  border-bottom-right-radius: 15px;
+}

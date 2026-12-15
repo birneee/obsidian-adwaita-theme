@@ -1,0 +1,18 @@
+// Rounded window corners, as a CSS snippet. Only useful together with an
+// Obsidian whose window is transparent (the Nix module's roundedCorners
+// option patches that); otherwise the corners show the window background.
+@use '../../generated/adwaita_metrics' as *;
+
+body.is-frameless:not(.is-maximized, .is-fullscreen) {
+    background-color: transparent;
+
+    .app-container {
+        border-radius: $adw-window-radius;
+        overflow: hidden;
+    }
+
+    // fixed in the bottom right corner, so not clipped by .app-container
+    .status-bar {
+        border-bottom-right-radius: $adw-window-radius;
+    }
+}

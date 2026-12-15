@@ -32,15 +32,22 @@
                 ./manifest.json
               ];
             };
+            # out: theme.css + manifest.json (what Obsidian installs)
+            # snippet: the rounded corners CSS snippet
+            outputs = [
+              "out"
+              "snippet"
+            ];
             nativeBuildInputs = [ pkgs.dart-sass ];
             buildPhase = ''
               runHook preBuild
-              bash scripts/build-css.sh theme.css
+              bash scripts/build-css.sh build
               runHook postBuild
             '';
             installPhase = ''
               runHook preInstall
-              install -Dm644 -t $out theme.css manifest.json
+              install -Dm644 -t $out build/theme.css manifest.json
+              install -Dm644 -t $snippet build/snippets/adwaita-rounded-corners.css
               runHook postInstall
             '';
           };
@@ -208,8 +215,8 @@
                 ];
                 text = ''
                   cd "$(git rev-parse --show-toplevel)"
-                  bash scripts/build-css.sh theme.css
-                  echo "updated theme.css"
+                  bash scripts/build-css.sh
+                  echo "updated theme.css and snippets/"
                 '';
               }
             );
@@ -235,9 +242,11 @@
           # The committed theme.css must be exactly what the SCSS compiles to.
           # Obsidian loads theme.css straight from the repository.
           theme-css-up-to-date = pkgs.runCommand "theme-css-up-to-date" { } ''
-            if ! diff -u ${./theme.css} ${self.packages.${system}.theme}/theme.css; then
+            if ! diff -u ${./theme.css} ${self.packages.${system}.theme}/theme.css \
+              || ! diff -u ${./snippets/adwaita-rounded-corners.css} \
+                ${self.packages.${system}.theme.snippet}/adwaita-rounded-corners.css; then
               echo >&2
-              echo "theme.css is out of date with src/." >&2
+              echo "theme.css or snippets/ are out of date with src/." >&2
               echo "Run 'just css' or 'nix run .#update-css' and commit the result." >&2
               exit 1
             fi
@@ -282,6 +291,9 @@
           '';
         }
       );
+
+      # Home Manager module, extends programs.obsidian (see nix/home-manager.nix)
+      homeModules.default = import ./nix/home-manager.nix self;
 
       devShells = forAllSystems (
         system: pkgs: {

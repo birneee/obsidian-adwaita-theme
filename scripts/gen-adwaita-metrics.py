@@ -43,6 +43,8 @@ VARIABLES = {
 
 # values inside rules: (name, file, regex with one group)
 RULES = [
+    # window corner radius (CSS variable on :root)
+    ("window_radius", "_common.scss", r"--window-radius: #\{(.+?)\};"),
     # header bar: min-height and the padding of its content box
     ("headerbar_min_height", "widgets/_header-bar.scss", r"^headerbar \{\n  min-height: ([^;]+);"),
     ("headerbar_padding", "widgets/_header-bar.scss", r"> windowhandle > box \{\n    padding: ([^;]+);"),

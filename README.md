@@ -42,7 +42,28 @@ Change under `Settings > Options > Appearance > Base color scheme`.
 
 <img src="https://raw.githubusercontent.com/birneee/obsidian-adwaita-theme/media/screenshots/compare-font.png">
 
-### Style Settings Plugin Support
+### Home Manager
+
+The flake has a Home Manager module that extends Home Manager's `programs.obsidian`:
+
+```nix
+{
+  inputs.obsidian-adwaita-theme.url = "github:birneee/obsidian-adwaita-theme";
+
+  # in your Home Manager configuration
+  imports = [ inputs.obsidian-adwaita-theme.homeModules.default ];
+  programs.obsidian = {
+    enable = true;
+    adwaita.enable = true; # install and select the theme in all vaults
+    roundedCorners.enable = true; # optional, Linux only
+    vaults.notes.target = "Notes";
+  };
+}
+```
+
+`roundedCorners` patches Obsidian to create a transparent window and adds the CSS snippet `snippets/adwaita-rounded-corners.css` with libadwaita's window radius. Turn off Obsidian's automatic updates, an updated app would replace the patch. Without Nix the snippet works with any Obsidian that has a transparent window.
+
+## Style Settings Plugin Support
 
 For customization see [Style Settings](#style-settings).
 
