@@ -93,7 +93,7 @@ With [Nix](https://nixos.org/) (same tools and versions as CI):
 `theme.css` is committed because Obsidian loads it straight from the repository.
 CI fails if it doesn't match `src/`, so always commit it together with SCSS changes.
 
-Without Nix: install [just](https://github.com/casey/just) and [sassc](https://github.com/sass/sassc), then run `just`.
+Without Nix: install [just](https://github.com/casey/just) and [Dart Sass](https://sass-lang.com/dart-sass/), then run `just`.
 
 ## Style Settings
 

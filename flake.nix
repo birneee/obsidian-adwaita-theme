@@ -32,7 +32,7 @@
                 ./manifest.json
               ];
             };
-            nativeBuildInputs = [ pkgs.sassc ];
+            nativeBuildInputs = [ pkgs.dart-sass ];
             buildPhase = ''
               runHook preBuild
               bash scripts/build-css.sh theme.css
@@ -201,7 +201,7 @@
               pkgs.writeShellApplication {
                 name = "update-css";
                 runtimeInputs = [
-                  pkgs.sassc
+                  pkgs.dart-sass
                   pkgs.git
                 ];
                 text = ''
@@ -287,7 +287,7 @@
             packages = with pkgs; [
               just
               watchexec
-              sassc
+              dart-sass
               jq
               shellcheck
               nixfmt

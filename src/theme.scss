@@ -45,6 +45,10 @@ settings:
         type: class-toggle
 */
 
+// generated from the pinned libadwaita / adwaita-icon-theme (just generate)
+@use '../generated/adw_icons';
+@use '../generated/adwaita_colors' as *;
+
 // Everything Adwaita-specific is scoped to Linux, or to all platforms when
 // "Apply on all platforms" is enabled in Style Settings.
 @mixin adwaita {
@@ -74,9 +78,6 @@ settings:
 :root {
     /* TODO window radius */
 }
-
-@import '../generated/adw_icons';
-@import '../generated/adwaita_colors';
 
 body {
     @include adwaita-colors;
