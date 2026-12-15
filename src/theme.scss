@@ -46,8 +46,37 @@ settings:
 */
 
 // generated from the pinned libadwaita / adwaita-icon-theme (just generate)
+@use 'sass:list';
+@use 'sass:math';
+@use 'sass:meta';
+@use 'sass:string';
 @use '../generated/adw_icons';
 @use '../generated/adwaita_colors' as *;
+@use '../generated/adwaita_metrics' as *;
+
+// Window buttons, derived from libadwaita's windowcontrols: a 16px icon in a
+// circle with padding, buttons spaced by their padding and border-spacing,
+// the last one header bar padding + button padding from the window edge.
+$wc-circle: 16px + 2 * $adw-windowcontrols-image-padding;
+$wc-gap: 2 * $adw-windowcontrols-button-padding + $adw-windowcontrols-spacing;
+$wc-edge: list.nth($adw-headerbar-padding, 2) + $adw-windowcontrols-button-padding;
+
+// a libadwaita state color (a currentColor mix) based on another color
+@function mix-on($state-color, $color) {
+    $value: meta.inspect($state-color);
+    $i: string.index($value, 'currentColor');
+
+    @return string.unquote(string.slice($value, 1, $i - 1) + $color + string.slice($value, $i + 12));
+}
+
+// horizontal space taken by n window buttons
+@function wc-space($n) {
+    @if $n == 0 {
+        @return 0;
+    }
+
+    @return $wc-edge + $n * ($wc-circle + $wc-gap);
+}
 
 // Everything Adwaita-specific is scoped to Linux, or to all platforms when
 // "Apply on all platforms" is enabled in Style Settings.
@@ -112,41 +141,18 @@ body {
         }
     }
 
-    &.theme-dark {
-        --titlebar-text-color: #919191;
-        --icon-color: #929292;
-        --icon-color-hover: #929292;
-        --icon-color-focused: #929292;
-        --tab-text-color: #929292;
-        --tab-text-color-focused: #8a8a8a;
-        --tab-text-color-focused-active-current: #8a8a8a;
-        --background-modifier-hover: #323232;
+    // dimmed header content (and the hover color) as in libadwaita: the
+    // header bar text color at the backdrop opacity, same for both schemes
+    $dimmed: color-mix(in srgb, var(--adwaita-headerbar-fg-color) math.percentage($adw-headerbar-backdrop-opacity), transparent);
 
-        &.is-focused {
-            .workspace-tabs.mod-top .workspace-tab-header-container,
-            .sidebar-toggle-button {
-                --background-modifier-hover: #464646;
-            }
-        }
-    }
-
-    &.theme-light {
-        --titlebar-text-color: #8c8c8c;
-        --icon-color: #939393;
-        --icon-color-hover: #939393;
-        --icon-color-focused: #939393;
-        --tab-text-color: #939393;
-        --tab-text-color-focused: #939393;
-        --tab-text-color-focused-active-current: #939393;
-        --background-modifier-hover: #f0f0f0;
-
-        &.is-focused {
-            .workspace-tabs.mod-top .workspace-tab-header-container,
-            .sidebar-toggle-button {
-                --background-modifier-hover: #d8d8d8;
-            }
-        }
-    }
+    --titlebar-text-color: #{$dimmed};
+    --icon-color: #{$dimmed};
+    --icon-color-hover: #{$dimmed};
+    --icon-color-focused: #{$dimmed};
+    --tab-text-color: #{$dimmed};
+    --tab-text-color-focused: #{$dimmed};
+    --tab-text-color-focused-active-current: #{$dimmed};
+    --background-modifier-hover: #{$adw-hover-color};
 
     .titlebar-button.mod-logo:hover {
         background-color: inherit;
@@ -329,45 +335,41 @@ body {
     .menu {
         --menu-background: var(--adwaita-popover-bg-color);
         --menu-border-color: var(--adwaita-popover-shade-color);
-        --menu-radius: 12px;
-        --menu-padding: 6px;
-        --menu-shadow: 0 1px 5px 1px rgba(0, 0, 0, 0.09), 0 2px 14px 3px rgba(0, 0, 0, 0.05);
-        --background-modifier-hover: color-mix(in sRGB, currentColor 7%, transparent);
+        --menu-radius: #{$adw-popover-radius};
+        --menu-padding: #{$adw-menu-margin};
+        --menu-shadow: #{$adw-popover-shadow};
+        --background-modifier-hover: #{$adw-hover-color};
 
         color: var(--adwaita-popover-fg-color);
 
         .menu-item {
-            min-height: 32px;
-            padding: 0 12px;
-            border-radius: 6px;
+            min-height: $adw-menuitem-min-height;
+            padding: 0 $adw-menu-padding;
+            border-radius: $adw-menu-radius;
         }
 
         .menu-separator {
-            margin: 6px 0;
+            margin: $adw-menu-margin 0;
         }
     }
 }
 
 // Adwaita window mod buttons
 @include adwaita {
-    --adwaita-window-buttons-space: 120px;
+    --adwaita-window-buttons-space: #{wc-space(3)};
     --frame-right-space: var(--adwaita-window-buttons-space);
     --adwaita-mod-foreground-focus: var(--adwaita-headerbar-fg-color);
 
-    &.theme-dark {
-        --adwaita-mod-background: #2e2e2e;
-        --adwaita-mod-background-focus: #444444;
-        --adwaita-mod-background-hover: #4f4f4f;
-        --adwaita-mod-background-active: #6e6e6e;
-        --adwaita-mod-foreground: #929292;
-    }
+    // libadwaita button colors are currentColor mixes, so they work in both
+    // color schemes; unfocused windows dim the header bar content
+    --adwaita-mod-foreground: var(--adwaita-headerbar-fg-color);
+    --adwaita-mod-background: #{$adw-button-color};
+    --adwaita-mod-background-focus: #{$adw-button-color};
+    --adwaita-mod-background-hover: #{$adw-button-hover-color};
+    --adwaita-mod-background-active: #{$adw-button-active-color};
 
-    &.theme-light {
-        --adwaita-mod-background: #efefef;
-        --adwaita-mod-background-focus: #d8d8d8;
-        --adwaita-mod-background-hover: #cfcfcf;
-        --adwaita-mod-background-active: #b3b3b3;
-        --adwaita-mod-foreground: #949494;
+    &:not(.is-focused) .titlebar-button-container .titlebar-button {
+        opacity: $adw-headerbar-backdrop-opacity;
     }
 
     &.adwaita-window-button-minimize-hide .titlebar-button-container.mod-right .titlebar-button.mod-minimize {
@@ -385,17 +387,17 @@ body {
     &.adwaita-window-button-minimize-hide:not(.adwaita-window-button-maximize-hide.adwaita-window-button-close-hide),
     &.adwaita-window-button-maximize-hide:not(.adwaita-window-button-close-hide.adwaita-window-button-minimize-hide),
     &.adwaita-window-button-close-hide:not(.adwaita-window-button-minimize-hide.adwaita-window-button-maximize-hide) {
-        --adwaita-window-buttons-space: calc(120px - 38px);
+        --adwaita-window-buttons-space: #{wc-space(2)};
     }
 
     &.adwaita-window-button-minimize-hide.adwaita-window-button-maximize-hide:not(.adwaita-window-button-close-hide),
     &.adwaita-window-button-maximize-hide.adwaita-window-button-close-hide:not(.adwaita-window-button-minimize-hide),
     &.adwaita-window-button-close-hide.adwaita-window-button-minimize-hide:not(.adwaita-window-button-maximize-hide) {
-        --adwaita-window-buttons-space: calc(120px - 38px - 38px);
+        --adwaita-window-buttons-space: #{wc-space(1)};
     }
 
     &.adwaita-window-button-minimize-hide.adwaita-window-button-maximize-hide.adwaita-window-button-close-hide {
-        --adwaita-window-buttons-space: calc(120px - 38px - 38px - 38px);
+        --adwaita-window-buttons-space: #{wc-space(0)};
     }
 
     // Window buttons on the left (based on PR #28 by 7system7)
@@ -407,10 +409,10 @@ body {
             position: absolute;
             left: 0;
             right: auto;
-            margin: 0 0 0 11px;
+            margin: 0 0 0 $wc-edge;
 
             .titlebar-button {
-                margin: auto 14px auto 0;
+                margin: auto $wc-gap auto 0;
 
                 // GNOME order on the left: close, minimize, maximize
                 &.mod-close {
@@ -462,14 +464,14 @@ body {
 
     // libadwaita header bar: 11px from the window edge
     .titlebar-button-container.mod-right {
-        margin-right: 11px;
+        margin-right: $wc-edge;
 
         .titlebar-button {
-            height: 24px;
-            width: 24px;
-            border-radius: 12px;
+            height: $wc-circle;
+            width: $wc-circle;
+            border-radius: 50%;
             padding: 0;
-            margin: auto 0 auto 14px;
+            margin: auto 0 auto $wc-gap;
             background: var(--adwaita-mod-background);
             color: var(--adwaita-mod-foreground);
 
@@ -547,9 +549,9 @@ body {
 
     .modal-close-button,
     .modal-header-button:has(> .lucide-x) {
-        height: 24px;
-        width: 24px;
-        border-radius: 12px;
+        height: $wc-circle;
+        width: $wc-circle;
+        border-radius: 50%;
         color: var(--adwaita-mod-foreground);
         background: var(--adwaita-mod-background);
 
@@ -571,27 +573,21 @@ body {
 
 // Adwaita tabs
 @include adwaita {
-    --tab-radius-active: 6px;
+    --tab-radius-active: #{$adw-button-radius};
 
     &:not(.adwaita-tabs-short) {
         --tab-width: 10000px; /* infinite width */
         --tab-max-width: none;
     }
 
-    &.theme-dark {
-        --tab-background-active: #323232;
+    // selected tab, hover and pressed tabs like AdwTabBar
+    // from the header bar text color, so it stays visible in inactive panes
+    --tab-background-active: #{mix-on($adw-selected-color, 'var(--adwaita-headerbar-fg-color)')};
 
-        &.is-focused {
-            --tab-background-active: #464646;
-        }
-    }
-
-    &.theme-light {
-        --tab-background-active: #f0f0f0;
-
-        &.is-focused {
-            --tab-background-active: #d8d8d8;
-        }
+    // hover comes from --background-modifier-hover (Obsidian's own rule);
+    // pressing a tab selects it, like AdwTabBar: selected + active
+    .mod-root .workspace-tab-header:active .workspace-tab-header-inner {
+        background-color: $adw-selected-active-color;
     }
 
     .workspace-tab-header-container {

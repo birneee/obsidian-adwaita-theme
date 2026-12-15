@@ -520,6 +520,58 @@ async function main() {
         }
       }
 
+      // header bar states, to compare with libadwaita apps. :hover/:active
+      // are forced via CDP: real mouse hover is lost when taking a screenshot.
+      const header = { x: 0, y: 0, width, height: 92 };
+      const cdpStates = await page.context().newCDPSession(page);
+      await cdpStates.send("DOM.enable");
+      await cdpStates.send("CSS.enable");
+      const force = async (selector, pseudo) => {
+        const { root } = await cdpStates.send("DOM.getDocument", { depth: 0 });
+        const { nodeId } = await cdpStates.send("DOM.querySelector", {
+          nodeId: root.nodeId,
+          selector,
+        });
+        await cdpStates.send("CSS.forcePseudoState", {
+          nodeId,
+          forcedPseudoClasses: pseudo,
+        });
+        return async () =>
+          cdpStates.send("CSS.forcePseudoState", {
+            nodeId,
+            forcedPseudoClasses: [],
+          });
+      };
+      const closeButton = ".titlebar-button.mod-close";
+      const inactiveTab = ".mod-root .workspace-tab-header:not(.is-active)";
+      const states = [
+        ["focused", async () => async () => {}],
+        [
+          "unfocused",
+          async () => {
+            await page.evaluate(() =>
+              document.body.classList.remove("is-focused"),
+            );
+            return () =>
+              page.evaluate(() => document.body.classList.add("is-focused"));
+          },
+        ],
+        ["hover-close", () => force(closeButton, ["hover"])],
+        ["active-close", () => force(closeButton, ["hover", "active"])],
+        ["hover-tab", () => force(inactiveTab, ["hover"])],
+        ["active-tab", () => force(inactiveTab, ["hover", "active"])],
+      ];
+      for (const [state, apply] of states) {
+        await setScene(page, { scheme });
+        const reset = await apply();
+        await page.waitForTimeout(300);
+        const file = join(out, `header-${state}-${scheme}.png`);
+        await page.screenshot({ path: file, clip: header });
+        console.log("wrote", file);
+        await reset();
+      }
+      await cdpStates.detach();
+
       // context menu (Obsidian's own menu, not the native one)
       await setScene(page, { scheme });
       await page

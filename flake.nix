@@ -62,6 +62,8 @@
                 mkdir -p $out
                 python3 ${./scripts/gen-adwaita-colors.py} \
                   ${pkgs.srcOnly pkgs.libadwaita} $out/_adwaita_colors.scss
+                python3 ${./scripts/gen-adwaita-metrics.py} \
+                  ${pkgs.srcOnly pkgs.libadwaita} $out/_adwaita_metrics.scss
                 bash ${./scripts/gen-adwaita-icons.sh} \
                   ${pkgs.srcOnly pkgs.adwaita-icon-theme} ${./src/adwaita-icons.txt} $out/_adw_icons.scss
               '';
@@ -219,7 +221,7 @@
         system: pkgs: {
           # generated/ must match what the pinned upstream sources produce.
           generated-up-to-date = pkgs.runCommand "generated-up-to-date" { } ''
-            for f in _adwaita_colors.scss _adw_icons.scss; do
+            for f in _adwaita_colors.scss _adwaita_metrics.scss _adw_icons.scss; do
               if ! diff -u ${./generated}/$f ${self.packages.${system}.generated}/$f; then
                 echo >&2
                 echo "generated/$f is out of date with the pinned upstream sources." >&2
