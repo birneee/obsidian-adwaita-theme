@@ -746,6 +746,9 @@ async function main() {
       `--window-size=${width},${height}`,
       ...(args.desktop ? ["--ozone-platform=wayland"] : []),
       ...(args.demo ? ["--ozone-platform-hint=auto"] : []),
+      // under Xvfb the scale follows the X server's DPI, which differs
+      // between machines (1.047 on GitHub's runners)
+      ...(args.desktop || args.demo ? [] : ["--force-device-scale-factor=1"]),
     ],
     { env, stdio: "ignore" },
   );
