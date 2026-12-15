@@ -744,11 +744,13 @@ async function main() {
       "--password-store=basic",
       `--remote-debugging-port=${args.port}`,
       `--window-size=${width},${height}`,
-      ...(args.desktop ? ["--ozone-platform=wayland"] : []),
-      ...(args.demo ? ["--ozone-platform-hint=auto"] : []),
-      // under Xvfb the scale follows the X server's DPI, which differs
-      // between machines (1.047 on GitHub's runners)
-      ...(args.desktop || args.demo ? [] : ["--force-device-scale-factor=1"]),
+      ...(args.desktop
+        ? ["--ozone-platform=wayland"]
+        : args.demo
+          ? ["--ozone-platform-hint=auto"]
+          : // in Xvfb, even if a Wayland session is around, at scale 1: it
+            // follows the X server's DPI, 1.047 on GitHub's runners
+            ["--ozone-platform=x11", "--force-device-scale-factor=1"]),
     ],
     { env, stdio: "ignore" },
   );
