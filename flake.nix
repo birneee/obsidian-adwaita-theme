@@ -2,9 +2,18 @@
   description = "Obsidian theme in the style of GNOME Adwaita";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+  # only for the NixOS VM test (nix/nixos-test.nix)
+  inputs.home-manager = {
+    url = "github:nix-community/home-manager";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
 
   outputs =
-    { self, nixpkgs }:
+    {
+      self,
+      nixpkgs,
+      home-manager,
+    }:
     let
       systems = [
         "x86_64-linux"
@@ -52,6 +61,10 @@
             '';
           };
           default = self.packages.${system}.theme;
+
+          # NixOS VM test with GNOME, by hand only (needs KVM):
+          # `nix build .#nixos-test -L`
+          nixos-test = import ./nix/nixos-test.nix { inherit pkgs self home-manager; };
 
           # generated/*.scss from the libadwaita and adwaita-icon-theme sources
           # pinned in nixpkgs (flake.lock). Update upstream: `nix flake update`,
@@ -184,6 +197,40 @@
             command = ''bash scripts/visual-diff.sh "$OBSIDIAN" "$@"'';
           };
 
+          # Screenshots in a headless GNOME Shell with the real compositor:
+          # rounded corners (patched Obsidian + snippet), focused and unfocused
+          # windows next to GNOME Text Editor → build/gnome-screenshots/
+          gnome-screenshots = {
+            type = "app";
+            meta.description = "Screenshots of the theme in a headless GNOME Shell, next to GNOME Text Editor";
+            program = pkgs.lib.getExe (
+              pkgs.writeShellApplication {
+                name = "gnome-screenshots";
+                runtimeInputs = [
+                  pkgs.nodejs
+                  pkgs.git
+                  pkgs.gnome-shell
+                  pkgs.dbus
+                  pkgs.glib.bin
+                  pkgs.gnome-text-editor
+                ];
+                text = ''
+                  cd "$(git rev-parse --show-toplevel)"
+                  export NODE_PATH=${self.packages.${system}.lint-tools}/node_modules
+                  export FONTCONFIG_FILE=${fonts}
+                  # software rendering, no GPU needed
+                  export __EGL_VENDOR_LIBRARY_DIRS=${pkgs.mesa}/share/glvnd/egl_vendor.d
+                  export LIBGL_DRIVERS_PATH=${pkgs.mesa}/lib/dri GBM_BACKENDS_PATH=${pkgs.mesa}/lib/gbm
+                  bash scripts/gnome-session.sh node scripts/screenshots.mjs --desktop \
+                    --obsidian ${
+                      pkgs.lib.getExe (pkgs.callPackage ./nix/transparent-obsidian.nix { inherit obsidian; })
+                    } \
+                    --out build/gnome-screenshots "$@"
+                '';
+              }
+            );
+          };
+
           # Regenerate generated/*.scss from the pinned upstream sources:
           # `nix run .#update-generated`
           update-generated = {
@@ -272,7 +319,7 @@
                 stylelint 'src/**/*.scss'
                 prettier --check .
                 shellcheck scripts/*.sh
-                nixfmt --check flake.nix
+                nixfmt --check flake.nix nix/*.nix
                 just --fmt --check --unstable
                 touch $out
               '';

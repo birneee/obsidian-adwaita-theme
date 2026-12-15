@@ -61,16 +61,16 @@ The flake has a Home Manager module that extends Home Manager's `programs.obsidi
 }
 ```
 
-`roundedCorners` patches Obsidian to create a transparent window and adds the CSS snippet `snippets/adwaita-rounded-corners.css` with libadwaita's window radius. Turn off Obsidian's automatic updates, an updated app would replace the patch. Without Nix the snippet works with any Obsidian that has a transparent window.
+`roundedCorners` patches Obsidian to create a transparent window (`nix/transparent-obsidian.nix`, two edits) and adds the CSS snippet `snippets/adwaita-rounded-corners.css` with libadwaita's window radius. Turn off Obsidian's automatic updates, an updated app would replace the patch. Without Nix the snippet works with any Obsidian that has a transparent window.
 
 ## Supported Plugins
 
 - [Style Settings](https://github.com/mgmeyers/obsidian-style-settings): theme options, see [Style Settings](#style-settings).
 - [GNOME Integration](https://github.com/birneee/obsidian-gnome-integration): the desktop's accent color and window button layout (side, which buttons), also when you change them. Without it the theme uses libadwaita's blue (or the accent color set in Obsidian) and the window button options in Style Settings.
 
-### TBD Rounded Window Corners
+### Rounded Window Corners
 
-As a workaround use the [Rounded Window Corners](https://extensions.gnome.org/extension/5237/rounded-window-corners/) Gnome Extension.
+With Nix: `roundedCorners` in the [Home Manager module](#home-manager). Otherwise use the [Rounded Window Corners](https://extensions.gnome.org/extension/5237/rounded-window-corners/) GNOME extension.
 
 </td>
 </tr>
@@ -109,6 +109,8 @@ With [Nix](https://nixos.org/) (same tools and versions as CI):
 - `just screenshots` (or `nix run .#screenshots`) takes the screenshots, comparison images and animation clips in a real Obsidian with the test vault from `tests/vault/`. They are not committed. CI publishes the few images the README shows to the `media` branch on every change on `main`; all variants, the animation filmstrips and clips are for tests and local development (and the `screenshots` artifact of a manual CI run). Only `generated/theme-store-preview.png` is committed, because the Obsidian theme store loads it from the repository.
 - Animations are also checked frame by frame: the screenshots include filmstrips of collapsing and expanding the sidebar. All animations are paused and seeked to fixed times (every 35 ms), so the frames don't depend on CPU speed and `just visual-diff` compares them like any other screenshot.
 - `just obsidian-compat <version>` (or `nix run .#obsidian-compat -- 1.16.0`) tests the theme with another Obsidian version: screenshot diff against the pinned Obsidian and a list of theme selectors that stopped matching. Started by hand, also in GitHub Actions (Run workflow → `obsidian_version`). Updating the pinned Obsidian: `nix flake update`.
+- `just gnome-screenshots` (or `nix run .#gnome-screenshots`) runs a headless GNOME Shell (no GPU needed) and takes window screenshots with the real compositor: rounded corners with the patched Obsidian, and Obsidian next to GNOME Text Editor, each once focused and once unfocused (`build/gnome-screenshots/`). Part of the manual `screenshots` CI run.
+- `just nixos-test` (or `nix build .#nixos-test -L`) boots a NixOS VM with a full GNOME session and the Home Manager module, and takes the same screenshots (`result/`). It needs KVM, so it only runs by hand (also in GitHub Actions: Run workflow → `nixos_test`).
 - `just visual-diff [base]` (or `nix run .#visual-diff -- main`) screenshots the `theme.css` of a base revision and of your working tree and writes a before/after/diff report to `build/visual-diff/index.html`
 - `just generate` (or `nix run .#update-generated`) regenerates the Adwaita colors and icons in `generated/` from the libadwaita and adwaita-icon-theme versions pinned in `flake.lock`. To follow upstream, run `nix flake update` first.
 

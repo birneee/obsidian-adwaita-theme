@@ -9,6 +9,10 @@
 //   ../videos/*.mp4         short clips of animations (needs ffmpeg)
 // With --selectors <file>, it also writes which theme selectors match the
 // default layout (used by obsidian-compat.sh).
+// With --desktop, it only takes screenshots of whole windows in a real GNOME
+// Shell, next to GNOME Text Editor: rounded corners, shadows and the focused
+// and unfocused window (run it in scripts/gnome-session.sh, or use
+// `nix run .#gnome-screenshots`, which also patches Obsidian for transparency).
 //
 // Run it inside an X server (e.g. `xvfb-run`), or use `nix run .#screenshots`,
 // which provides Obsidian, Xvfb and fonts. It copies tests/vault to a temporary
@@ -38,6 +42,12 @@ const { values: args } = parseArgs({
     ffmpeg: { type: "string", default: "ffmpeg" },
     "screenshots-only": { type: "boolean", default: false },
     selectors: { type: "string" },
+    desktop: { type: "boolean", default: false },
+    snippet: {
+      type: "string",
+      default: "snippets/adwaita-rounded-corners.css",
+    },
+    "text-editor": { type: "string", default: "gnome-text-editor" },
   },
 });
 
@@ -359,6 +369,91 @@ function setup() {
   return { tmp, vault };
 }
 
+// --desktop: GNOME Shell over D-Bus (see scripts/gnome-session.sh)
+function gdbus(dest, path, method, ...params) {
+  const r = spawnSync(
+    "gdbus",
+    [
+      "call",
+      "--session",
+      "--dest",
+      dest,
+      "--object-path",
+      path,
+      "--method",
+    ].concat(method, params.map(String)),
+    { encoding: "utf8" },
+  );
+  if (r.status !== 0 || !r.stdout.startsWith("(true"))
+    throw new Error(`${method} failed: ${r.stderr || r.stdout}`);
+  return r.stdout;
+}
+const shellEval = (js) =>
+  gdbus("org.gnome.Shell", "/org/gnome/Shell", "org.gnome.Shell.Eval", js);
+
+// Windows by app id, placed side by side. Each screenshot shows one of them
+// focused and the other unfocused, so both states can be compared with GNOME.
+const windows = {
+  obsidian: { id: "md.obsidian.Obsidian", rect: [60, 100, width, height] },
+  "text-editor": { id: "org.gnome.TextEditor", rect: [1320, 100, 540, 420] },
+};
+
+async function placeWindow({ id, rect }, focus) {
+  for (let i = 0; i < 120; i++) {
+    const r = shellEval(`(() => {
+      const win = global.get_window_actors().map((a) => a.meta_window)
+        .find((m) => m.get_wm_class() === ${JSON.stringify(id)});
+      if (!win) return false;
+      win.move_resize_frame(false, ${rect.join(", ")});
+      if (${focus}) win.activate(global.get_current_time());
+      return true;
+    })()`);
+    if (r.includes("'true'")) return new Promise((r) => setTimeout(r, 1500));
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  throw new Error(`no window ${id}`);
+}
+
+async function desktop(page, tmp, vault) {
+  mkdirSync(out, { recursive: true });
+  const snippets = join(vault, ".obsidian/snippets");
+  mkdirSync(snippets, { recursive: true });
+  cpSync(resolve(args.snippet), join(snippets, "adwaita-rounded-corners.css"));
+  await page.evaluate(async () => {
+    await app.customCss.readSnippets();
+    app.customCss.setCssEnabledStatus("adwaita-rounded-corners", true);
+  });
+  for (const scheme of ["light", "dark"]) {
+    await setScene(page, { scheme });
+    const editor = spawn(args["text-editor"], ["--standalone"], {
+      env: {
+        ...process.env,
+        HOME: join(tmp, "text-editor"), // no restored documents
+        ADW_DEBUG_COLOR_SCHEME: `prefer-${scheme}`,
+      },
+      stdio: "ignore",
+    });
+    try {
+      await placeWindow(windows["text-editor"], false);
+      for (const [name, win] of Object.entries(windows)) {
+        await placeWindow(win, true);
+        const file = join(out, `gnome-${scheme}-${name}-focused.png`);
+        gdbus(
+          "org.gnome.Shell.Screenshot",
+          "/org/gnome/Shell/Screenshot",
+          "org.gnome.Shell.Screenshot.ScreenshotArea",
+          ...[20, 60, 1880, height + 100],
+          false,
+          file,
+        );
+        console.log("wrote", file);
+      }
+    } finally {
+      editor.kill();
+    }
+  }
+}
+
 async function waitForDevtools(port, timeoutMs = 60000) {
   const end = Date.now() + timeoutMs;
   while (Date.now() < end) {
@@ -374,7 +469,7 @@ async function waitForDevtools(port, timeoutMs = 60000) {
 }
 
 async function main() {
-  const { tmp } = setup();
+  const { tmp, vault } = setup();
   const env = {
     ...process.env,
     HOME: tmp,
@@ -387,6 +482,7 @@ async function main() {
       "--disable-gpu",
       `--remote-debugging-port=${args.port}`,
       `--window-size=${width},${height}`,
+      ...(args.desktop ? ["--ozone-platform=wayland"] : []),
     ],
     { env, stdio: "ignore" },
   );
@@ -404,7 +500,8 @@ async function main() {
       if (!page) await new Promise((r) => setTimeout(r, 500));
     }
     if (!page) throw new Error("no Obsidian window found");
-    await page.setViewportSize({ width, height });
+    // in a real desktop the window has that size, don't emulate a viewport
+    if (!args.desktop) await page.setViewportSize({ width, height });
     await page.waitForFunction(
       () =>
         window.app?.workspace?.layoutReady &&
@@ -424,6 +521,12 @@ async function main() {
       content: "* { caret-color: transparent !important; }",
     });
     await page.mouse.move(width / 2, height - 1);
+
+    if (args.desktop) {
+      await desktop(page, tmp, vault);
+      await browser.close();
+      return;
+    }
 
     // Which selectors of the theme match the default layout? Comparing this
     // between two Obsidian versions shows rules that stopped matching.

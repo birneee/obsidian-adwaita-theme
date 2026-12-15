@@ -1,0 +1,6 @@
+{
+  "uuid": "obsidian-adwaita-test@birneee",
+  "name": "Obsidian Adwaita theme tests",
+  "description": "Lets the test scripts take screenshots and place windows over D-Bus. Only for scripts/gnome-session.sh.",
+  "shell-version": ["51"]
+}

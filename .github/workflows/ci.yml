@@ -23,6 +23,10 @@ on:
         description: "Visual diff against this revision (empty: skip)"
         type: string
         default: "main"
+      nixos_test:
+        description: "Run the NixOS VM test (GNOME session, Home Manager module)"
+        type: boolean
+        default: false
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -68,6 +72,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: cachix/install-nix-action@v31
       - run: nix run .#screenshots
+      - run: nix run .#gnome-screenshots
       - uses: actions/upload-artifact@v4
         with:
           name: screenshots
@@ -75,6 +80,25 @@ jobs:
             generated/screenshots/
             generated/videos/
             generated/theme-store-preview.png
+            build/gnome-screenshots/
+
+  # By hand only: a full GNOME session in a VM with the Home Manager module.
+  nixos-test:
+    if: github.event_name == 'workflow_dispatch' && inputs.nixos_test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: cachix/install-nix-action@v31
+      - run: nix build .#nixos-test -L
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nixos-test
+          path: result/
 
   # On demand: screenshot diff against a base revision. Never fails on
   # visual changes, it only shows them (job summary + report artifact).

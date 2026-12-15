@@ -16,6 +16,14 @@ check:
 screenshots:
     nix run .#screenshots
 
+# window screenshots in a headless GNOME Shell: rounded corners, focus, next to GNOME Text Editor
+gnome-screenshots:
+    nix run .#gnome-screenshots
+
+# NixOS VM test: GNOME session with the Home Manager module (needs KVM), screenshots in result/
+nixos-test:
+    nix build .#nixos-test -L
+
 # test the theme with another Obsidian version: build/obsidian-compat/index.html
 obsidian-compat version:
     nix run .#obsidian-compat -- {{ version }}
@@ -45,12 +53,12 @@ lint:
     stylelint 'src/**/*.scss'
     prettier --check .
     shellcheck scripts/*.sh
-    nixfmt --check flake.nix
+    nixfmt --check flake.nix nix/*.nix
     just --fmt --check --unstable
 
 # format everything in place
 fmt:
     stylelint 'src/**/*.scss' --fix
     prettier --write .
-    nixfmt flake.nix
+    nixfmt flake.nix nix/*.nix
     just --fmt --unstable
