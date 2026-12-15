@@ -126,6 +126,78 @@ body {
     }
 }
 
+// Check boxes and switches like libadwaita. Check boxes: an inset ring in the
+// trough color, the accent color with libadwaita's check mark when checked;
+// in notes they keep Obsidian's size, relative to the text. Switches: a
+// trough with a round slider (libadwaita's size, padding and shadow).
+$check-size: $adw-check-icon-size + 2 * $adw-check-padding;
+$check-mark: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 #{math.div($adw-check-icon-size, 1px)} #{math.div($adw-check-icon-size, 1px)}'><path d='#{$adw-check-mark-path}'/></svg>";
+
+@include adwaita {
+    --checkbox-radius: #{$adw-check-radius};
+
+    @each $prefix in toggle, toggle-s {
+        --#{$prefix}-width: #{2 * $adw-switch-slider-size + 2 * $adw-switch-padding};
+        --#{$prefix}-thumb-width: #{$adw-switch-slider-size};
+        --#{$prefix}-thumb-height: #{$adw-switch-slider-size};
+        --#{$prefix}-border-width: #{$adw-switch-padding};
+    }
+
+    --toggle-radius: #{$adw-switch-radius};
+    --toggle-thumb-radius: 50%;
+    --toggle-thumb-opacity-active: 1;
+
+    input[type='checkbox'] {
+        border: none;
+        box-shadow: inset 0 0 0 2px $adw-trough-color;
+
+        &:hover {
+            box-shadow: inset 0 0 0 2px $adw-trough-hover-color;
+        }
+
+        &:active:not(:checked) {
+            background-color: $adw-trough-active-color;
+            box-shadow: none;
+        }
+
+        &:checked {
+            box-shadow: none;
+
+            &::after {
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                mask-image: url('data:image/svg+xml,#{$check-mark}');
+                mask-position: center;
+                mask-size: math.percentage(math.div($adw-check-icon-size, $check-size));
+            }
+        }
+    }
+
+    .checkbox-container {
+        background-color: $adw-trough-color;
+        box-shadow: none;
+
+        &:hover {
+            background-color: $adw-trough-hover-color;
+        }
+
+        &.is-enabled {
+            background-color: var(--interactive-accent);
+        }
+
+        &::after {
+            background-color: $adw-slider-color;
+            box-shadow: $adw-switch-slider-shadow;
+        }
+
+        &:hover::after,
+        &.is-enabled::after {
+            background-color: $adw-slider-hover-color;
+        }
+    }
+}
+
 // Layout like GNOME apps with a split view: the sidebar has its own
 // background and the header bar blends into the content.
 @include adwaita {

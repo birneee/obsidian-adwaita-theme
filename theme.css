@@ -228,6 +228,72 @@ body.adwaita-all-platforms.gnome-accent {
 
 body.mod-linux,
 body.adwaita-all-platforms {
+  --checkbox-radius: 6px;
+  --toggle-width: 46px;
+  --toggle-thumb-width: 20px;
+  --toggle-thumb-height: 20px;
+  --toggle-border-width: 3px;
+  --toggle-s-width: 46px;
+  --toggle-s-thumb-width: 20px;
+  --toggle-s-thumb-height: 20px;
+  --toggle-s-border-width: 3px;
+  --toggle-radius: 14px;
+  --toggle-thumb-radius: 50%;
+  --toggle-thumb-opacity-active: 1;
+}
+body.mod-linux input[type=checkbox],
+body.adwaita-all-platforms input[type=checkbox] {
+  border: none;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, currentColor 15%, transparent);
+}
+body.mod-linux input[type=checkbox]:hover,
+body.adwaita-all-platforms input[type=checkbox]:hover {
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, currentColor 20%, transparent);
+}
+body.mod-linux input[type=checkbox]:active:not(:checked),
+body.adwaita-all-platforms input[type=checkbox]:active:not(:checked) {
+  background-color: color-mix(in srgb, currentColor 25%, transparent);
+  box-shadow: none;
+}
+body.mod-linux input[type=checkbox]:checked,
+body.adwaita-all-platforms input[type=checkbox]:checked {
+  box-shadow: none;
+}
+body.mod-linux input[type=checkbox]:checked::after,
+body.adwaita-all-platforms input[type=checkbox]:checked::after {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'><path d='m 12.599609,2.1992188 a 1,1 0 0 0 -1.40039,0.2011718 L 5.890625,9.4765625 2.7070313,6.2929687 a 1,1 0 0 0 -1.4140626,0 1,1 0 0 0 0,1.4140625 l 4,3.9999998 A 1.0001,1.0001 0 0 0 6.8007812,11.599609 L 12.800781,3.5996094 A 1,1 0 0 0 12.599609,2.1992188 Z'/></svg>");
+  mask-position: center;
+  mask-size: 70%;
+}
+body.mod-linux .checkbox-container,
+body.adwaita-all-platforms .checkbox-container {
+  background-color: color-mix(in srgb, currentColor 15%, transparent);
+  box-shadow: none;
+}
+body.mod-linux .checkbox-container:hover,
+body.adwaita-all-platforms .checkbox-container:hover {
+  background-color: color-mix(in srgb, currentColor 20%, transparent);
+}
+body.mod-linux .checkbox-container.is-enabled,
+body.adwaita-all-platforms .checkbox-container.is-enabled {
+  background-color: var(--interactive-accent);
+}
+body.mod-linux .checkbox-container::after,
+body.adwaita-all-platforms .checkbox-container::after {
+  background-color: color-mix(in srgb, white 80%, var(--adwaita-view-bg-color));
+  box-shadow: 0 2px 4px rgba(0, 0, 6, 0.2);
+}
+body.mod-linux .checkbox-container:hover::after, body.mod-linux .checkbox-container.is-enabled::after,
+body.adwaita-all-platforms .checkbox-container:hover::after,
+body.adwaita-all-platforms .checkbox-container.is-enabled::after {
+  background-color: white;
+}
+
+body.mod-linux,
+body.adwaita-all-platforms {
   --background-primary: var(--adwaita-view-bg-color);
   --titlebar-background: var(--adwaita-view-bg-color);
   --titlebar-background-focused: var(--adwaita-view-bg-color);

@@ -12,9 +12,15 @@ $adw-active-color: color-mix(in srgb, currentColor 16%, transparent); // _colors
 $adw-selected-color: color-mix(in srgb, currentColor 10%, transparent); // _colors.scss
 $adw-selected-hover-color: color-mix(in srgb, currentColor 13%, transparent); // _colors.scss
 $adw-selected-active-color: color-mix(in srgb, currentColor 19%, transparent); // _colors.scss
+$adw-trough-color: color-mix(in srgb, currentColor 15%, transparent); // _colors.scss
+$adw-trough-hover-color: color-mix(in srgb, currentColor 20%, transparent); // _colors.scss
+$adw-trough-active-color: color-mix(in srgb, currentColor 25%, transparent); // _colors.scss
+$adw-slider-color: color-mix(in srgb, white 80%, var(--adwaita-view-bg-color)); // _colors.scss
+$adw-slider-hover-color: white; // _colors.scss
 $adw-button-color: color-mix(in srgb, currentColor 10%, transparent); // widgets/_buttons.scss
 $adw-button-hover-color: color-mix(in srgb, currentColor 15%, transparent); // widgets/_buttons.scss
 $adw-button-active-color: color-mix(in srgb, currentColor 30%, transparent); // widgets/_buttons.scss
+$adw-check-radius: 6px; // widgets/_checks.scss
 $adw-window-radius: $adw-button-radius + 6; // _common.scss
 $adw-headerbar-min-height: 47px; // widgets/_header-bar.scss
 $adw-headerbar-padding: 6px 7px 7px 7px; // widgets/_header-bar.scss
@@ -25,3 +31,10 @@ $adw-windowcontrols-image-padding: 4px; // widgets/_header-bar.scss
 $adw-popover-shadow: 0 0 0 1px rgb(0 0 0 / 5%), 0 1px 5px 1px rgb(0 0 0 / 9%), 0 2px 14px 3px rgb(0 0 0 / 5%); // widgets/_popovers.scss
 $adw-tab-min-height: 34px; // widgets/_tab-view.scss
 $adw-menuitem-min-height: 32px; // widgets/_menus.scss
+$adw-check-icon-size: 14px; // widgets/_checks.scss
+$adw-check-padding: 3px; // widgets/_checks.scss
+$adw-check-mark-path: "m 12.599609,2.1992188 a 1,1 0 0 0 -1.40039,0.2011718 L 5.890625,9.4765625 2.7070313,6.2929687 a 1,1 0 0 0 -1.4140626,0 1,1 0 0 0 0,1.4140625 l 4,3.9999998 A 1.0001,1.0001 0 0 0 6.8007812,11.599609 L 12.800781,3.5996094 A 1,1 0 0 0 12.599609,2.1992188 Z"; // assets/check.svg
+$adw-switch-radius: 14px; // widgets/_switch.scss
+$adw-switch-padding: 3px; // widgets/_switch.scss
+$adw-switch-slider-size: 20px; // widgets/_switch.scss
+$adw-switch-slider-shadow: 0 2px 4px rgb(0 0 6 / 20%); // widgets/_switch.scss

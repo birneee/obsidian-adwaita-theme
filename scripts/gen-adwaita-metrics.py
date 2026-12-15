@@ -3,8 +3,8 @@
 
 Usage: gen-adwaita-metrics.py <libadwaita-source-dir> <output-file>
 
-Radii, spacings and the state colors (hover, active, selected, button) that
-libadwaita defines, as Sass variables named $adw-<name>, so the theme uses no
+Radii, spacings, the state colors (hover, active, selected, button, trough)
+and the check mark that libadwaita defines, as Sass variables named $adw-<name>, so the theme uses no
 hand-copied numbers. Values that refer to other variables stay expressions
 and are evaluated by Sass; var(--x) becomes var(--adwaita-x), our naming of
 the generated colors.
@@ -33,11 +33,19 @@ VARIABLES = {
         "selected_color",
         "selected_hover_color",
         "selected_active_color",
+        "trough_color",
+        "trough_hover_color",
+        "trough_active_color",
+        "slider_color",
+        "slider_hover_color",
     ],
     "widgets/_buttons.scss": [
         "button_color",
         "button_hover_color",
         "button_active_color",
+    ],
+    "widgets/_checks.scss": [
+        "check_radius",
     ],
 }
 
@@ -60,6 +68,15 @@ RULES = [
     ("tab_min_height", "widgets/_tab-view.scss", r"min-height: (\d+px);\n\n    > tab"),
     # menu items
     ("menuitem_min_height", "widgets/_menus.scss", r"min-height: ([^;]+);\n[^\n]*\n    padding: 0 \$menu_padding;"),
+    # check boxes: icon size, padding around it, and the check mark
+    ("check_icon_size", "widgets/_checks.scss", r"^check,\nradio \{.*?-gtk-icon-size: ([^;]+);"),
+    ("check_padding", "widgets/_checks.scss", r"^check,\nradio \{.*?\n  padding: ([^;]+);"),
+    ("check_mark_path", "assets/check.svg", r'\sd="([^"]+)"'),
+    # switches: track radius and padding, slider size and shadow
+    ("switch_radius", "widgets/_switch.scss", r"^switch \{.*?border-radius: ([^;]+);"),
+    ("switch_padding", "widgets/_switch.scss", r"^switch \{.*?\n  padding: ([^;]+);"),
+    ("switch_slider_size", "widgets/_switch.scss", r"> slider \{\n    min-width: ([^;]+);"),
+    ("switch_slider_shadow", "widgets/_switch.scss", r"> slider \{.*?box-shadow: ([^;]+);"),
 ]
 
 
@@ -94,7 +111,8 @@ def main(src_dir: str, out_file: str) -> None:
         if not m:
             missing.append(f"{file}: {name}")
             continue
-        lines.append(f"{sass_name(name)}: {translate(m.group(1))}; // {file}")
+        value = f'"{m.group(1)}"' if name.endswith("_path") else translate(m.group(1))
+        lines.append(f"{sass_name(name)}: {value}; // {file}")
 
     if missing:
         sys.exit("not found in libadwaita (did the stylesheet change?):\n  " + "\n  ".join(missing))
