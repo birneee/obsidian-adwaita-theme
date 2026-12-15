@@ -9,6 +9,11 @@ settings:
         description: By default the Adwaita style is only applied on Linux, so a vault synced to Windows or macOS keeps the native look there.
         type: class-toggle
     -
+        id: adwaita-headerbar-classic
+        title: Classic header bar
+        description: Color the header bar instead of the sidebar, like the theme did before version 1.0.
+        type: class-toggle
+    -
         title: Window Buttons
         type: heading
         level: 2
@@ -249,6 +254,118 @@ body.adwaita-all-platforms {
   body.mod-linux .titlebar-button.mod-logo:hover,
   body.adwaita-all-platforms .titlebar-button.mod-logo:hover {
     background-color: inherit; }
+
+body.mod-linux:not(.adwaita-headerbar-classic),
+body.adwaita-all-platforms:not(.adwaita-headerbar-classic) {
+  --background-primary: var(--adwaita-view-bg-color);
+  --titlebar-background: var(--adwaita-view-bg-color);
+  --titlebar-background-focused: var(--adwaita-view-bg-color);
+  --sidebar-background: var(--adwaita-sidebar-backdrop-color);
+  --sidebar-border-color: var(--adwaita-sidebar-border-color); }
+  body.mod-linux:not(.adwaita-headerbar-classic).is-focused,
+  body.adwaita-all-platforms:not(.adwaita-headerbar-classic).is-focused {
+    --sidebar-background: var(--adwaita-sidebar-bg-color); }
+  body.mod-linux:not(.adwaita-headerbar-classic) .mod-root .workspace-tabs,
+  body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .mod-root .workspace-tabs {
+    --tab-container-background: var(--background-primary);
+    --tab-outline-color: var(--background-primary); }
+  body.mod-linux:not(.adwaita-headerbar-classic) .workspace .workspace-ribbon,
+  body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .workspace-ribbon {
+    border-color: var(--sidebar-background); }
+    body.mod-linux:not(.adwaita-headerbar-classic) .workspace .workspace-ribbon::before,
+    body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .workspace-ribbon::before {
+      background-color: inherit;
+      border-color: var(--sidebar-background); }
+  body.mod-linux:not(.adwaita-headerbar-classic) .workspace:not(.is-left-sidedock-open) .side-dock-ribbon,
+  body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace:not(.is-left-sidedock-open) .side-dock-ribbon {
+    --sidebar-background: var(--adwaita-view-bg-color); }
+  body.mod-linux:not(.adwaita-headerbar-classic) .workspace .side-dock-ribbon,
+  body.mod-linux:not(.adwaita-headerbar-classic) .workspace .mod-sidedock,
+  body.mod-linux:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .mod-top,
+  body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .side-dock-ribbon,
+  body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .mod-sidedock,
+  body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .mod-top {
+    --tab-container-background: var(--sidebar-background);
+    background-color: var(--sidebar-background) !important;
+    border-right: none; }
+    body.mod-linux:not(.adwaita-headerbar-classic) .workspace .side-dock-ribbon .workspace-tab-header-container,
+    body.mod-linux:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .workspace-tab-header-container,
+    body.mod-linux:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .mod-top .workspace-tab-header-container,
+    body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .side-dock-ribbon .workspace-tab-header-container,
+    body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .workspace-tab-header-container,
+    body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .mod-top .workspace-tab-header-container {
+      background-color: inherit;
+      border-bottom-color: var(--sidebar-background); }
+    body.mod-linux:not(.adwaita-headerbar-classic) .workspace .side-dock-ribbon .workspace-sidedock-vault-profile,
+    body.mod-linux:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .workspace-sidedock-vault-profile,
+    body.mod-linux:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .mod-top .workspace-sidedock-vault-profile,
+    body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .side-dock-ribbon .workspace-sidedock-vault-profile,
+    body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .workspace-sidedock-vault-profile,
+    body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .mod-top .workspace-sidedock-vault-profile {
+      background-color: inherit;
+      border-top-color: var(--sidebar-background); }
+    body.mod-linux:not(.adwaita-headerbar-classic) .workspace .side-dock-ribbon .workspace-leaf,
+    body.mod-linux:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .workspace-leaf,
+    body.mod-linux:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .mod-top .workspace-leaf,
+    body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .side-dock-ribbon .workspace-leaf,
+    body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .workspace-leaf,
+    body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .mod-sidedock .mod-top .workspace-leaf {
+      background-color: inherit; }
+  body.mod-linux:not(.adwaita-headerbar-classic) .workspace .mod-sidedock > hr.workspace-leaf-resize-handle,
+  body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .workspace .mod-sidedock > hr.workspace-leaf-resize-handle {
+    border-color: var(--sidebar-border-color); }
+  body.mod-linux:not(.adwaita-headerbar-classic) .titlebar-button-container,
+  body.adwaita-all-platforms:not(.adwaita-headerbar-classic) .titlebar-button-container {
+    background-color: inherit !important; }
+
+body.mod-linux,
+body.adwaita-all-platforms {
+  --header-height: 46px; }
+  body.mod-linux .mod-root .workspace-tab-header-container,
+  body.adwaita-all-platforms .mod-root .workspace-tab-header-container {
+    z-index: 2;
+    margin-left: 80px; }
+  body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-container,
+  body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-container {
+    margin-top: calc(-1 * var(--header-height)); }
+    body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-container .workspace-leaf-content,
+    body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-container .workspace-leaf-content {
+      margin-top: var(--header-height);
+      overflow: visible; }
+      body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-container .workspace-leaf-content .view-header-left,
+      body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-container .workspace-leaf-content .view-header-left {
+        app-region: drag;
+        margin-top: calc(-1 * var(--header-height));
+        margin-left: -21px;
+        padding: 0 21px;
+        height: var(--header-height); }
+        body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-container .workspace-leaf-content .view-header-left .view-header-nav-buttons,
+        body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-container .workspace-leaf-content .view-header-left .view-header-nav-buttons {
+          app-region: no-drag; }
+          body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-container .workspace-leaf-content .view-header-left .view-header-nav-buttons button:nth-child(1) svg,
+          body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-container .workspace-leaf-content .view-header-left .view-header-nav-buttons button:nth-child(1) svg {
+            display: none; }
+          body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-container .workspace-leaf-content .view-header-left .view-header-nav-buttons button:nth-child(1)::after,
+          body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-container .workspace-leaf-content .view-header-left .view-header-nav-buttons button:nth-child(1)::after {
+            content: '';
+            background-color: currentColor !important;
+            -webkit-mask-image: var(--adwaita-icon-go-previous-symbolic);
+            mask-image: var(--adwaita-icon-go-previous-symbolic);
+            width: 16px;
+            height: 16px;
+            margin: auto; }
+          body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-container .workspace-leaf-content .view-header-left .view-header-nav-buttons button:nth-child(2) svg,
+          body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-container .workspace-leaf-content .view-header-left .view-header-nav-buttons button:nth-child(2) svg {
+            display: none; }
+          body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-container .workspace-leaf-content .view-header-left .view-header-nav-buttons button:nth-child(2)::after,
+          body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-container .workspace-leaf-content .view-header-left .view-header-nav-buttons button:nth-child(2)::after {
+            content: '';
+            background-color: currentColor !important;
+            -webkit-mask-image: var(--adwaita-icon-go-next-symbolic);
+            mask-image: var(--adwaita-icon-go-next-symbolic);
+            width: 16px;
+            height: 16px;
+            margin: auto; }
 
 body.mod-linux,
 body.adwaita-all-platforms {

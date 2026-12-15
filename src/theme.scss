@@ -8,6 +8,11 @@ settings:
         description: By default the Adwaita style is only applied on Linux, so a vault synced to Windows or macOS keeps the native look there.
         type: class-toggle
     -
+        id: adwaita-headerbar-classic
+        title: Classic header bar
+        description: Color the header bar instead of the sidebar, like the theme did before version 1.0.
+        type: class-toggle
+    -
         title: Window Buttons
         type: heading
         level: 2
@@ -136,6 +141,118 @@ body {
 
     .titlebar-button.mod-logo:hover {
         background-color: inherit;
+    }
+}
+
+// Sidebar layout (default): like GNOME apps with a split view, the sidebar has
+// its own background and the header bar blends into the content.
+// "Classic header bar" keeps the colored header bar instead.
+@include adwaita {
+    &:not(.adwaita-headerbar-classic) {
+        --background-primary: var(--adwaita-view-bg-color);
+        --titlebar-background: var(--adwaita-view-bg-color);
+        --titlebar-background-focused: var(--adwaita-view-bg-color);
+        --sidebar-background: var(--adwaita-sidebar-backdrop-color);
+        --sidebar-border-color: var(--adwaita-sidebar-border-color);
+
+        &.is-focused {
+            --sidebar-background: var(--adwaita-sidebar-bg-color);
+        }
+
+        .mod-root .workspace-tabs {
+            --tab-container-background: var(--background-primary);
+            --tab-outline-color: var(--background-primary);
+        }
+
+        .workspace {
+            .workspace-ribbon {
+                border-color: var(--sidebar-background);
+
+                &::before {
+                    background-color: inherit;
+                    border-color: var(--sidebar-background);
+                }
+            }
+
+            // collapsed left sidebar: the ribbon blends into the content
+            &:not(.is-left-sidedock-open) .side-dock-ribbon {
+                --sidebar-background: var(--adwaita-view-bg-color);
+            }
+
+            .side-dock-ribbon,
+            .mod-sidedock,
+            .mod-sidedock .mod-top {
+                --tab-container-background: var(--sidebar-background);
+
+                background-color: var(--sidebar-background) !important;
+                border-right: none;
+
+                .workspace-tab-header-container {
+                    background-color: inherit;
+                    border-bottom-color: var(--sidebar-background);
+                }
+
+                // vault switcher at the bottom: part of the sidebar, no own block
+                .workspace-sidedock-vault-profile {
+                    background-color: inherit;
+                    border-top-color: var(--sidebar-background);
+                }
+
+                .workspace-leaf {
+                    background-color: inherit;
+                }
+            }
+
+            .mod-sidedock > hr.workspace-leaf-resize-handle {
+                border-color: var(--sidebar-border-color);
+            }
+        }
+
+        .titlebar-button-container {
+            background-color: inherit !important;
+        }
+    }
+}
+
+// Back/forward buttons: GNOME apps have navigation in the header bar, Obsidian
+// has it in each note's view header. Pull the view header's left part (nav
+// buttons) up into the tab bar row of the main area.
+@include adwaita {
+    --header-height: 46px;
+
+    // leave room on the left of the tab bar for the nav buttons below it
+    .mod-root .workspace-tab-header-container {
+        z-index: 2;
+        margin-left: 80px;
+    }
+
+    .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-container {
+        margin-top: calc(-1 * var(--header-height));
+
+        .workspace-leaf-content {
+            margin-top: var(--header-height);
+            overflow: visible;
+
+            .view-header-left {
+                app-region: drag;
+                margin-top: calc(-1 * var(--header-height));
+                margin-left: -21px;
+                padding: 0 21px;
+                height: var(--header-height);
+
+                .view-header-nav-buttons {
+                    app-region: no-drag;
+
+                    button:nth-child(1) {
+                        @include replace-svg(var(--adwaita-icon-go-previous-symbolic));
+                    }
+
+                    button:nth-child(2) {
+                        @include replace-svg(var(--adwaita-icon-go-next-symbolic));
+                    }
+                }
+            }
+        }
     }
 }
 
