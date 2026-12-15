@@ -24,6 +24,8 @@ $adw-icon-size: 16px; // _common.scss
 $adw-button-min-height: 24px; // widgets/_buttons.scss
 $adw-button-padding: 5px 10px; // widgets/_buttons.scss
 $adw-window-radius: $adw-button-radius + 6; // _common.scss
+$adw-window-shadow: 0 0 14px 5px rgb(0 0 0 / 15%), 0 0 5px 2px rgb(0 0 0 / 10%), 0 0 0 1px rgb(0 0 0 / 5%); // widgets/_window.scss
+$adw-window-backdrop-shadow: 0 0 14px 5px transparent, 0 0 10px 5px rgb(0 0 0 / 8%), 0 0 0 1px rgb(0 0 0 / 5%); // widgets/_window.scss
 $adw-headerbar-padding: 6px 7px 7px 7px; // widgets/_header-bar.scss
 $adw-headerbar-spacing: 6px; // widgets/_header-bar.scss
 $adw-headerbar-backdrop-opacity: 0.5; // widgets/_header-bar.scss

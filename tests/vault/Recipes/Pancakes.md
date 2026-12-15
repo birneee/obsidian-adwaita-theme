@@ -1,0 +1,4 @@
+- 250 g flour
+- 500 ml milk
+- 3 eggs
+- a pinch of salt

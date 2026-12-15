@@ -13,7 +13,7 @@ Every element of a note in one place, to check the theme at a glance.
 
 ## Text
 
-**Bold**, _italic_, ~~strikethrough~~, ==highlight==, `inline code`, a [[Welcome|link to a note]], an [[Unresolved note]], an [external link](https://gnome.org), a #tag and a footnote[^1].
+**Bold**, _italic_, ~~strikethrough~~, ==highlight==, `inline code`, a [[GNOME or KDE|link to a note]], an [[Unresolved note]], an [external link](https://gnome.org), a #tag and a footnote[^1].
 
 ### Heading 3
 
@@ -45,7 +45,7 @@ Every element of a note in one place, to check the theme at a glance.
 > over two lines.
 
 > [!note] Note
-> With a [[Second note|link]] and `code`.
+> With a [[Reading list|link]] and `code`.
 
 > [!tip] Tip
 
@@ -87,6 +87,6 @@ graph LR
 
 ## Embed
 
-![[Second note]]
+![[Reading list]]
 
 [^1]: The footnote.

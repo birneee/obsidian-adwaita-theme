@@ -2,11 +2,6 @@
 
 An [Obsidian](https://obsidian.md/) theme in the style of [GNOME](https://www.gnome.org/) [Adwaita](<https://en.wikipedia.org/wiki/Adwaita_(design_language)>): it makes Obsidian look like a native GNOME app, on [Fedora](https://fedoraproject.org/), [Ubuntu](https://ubuntu.com/) or any other GNOME desktop. Colors, sizes and icons come straight from the libadwaita sources.
 
-<p>
-  <img alt="Light" src="https://raw.githubusercontent.com/birneee/obsidian-adwaita-theme/media/screenshots/overview-light.png" width="49%">
-  <img alt="Dark" src="https://raw.githubusercontent.com/birneee/obsidian-adwaita-theme/media/screenshots/overview-dark.png" width="49%">
-</p>
-
 ## Features
 
 - **Layout like GNOME apps:** a colored sidebar, the header bar blends into the content, back and forward in the header bar

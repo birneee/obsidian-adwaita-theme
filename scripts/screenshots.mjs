@@ -6,7 +6,7 @@
 // Besides the scenario screenshots it writes, unless --screenshots-only:
 //   compare-*.png           Obsidian default (top) vs. Adwaita (bottom), zoomed
 //   ../theme-store-preview.png  512x288 thumbnail for the Obsidian theme store
-//   banner.png                   README banner with the theme name
+//   banner.png                   the same in full size, for the README
 //   ../videos/*.mp4         short clips of animations (needs ffmpeg)
 // With --selectors <file>, it also writes which theme selectors match the
 // default layout (used by obsidian-compat.sh).
@@ -59,7 +59,7 @@ const { values: args } = parseArgs({
     ffmpeg: { type: "string", default: "ffmpeg" },
     "screenshots-only": { type: "boolean", default: false },
     selectors: { type: "string" },
-    // GNOME's default wallpaper, light.jpg and dark.jpg (set by Nix)
+    // GNOME's default wallpaper as JPEG (set by Nix)
     wallpaper: { type: "string", default: process.env.WALLPAPER },
     desktop: { type: "boolean", default: false },
     demo: { type: "boolean", default: false },
@@ -244,9 +244,9 @@ const clips = [
     async run(page) {
       const tab = (n) =>
         page.locator(".mod-root .workspace-tab-header", { hasText: n }).first();
-      await tab("Second note").click();
+      await tab("Reading list").click();
       await page.waitForTimeout(800);
-      await tab("Welcome").click();
+      await tab("GNOME or KDE").click();
       await page.waitForTimeout(800);
       await page.click(
         ".mod-root .workspace-tab-header-new-tab .clickable-icon",
@@ -302,49 +302,123 @@ async function capture(page, cdp, clip, scale, viewport = { width, height }) {
   }
 }
 
-// The theme store thumbnail and the README banner: GNOME's default wallpaper,
-// light and dark split diagonally, the theme name in Adwaita Sans and
-// optionally windows (screenshots) on it. Drawn as an overlay in Obsidian.
-async function poster(page, cdp, { size, scale, windows = [], subtitle }) {
-  const url = (scheme) =>
-    args.wallpaper
-      ? `url(data:image/jpeg;base64,${readFileSync(join(args.wallpaper, `${scheme}.jpg`)).toString("base64")})`
-      : scheme === "light"
-        ? "var(--adwaita-blue-2)"
-        : "var(--adwaita-blue-5)";
+// The poster (1280x720) for the theme store thumbnail and the README banner:
+// GNOME's default (light) wallpaper, the theme name in Adwaita Sans next to
+// the accent colors like GNOME Settings' picker, a subtitle, and windows
+// (screenshots, later ones in front). Drawn as an overlay in Obsidian, then
+// captured once per scale.
+async function poster(page, cdp, windows, scales) {
+  const size = { width: 1280, height: 720 };
+  const subtitle = "Obsidian theme in the style of GNOME";
+  const wallpaper = args.wallpaper
+    ? `url(data:image/jpeg;base64,${readFileSync(args.wallpaper).toString("base64")})`
+    : "var(--adwaita-blue-2)";
+  const metrics = adwaitaMetrics([
+    "window-radius",
+    "window-shadow",
+    "window-backdrop-shadow",
+  ]);
   await page.evaluate(
-    ({ size, light, dark, windows, subtitle }) => {
+    ({ size, wallpaper, windows, subtitle, windowWidth, metrics }) => {
       const el = document.body.createDiv({ attr: { id: "poster" } });
       el.style.cssText = `position: fixed; inset: 0; z-index: 99999; width: ${size.width}px; height: ${size.height}px;
-        background: ${light} center / cover; font-family: "Adwaita Sans"; overflow: hidden`;
-      const half = el.createDiv();
-      half.style.cssText = `position: absolute; inset: 0; background: ${dark} center / cover;
-        clip-path: polygon(100% 0, 100% 100%, 0 100%)`;
-      const title = el.createDiv({ text: "Adwaita" });
-      title.style.cssText = `position: absolute; left: 6%; top: ${windows.length ? 7 : 18}%;
-        font-size: ${size.height * (windows.length ? 0.14 : 0.32)}px; font-weight: 800; color: white;
+        background: ${wallpaper} center / cover; font-family: "Adwaita Sans"; overflow: hidden`;
+      const title = el.createDiv();
+      title.style.cssText = `position: absolute; left: 6%; top: 7%;
+        font-size: ${size.height * 0.14}px; font-weight: 800; color: white;
         letter-spacing: -0.02em; text-shadow: 0 2px 12px rgb(0 0 0 / 30%)`;
-      if (subtitle) {
-        const sub = title.createDiv({ text: subtitle });
-        sub.style.cssText =
-          "font-size: 0.22em; font-weight: 600; letter-spacing: 0; opacity: 0.9";
+      const heading = title.createDiv({ text: "Adwaita" });
+      heading.style.cssText = "display: flex; align-items: center";
+      const accents = heading.createDiv();
+      accents.style.cssText = "display: flex; gap: 0.14em; margin-left: 0.4em";
+      for (const accent of [
+        "blue",
+        "teal",
+        "green",
+        "yellow",
+        "orange",
+        "red",
+        "pink",
+        "purple",
+        "slate",
+      ]) {
+        const color = `var(--adwaita-accent-${accent})`;
+        const dot = accents.createDiv();
+        dot.style.cssText = `width: 0.36em; height: 0.36em; border-radius: 50%; background: ${color};
+          box-shadow: 0 2px 8px rgb(0 0 0 / 20%)`;
+        // the selected one: a ring, the gap white to stand out on the wallpaper
+        if (accent === "blue")
+          Object.assign(dot.style, {
+            boxShadow: "0 0 0 0.04em white, 0 2px 8px rgb(0 0 0 / 20%)",
+            outline: `0.04em solid ${color}`,
+            outlineOffset: "0.04em",
+          });
       }
+      const sub = title.createDiv({ text: subtitle });
+      sub.style.cssText =
+        "font-size: 0.22em; font-weight: 600; letter-spacing: 0; opacity: 0.9";
+      // in their real size, then scaled: radius and shadow stay in proportion
       for (const w of windows) {
         const img = el.createEl("img", {
           attr: { src: `data:image/png;base64,${w.png}` },
         });
-        img.style.cssText = `position: absolute; left: ${w.x}%; top: ${w.y}%; width: ${w.width}%;
-          border-radius: 12px; box-shadow: 0 0 0 1px rgb(0 0 0 / 10%), 0 8px 32px rgb(0 0 0 / 35%)`;
+        const zoom = ((w.width / 100) * size.width) / windowWidth;
+        img.style.cssText = `position: absolute; left: ${w.x}%; top: ${w.y}%; width: ${windowWidth}px;
+          transform: scale(${zoom}); transform-origin: 0 0; border-radius: ${metrics["window-radius"]};
+          box-shadow: ${metrics[w.focused ? "window-shadow" : "window-backdrop-shadow"]}`;
       }
     },
-    { size, light: url("light"), dark: url("dark"), windows, subtitle },
+    { size, wallpaper, windows, subtitle, windowWidth: width, metrics },
   );
   await page.waitForTimeout(500);
   try {
-    return await capture(page, cdp, { x: 0, y: 0, ...size }, scale, size);
+    const shots = [];
+    for (const scale of scales)
+      shots.push(
+        await capture(page, cdp, { x: 0, y: 0, ...size }, scale, size),
+      );
+    return shots;
   } finally {
     await page.evaluate(() => document.getElementById("poster")?.remove());
   }
+}
+
+// libadwaita metrics (generated/_adwaita_metrics.scss) as CSS values, by name
+// without the $adw- prefix; evaluated by Sass, as they may be expressions
+function adwaitaMetrics(names) {
+  const r = spawnSync("sass", ["--stdin", "--load-path=generated"], {
+    input: `@use "adwaita_metrics" as *;\nmetrics {${names.map((n) => `${n}: #{$adw-${n}};`).join("\n")}}`,
+    encoding: "utf8",
+  });
+  if (r.status !== 0) throw new Error(`sass failed: ${r.stderr}`);
+  return Object.fromEntries(
+    [...r.stdout.matchAll(/^\s*([a-z-]+): (.+);$/gm)].map((m) => [m[1], m[2]]),
+  );
+}
+
+// Both color schemes as stacked windows, the dark one unfocused in the back,
+// the light one in front and cut at the bottom: the theme store thumbnail
+// (the poster at 0.4 = 512x288) and the README banner.
+async function posters(page) {
+  const cdp = await page.context().newCDPSession(page);
+  const windows = [];
+  for (const [scheme, x, y, focused] of [
+    ["dark", 8.5, 34.8, false],
+    ["light", 18.1, 42.6, true],
+  ]) {
+    await setScene(page, { scheme, focused });
+    const png = await capture(page, cdp, { x: 0, y: 0, width, height }, 1);
+    windows.push({ png: png.toString("base64"), x, y, width: 73.5, focused });
+  }
+  const shots = await poster(page, cdp, windows, [0.4, 1]);
+  for (const [i, file] of [
+    join(out, "../theme-store-preview.png"),
+    join(out, "banner.png"),
+  ].entries()) {
+    writeFileSync(file, shots[i]);
+    console.log("wrote", file);
+  }
+  await cdp.detach();
 }
 
 async function setScene(
@@ -355,11 +429,25 @@ async function setScene(
     vars = {},
     theme = "Adwaita",
     collapseLeft = false,
-    focusWelcome = true,
+    focusFirst = true,
+    focused = true,
   } = {},
 ) {
+  // a real desktop has a real window focus
+  const setFocus = !args.desktop && !args.demo;
   const slow = await page.evaluate(
-    ({ scheme, classes, vars, theme, collapseLeft, focusWelcome }) => {
+    ({
+      scheme,
+      classes,
+      vars,
+      theme,
+      collapseLeft,
+      focusFirst,
+      focused,
+      setFocus,
+    }) => {
+      // Obsidian follows the window focus, which is random without a window manager
+      if (setFocus) document.body.classList.toggle("is-focused", focused);
       const themeChanged = app.customCss.theme !== theme;
       if (themeChanged) app.customCss.setTheme(theme);
       app.changeTheme(scheme === "dark" ? "obsidian" : "moonstone");
@@ -374,13 +462,24 @@ async function setScene(
       const sidebarChanged = app.workspace.leftSplit.collapsed !== collapseLeft;
       if (collapseLeft) app.workspace.leftSplit.collapse();
       else app.workspace.leftSplit.expand();
-      const welcome = app.workspace.getLeafById("welcome");
-      if (welcome && focusWelcome)
-        app.workspace.setActiveLeaf(welcome, { focus: true });
+      const first = app.workspace.getLeafById("first");
+      if (first && focusFirst)
+        app.workspace.setActiveLeaf(first, { focus: true });
       return themeChanged || sidebarChanged;
     },
-    { scheme, classes, vars, theme, collapseLeft, focusWelcome },
+    {
+      scheme,
+      classes,
+      vars,
+      theme,
+      collapseLeft,
+      focusFirst,
+      focused,
+      setFocus,
+    },
   );
+  // no hover or tooltip left over from a previous scene
+  await page.mouse.move(width / 2, height - 1);
   // a theme loads and the sidebar lays out over several frames
   if (slow) await page.waitForTimeout(800);
   else await settle(page);
@@ -766,12 +865,12 @@ async function main() {
         // split views: open a second pane, screenshot, close it again
         if (s.layout) {
           await page.evaluate(async (layout) => {
-            const file = app.vault.getAbstractFileByPath("Second note.md");
+            const file = app.vault.getAbstractFileByPath("Reading list.md");
             await app.workspace.getLeaf("split", layout).openFile(file);
           }, s.layout);
         }
         // split views keep the focus on their new pane
-        await setScene(page, { scheme, ...s, focusWelcome: !s.layout });
+        await setScene(page, { scheme, ...s, focusFirst: !s.layout });
         const file = join(out, `${s.name}-${scheme}.png`);
         await page.screenshot({ path: file });
         console.log("wrote", file);
@@ -781,7 +880,7 @@ async function main() {
             app.workspace.iterateAllLeaves((l) => {
               if (
                 l.getRoot() === app.workspace.rootSplit &&
-                l.getViewState().state?.file === "Second note.md" &&
+                l.getViewState().state?.file === "Reading list.md" &&
                 l.id !== "second"
               )
                 leaves.push(l);
@@ -823,25 +922,17 @@ async function main() {
       };
       const closeButton = ".titlebar-button.mod-close";
       const inactiveTab = ".mod-root .workspace-tab-header:not(.is-active)";
+      const noReset = async () => async () => {};
       const states = [
-        ["focused", async () => async () => {}],
-        [
-          "unfocused",
-          async () => {
-            await page.evaluate(() =>
-              document.body.classList.remove("is-focused"),
-            );
-            return () =>
-              page.evaluate(() => document.body.classList.add("is-focused"));
-          },
-        ],
+        ["focused", noReset],
+        ["unfocused", noReset, false],
         ["hover-close", () => force(closeButton, ["hover"])],
         ["active-close", () => force(closeButton, ["hover", "active"])],
         ["hover-tab", () => force(inactiveTab, ["hover"])],
         ["active-tab", () => force(inactiveTab, ["hover", "active"])],
       ];
-      for (const [state, apply] of states) {
-        await setScene(page, { scheme });
+      for (const [state, apply, focused = true] of states) {
+        await setScene(page, { scheme, focused });
         const reset = await apply();
         await settle(page);
         const file = join(out, `header-${state}-${scheme}.png`);
@@ -854,7 +945,7 @@ async function main() {
       // context menu (Obsidian's own menu, not the native one)
       await setScene(page, { scheme });
       await page
-        .locator(".nav-file-title", { hasText: "Second note" })
+        .locator(".nav-file-title", { hasText: "Reading list" })
         .click({ button: "right" });
       await page.locator(".menu .menu-item").nth(1).hover();
       await settle(page);
@@ -895,37 +986,7 @@ async function main() {
         console.log("wrote", file);
       }
 
-      // theme store thumbnail (1280x720 at 0.4 = 512x288): both color schemes
-      // as overlapping windows; README banner: just the name
-      const windows = [];
-      for (const [scheme, x, y] of [
-        ["light", 6, 34],
-        ["dark", 38, 46],
-      ]) {
-        await setScene(page, { scheme });
-        const png = await capture(page, cdp, { x: 0, y: 0, width, height }, 1);
-        windows.push({ png: png.toString("base64"), x, y, width: 56 });
-      }
-      const store = join(out, "../theme-store-preview.png");
-      writeFileSync(
-        store,
-        await poster(page, cdp, {
-          size: { width: 1280, height: 720 },
-          scale: 0.4,
-          windows,
-        }),
-      );
-      console.log("wrote", store);
-      const banner = join(out, "banner.png");
-      writeFileSync(
-        banner,
-        await poster(page, cdp, {
-          size: { width: 1280, height: 320 },
-          scale: 1,
-          subtitle: "Obsidian theme in the style of GNOME",
-        }),
-      );
-      console.log("wrote", banner);
+      await posters(page);
 
       // animation clips
       if (spawnSync(args.ffmpeg, ["-version"]).status === 0) {

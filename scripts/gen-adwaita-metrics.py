@@ -57,6 +57,9 @@ RULES = [
     ("button_padding", "widgets/_buttons.scss", r"%button_basic, & \{.*?padding: ([^;]+);"),
     # window corner radius (CSS variable on :root)
     ("window_radius", "_common.scss", r"--window-radius: #\{(.+?)\};"),
+    # window shadows, focused and unfocused (used for the store preview)
+    ("window_shadow", "widgets/_window.scss", r"&\.csd \{\n    box-shadow: ([^;]+);"),
+    ("window_backdrop_shadow", "widgets/_window.scss", r"&\.csd \{.*?&:backdrop \{.*?box-shadow: ([^;]+);"),
     # header bar: the padding of its content box
     ("headerbar_padding", "widgets/_header-bar.scss", r"> windowhandle > box \{\n    padding: ([^;]+);"),
     ("headerbar_spacing", "widgets/_header-bar.scss", r"> box\.start,\n    > box\.end \{\n      border-spacing: ([^;]+);"),

@@ -33,6 +33,11 @@ jobs:
       # theme.css, generated/, docs/options.md, lint
       - run: nix flake check -L
       - run: nix develop -c make check-preview
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: check-preview
+          path: build/check-preview/
       - run: make release-notes VERSION="$VERSION" > release-notes.md
       - run: nix build .#theme
       - name: Tag and publish

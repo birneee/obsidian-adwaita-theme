@@ -111,15 +111,14 @@
         OBSIDIAN_TRANSPARENT = pkgs.lib.getExe (
           pkgs.callPackage ./nix/transparent-obsidian.nix { obsidian = obsidianFor system; }
         );
-        # GNOME's default wallpaper (light and dark) for the store thumbnail
-        # and the README banner, as JPEG (Chromium can't read JPEG XL)
-        WALLPAPER = "${pkgs.runCommand "gnome-wallpaper" { nativeBuildInputs = [ pkgs.imagemagick ]; } ''
-          mkdir $out
-          for scheme in l:light d:dark; do
-            magick ${pkgs.gnome-backgrounds}/share/backgrounds/gnome/adwaita-''${scheme%%:*}.jxl \
-              -resize 1920x1080^ -quality 90 $out/''${scheme#*:}.jpg
-          done
-        ''}";
+        # GNOME's default wallpaper for the store thumbnail and the README
+        # banner, as JPEG (Chromium can't read JPEG XL)
+        WALLPAPER = "${pkgs.runCommand "gnome-wallpaper.jpg" { nativeBuildInputs = [ pkgs.imagemagick ]; }
+          ''
+            magick ${pkgs.gnome-backgrounds}/share/backgrounds/gnome/adwaita-l.jxl \
+              -resize 1920x1080^ -quality 90 $out
+          ''
+        }";
         # software rendering for GNOME Shell, no GPU needed
         __EGL_VENDOR_LIBRARY_DIRS = "${pkgs.mesa}/share/glvnd/egl_vendor.d";
         LIBGL_DRIVERS_PATH = "${pkgs.mesa}/lib/dri";

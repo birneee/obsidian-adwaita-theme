@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // Compare two folders of screenshots and write a report with before / after / diff.
 //
-// Usage: node scripts/visual-diff.mjs <before-dir> <after-dir> <report-dir>
+// Usage: node scripts/visual-diff.mjs <before-dir> <after-dir> <report-dir> [--check]
 //
-// Every changed pixel counts. Never fails on visual changes (exit code 0): it
-// is a review aid, not a gate.
+// Every changed pixel counts, except anti-aliasing and tiny color differences
+// (pixelmatch), which vary between machines. A review aid: only with --check
+// it fails (exit code 1) on visual changes.
 // Writes <report-dir>/index.html, <report-dir>/summary.md and diff images.
 
 import { createRequire } from "node:module";
@@ -23,9 +24,11 @@ const require = createRequire(import.meta.url);
 const pixelmatch = require("pixelmatch").default;
 const { PNG } = require("pngjs");
 
-const [beforeDir, afterDir, reportDir] = process.argv.slice(2);
-if (!reportDir) {
-  console.error("usage: visual-diff.mjs <before-dir> <after-dir> <report-dir>");
+const [beforeDir, afterDir, reportDir, check] = process.argv.slice(2);
+if (!reportDir || (check && check !== "--check")) {
+  console.error(
+    "usage: visual-diff.mjs <before-dir> <after-dir> <report-dir> [--check]",
+  );
   process.exit(2);
 }
 
@@ -135,3 +138,4 @@ writeFileSync(join(reportDir, "index.html"), html);
 
 console.log(md);
 console.log(`report: ${join(reportDir, "index.html")}`);
+if (check && changed.length) process.exit(1);

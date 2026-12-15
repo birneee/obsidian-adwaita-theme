@@ -95,15 +95,19 @@ check:
 
 # --- screenshots and tests in a real Obsidian --------------------------------
 
-generated/screenshots/.done: theme.css manifest.json scripts/screenshots.mjs $(VAULT)
+generated/screenshots/.done: theme.css manifest.json scripts/screenshots.mjs generated/_adwaita_metrics.scss $(VAULT)
 	$(XVFB) node scripts/screenshots.mjs --obsidian $(OBSIDIAN)
 	touch $@
 
 screenshots: generated/screenshots/.done
 
-# the committed theme store preview must match the screenshots (Release workflow)
+# the committed theme store preview must look like the new one (Release
+# workflow); report in build/check-preview/report
 check-preview: screenshots
-	@git diff --quiet -- generated/theme-store-preview.png \
+	@rm -rf build/check-preview && mkdir -p build/check-preview/committed build/check-preview/new
+	@git show HEAD:generated/theme-store-preview.png > build/check-preview/committed/theme-store-preview.png
+	@cp generated/theme-store-preview.png build/check-preview/new/
+	@node scripts/visual-diff.mjs build/check-preview/committed build/check-preview/new build/check-preview/report --check \
 	  || { echo "generated/theme-store-preview.png is out of date, commit the new one" >&2; exit 1; }
 
 # the release notes of VERSION: its section in CHANGELOG.md
@@ -147,4 +151,4 @@ watch:
 clean:
 	rm -rf build generated/screenshots generated/videos
 
-.PHONY: all generate lint fmt check screenshots gnome-screenshots demo demo-nested visual-diff obsidian-compat nixos-test install watch clean
+.PHONY: all generate lint fmt check screenshots check-preview release-notes gnome-screenshots demo demo-nested visual-diff obsidian-compat nixos-test install watch clean

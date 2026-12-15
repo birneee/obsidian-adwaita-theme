@@ -9,11 +9,11 @@
         "type": "tabs",
         "children": [
           {
-            "id": "welcome",
+            "id": "first",
             "type": "leaf",
             "state": {
               "type": "markdown",
-              "state": { "file": "Welcome.md", "mode": "source" }
+              "state": { "file": "GNOME or KDE.md", "mode": "source" }
             }
           },
           {
@@ -21,7 +21,7 @@
             "type": "leaf",
             "state": {
               "type": "markdown",
-              "state": { "file": "Second note.md", "mode": "source" }
+              "state": { "file": "Reading list.md", "mode": "source" }
             }
           }
         ]
@@ -52,6 +52,6 @@
       }
     ]
   },
-  "active": "welcome",
+  "active": "first",
   "lastOpenFiles": []
 }
