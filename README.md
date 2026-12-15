@@ -91,7 +91,12 @@ Without Nix: install [just](https://github.com/casey/just) and [sassc](https://g
 Requires the [Obsidian Style Settings Plugin](https://github.com/mgmeyers/obsidian-style-settings).
 Adjust under `Settings > Community Plugins > Style Settings > Adwaita`.
 
-![](src/preview/style-settings.png)
+- **Apply on all platforms:** by default the Adwaita style is only applied on Linux, so a vault synced to Windows or macOS keeps the native look there.
+- **Hide minimize / maximize / close button:** match your GNOME window button layout.
+- **Tabs: Short**
+
+Fonts follow your desktop settings (Adwaita Sans and Adwaita Mono on GNOME 48+, Cantarell before).
+To make the window buttons bigger or smaller, zoom the whole window (`Ctrl +` / `Ctrl -`).
 
 ## Contribution
 

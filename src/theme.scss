@@ -1,43 +1,17 @@
 /* @settings
-
 name: Adwaita
 id: com-github-birneee-obsidian-adwaita
 settings:
     -
+        id: adwaita-all-platforms
+        title: Apply on all platforms
+        description: By default the Adwaita style is only applied on Linux, so a vault synced to Windows or macOS keeps the native look there.
+        type: class-toggle
+    -
         title: Window Buttons
-        description: Style of minimize, maximize and close window buttons
         type: heading
         level: 2
         collapsed: false
-    -
-        id: adwaita-mod
-        title: Enable
-        description: Whether to use the Adwaita style window buttons
-        type: class-select
-        default: adwaita-mod-linux-only
-        allowEmpty: false
-        options:
-            -
-                label: Always
-                value: adwaita-mod-always
-            -
-                label: Linux Only
-                value: adwaita-mod-linux-only
-            -
-                label: Never
-                value: adwaita-mod-never
-    -
-        id: adwaita-mod-scale
-        title: Scale
-        description:
-        type: variable-number
-        default: 1
-    -
-        id: adwaita-mod-right-margin
-        title: Right Margin
-        type: variable-number
-        default: 8
-        format: px
     -
         id: adwaita-window-button-minimize-hide
         title: Hide minimize button
@@ -50,108 +24,44 @@ settings:
         id: adwaita-window-button-close-hide
         title: Hide close button
         type: class-toggle
-
     -
         title: Tabs
         type: heading
         level: 2
         collapsed: false
     -
-        id: adwaita-tabs
-        title: Enable
-        description: Whether to use the Adwaita style tabs
-        type: class-select
-        default: adwaita-tabs-linux-only
-        allowEmpty: false
-        options:
-            -
-                label: Always
-                value: adwaita-tabs-always
-            -
-                label: Linux Only
-                value: adwaita-tabs-linux-only
-            -
-                label: Never
-                value: adwaita-tabs-never
-    -
         id: adwaita-tabs-short
         title: Short
         type: class-toggle
-
-    -
-        title: Colors
-        type: heading
-        level: 2
-        collapsed: false
-    -
-        id: adwaita-colors
-        title: Enable
-        description: Whether to use the Adwaita colors
-        type: class-select
-        default: adwaita-colors-linux-only
-        allowEmpty: false
-        options:
-            -
-                label: Always
-                value: adwaita-colors-always
-            -
-                label: Linux Only
-                value: adwaita-colors-linux-only
-            -
-                label: Never
-                value: adwaita-colors-never
-
-    -
-        title: Font
-        type: heading
-        level: 2
-        collapsed: false
-    -
-        id: adwaita-font
-        title: Enable
-        description: Whether to use the Cantarell font (must be installed on system)
-        type: class-select
-        default: adwaita-font-linux-only
-        allowEmpty: false
-        options:
-            -
-                label: Always
-                value: adwaita-font-always
-            -
-                label: Linux Only
-                value: adwaita-font-linux-only
-            -
-                label: Never
-                value: adwaita-font-never
-
-    -
-        title: Icons
-        type: heading
-        level: 2
-        collapsed: false
-    -
-        id: adwaita-icon
-        title: Enable
-        description: Whether to use the Adwaita icons
-        type: class-select
-        default: adwaita-icons-linux-only
-        allowEmpty: false
-        options:
-            -
-                label: Always
-                value: adwaita-icons-always
-            -
-                label: Linux Only
-                value: adwaita-icons-linux-only
-            -
-                label: Never
-                value: adwaita-icons-never
 */
 
-:root {
-    --adwaita-mod-scale: 1;
-    --adwaita-mod-right-margin: 8px;
+// Everything Adwaita-specific is scoped to Linux, or to all platforms when
+// "Apply on all platforms" is enabled in Style Settings.
+@mixin adwaita {
+    body.mod-linux,
+    body.adwaita-all-platforms {
+        @content;
+    }
+}
 
+// Hide the Obsidian SVG icon and draw an Adwaita icon instead.
+@mixin replace-svg($icon-url) {
+    svg {
+        display: none;
+    }
+
+    &::after {
+        content: '';
+        background-color: currentColor !important;
+        -webkit-mask-image: $icon-url;
+        mask-image: $icon-url;
+        width: 16px;
+        height: 16px;
+        margin: auto;
+    }
+}
+
+:root {
     /* TODO window radius */
 }
 
@@ -171,9 +81,7 @@ body {
 }
 
 // Adwaita colors
-body:not(.adwaita-colors-always, .adwaita-colors-linux-only, .adwaita-colors-never).mod-linux, // default if obsidian-style-settings plugin is not used
-body.adwaita-colors-always,
-body.adwaita-colors-linux-only.mod-linux {
+@include adwaita {
     --titlebar-background: var(--adwaita-headerbar-backdrop-color);
     --titlebar-background-focused: var(--adwaita-headerbar-bg-color);
     --titlebar-text-color-focused: var(--adwaita-headerbar-fg-color);
@@ -232,10 +140,8 @@ body.adwaita-colors-linux-only.mod-linux {
 }
 
 // Adwaita window mod buttons
-body:not(.adwaita-mod-always, .adwaita-mod-linux-only, .adwaita-mod-never).mod-linux, // default if obsidian-style-settings plugin is not used
-body.adwaita-mod-always,
-body.adwaita-mod-linux-only.mod-linux {
-    --frame-right-space: calc(var(--adwaita-mod-scale) * 120px);
+@include adwaita {
+    --frame-right-space: 120px;
     --adwaita-mod-foreground-focus: var(--adwaita-headerbar-fg-color);
 
     &.theme-dark {
@@ -269,23 +175,21 @@ body.adwaita-mod-linux-only.mod-linux {
     &.adwaita-window-button-minimize-hide:not(.adwaita-window-button-maximize-hide.adwaita-window-button-close-hide),
     &.adwaita-window-button-maximize-hide:not(.adwaita-window-button-close-hide.adwaita-window-button-minimize-hide),
     &.adwaita-window-button-close-hide:not(.adwaita-window-button-minimize-hide.adwaita-window-button-maximize-hide) {
-        --frame-right-space: calc(var(--adwaita-mod-scale) * (120px - 38px));
+        --frame-right-space: calc(120px - 38px);
     }
 
     &.adwaita-window-button-minimize-hide.adwaita-window-button-maximize-hide:not(.adwaita-window-button-close-hide),
     &.adwaita-window-button-maximize-hide.adwaita-window-button-close-hide:not(.adwaita-window-button-minimize-hide),
     &.adwaita-window-button-close-hide.adwaita-window-button-minimize-hide:not(.adwaita-window-button-maximize-hide) {
-        --frame-right-space: calc(var(--adwaita-mod-scale) * (120px - 38px - 38px));
+        --frame-right-space: calc(120px - 38px - 38px);
     }
 
     &.adwaita-window-button-minimize-hide.adwaita-window-button-maximize-hide.adwaita-window-button-close-hide {
-        --frame-right-space: calc(var(--adwaita-mod-scale) * (120px - 38px - 38px - 38px));
+        --frame-right-space: calc(120px - 38px - 38px - 38px);
     }
 
     .titlebar-button-container.mod-right {
-        transform: scale(var(--adwaita-mod-scale));
-        margin-right: var(--adwaita-mod-right-margin);
-        transform-origin: right;
+        margin-right: 8px;
 
         .titlebar-button {
             height: 24px;
@@ -361,8 +265,6 @@ body.adwaita-mod-linux-only.mod-linux {
         border-radius: 12px;
         color: var(--adwaita-mod-foreground);
         background: var(--adwaita-mod-background);
-        transform: scale(var(--adwaita-mod-scale));
-        transform-origin: right;
 
         &::before {
             content: '';
@@ -381,9 +283,7 @@ body.adwaita-mod-linux-only.mod-linux {
 }
 
 // Adwaita tabs
-body:not(.adwaita-tabs-always, .adwaita-tabs-linux-only, .adwaita-tabs-never).mod-linux, // default if obsidian-style-settings plugin is not used
-body.adwaita-tabs-always,
-body.adwaita-tabs-linux-only.mod-linux {
+@include adwaita {
     --tab-radius-active: 6px;
 
     &:not(.adwaita-tabs-short) {
@@ -468,12 +368,11 @@ body.adwaita-tabs-linux-only.mod-linux {
     }
 }
 
-// Adwaita font
-body:not(.adwaita-font-always, .adwaita-font-linux-only, .adwaita-font-never).mod-linux, // default if obsidian-style-settings plugin is not used
-body.adwaita-font-always,
-body.adwaita-font-linux-only.mod-linux {
+// Adwaita font: follow the desktop font settings (Adwaita Sans / Adwaita Mono on GNOME 48+, Cantarell before)
+@include adwaita {
     --titlebar-height: 45px;
-    --font-interface-theme: Cantarell;
+    --font-interface-theme: system-ui;
+    --font-monospace-theme: monospace;
     --font-ui-small: 15px;
     --h1-weight: 900;
 
@@ -484,9 +383,7 @@ body.adwaita-font-linux-only.mod-linux {
 }
 
 // Adwaita icons
-body:not(.adwaita-icons-always, .adwaita-icons-linux-only, .adwaita-icons-never).mod-linux, // default if obsidian-style-settings plugin is not used
-body.adwaita-icons-always,
-body.adwaita-icons-linux-only.mod-linux {
+@include adwaita {
     --titlebar-height: 45px;
     --header-height: 46px;
 
@@ -498,22 +395,6 @@ body.adwaita-icons-linux-only.mod-linux {
         .app-container {
             margin-top: -9px;
             height: calc(100% + 9px);
-        }
-    }
-
-    @mixin replace-svg($icon-url) {
-        svg {
-            display: none;
-        }
-
-        &::after {
-            content: '';
-            background-color: currentColor !important;
-            -webkit-mask-image: $icon-url;
-            mask-image: $icon-url;
-            width: 16px;
-            height: 16px;
-            margin: auto;
         }
     }
 
