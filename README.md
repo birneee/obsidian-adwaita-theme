@@ -4,7 +4,7 @@ An [Obsidian](https://obsidian.md/) theme in the style of [GNOME](https://www.gn
 
 ## Features
 
-- **Layout like GNOME apps:** a colored sidebar, the header bar blends into the content, back and forward in the header bar
+- **Layout like GNOME apps:** a colored sidebar, the header bar blends into the content and shows the note's title and folder, the tab bar below it and hidden with a single tab
 - **Like libadwaita:** window buttons, tabs, menus, check boxes, switches, scrollbars and tooltips
 - **Adwaita icons**, and the fonts of your desktop
 - **Light and dark**, following Obsidian's color scheme setting

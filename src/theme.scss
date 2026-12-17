@@ -7,6 +7,11 @@ settings:
         title: Apply on all platforms
         description: By default the Adwaita style is only applied on Linux, so a vault synced to Windows or macOS keeps the native look there.
         type: class-toggle
+    -
+        id: adwaita-show-single-tab
+        title: Show a single tab
+        description: Like libadwaita, the tab bar is hidden with a single tab.
+        type: class-toggle
 */
 
 @use 'sass:color';
@@ -20,25 +25,22 @@ settings:
 @use '../generated/adwaita_colors' as *;
 @use '../generated/adwaita_metrics' as *;
 
+// libadwaita's header bar padding at the start and end
+$header-padding: list.nth($adw-headerbar-padding, 2);
+
 // Window buttons, derived from libadwaita's windowcontrols: an icon in a
 // circle with padding, buttons spaced by their padding and border-spacing,
 // the last one header bar padding + button padding from the window edge.
 $window-button-size: $adw-icon-size + 2 * $adw-windowcontrols-image-padding;
 $window-button-gap: 2 * $adw-windowcontrols-button-padding + $adw-windowcontrols-spacing;
-$window-buttons-inset: list.nth($adw-headerbar-padding, 2) + $adw-windowcontrols-button-padding;
+$window-buttons-inset: $header-padding + $adw-windowcontrols-button-padding;
 
 // header bar buttons: libadwaita's button
 $button-size: $adw-button-min-height + 2 * list.nth($adw-button-padding, 1);
+$button-pair: 2 * $button-size + $adw-headerbar-spacing;
 
-// empty header space to drag the window: before and after back/forward, and
-// after the tabs
-$drag-space: 30px;
-
-// back + forward with drag space on both sides; the tab bar starts after it,
-// minus Obsidian's padding before the first tab
-$nav-area: 2 * $drag-space + 2 * $button-size;
-$tab-margin-start: 2px;
-$tab-bar-padding: 'var(--size-4-2) + var(--size-2-3) + #{$tab-margin-start}';
+// the main area's tab pane, whose tab header container is the header bar
+$header-pane: '.mod-root .workspace-tabs:not(.mod-stacked)';
 
 // a libadwaita state color (a currentColor mix) based on another color
 @function state-color-on($state-color, $color) {
@@ -107,7 +109,7 @@ body {
     // header bar content (tab bars, sidebar toggles, back/forward, window
     // buttons): full color; unfocused windows dim all of it, like libadwaita's
     // header bar and tab bar
-    $header-content: '.workspace-tabs.mod-top .workspace-tab-header-container, .sidebar-toggle-button, .view-header-nav-buttons, .titlebar-button-container';
+    $header-content: '.workspace-tabs.mod-top .workspace-tab-header-container, .sidebar-toggle-button, .mod-root .view-header, .titlebar-button-container';
 
     #{$header-content} {
         @each $property in $header-colors {
@@ -394,44 +396,119 @@ $scrollbar-size: $adw-scrollbar-indicator-width + 2 * $adw-scrollbar-indicator-m
     }
 }
 
-// Back/forward buttons: GNOME apps have navigation in the header bar, Obsidian
-// has it in each note's view header. Pull the view header's left part (nav
-// buttons) up into the tab bar row of the main area.
+// Header bar and tab bar like GNOME apps with tabs (Text Editor, gedit,
+// Nautilus, Ghostty): the header bar has back/forward, new tab and the tab
+// list, the note's title with its folder below, and the view actions; the tabs
+// are a row below it, hidden with a single tab (AdwTabBar's autohide).
+// Obsidian has the tabs on top and the view header below: the tabs move down
+// a row, the leaf (Obsidian clips it, contain: strict) reaches up into the top
+// row. The top row stays Obsidian's tab header container, so it drags the
+// window wherever the view header has no buttons.
+
 @include adwaita {
-    // leave room on the left of the tab bar for the nav buttons below it
-    .mod-root .workspace-tab-header-container {
-        z-index: 2;
-        margin-left: calc(#{$nav-area} - (#{$tab-bar-padding}));
-    }
+    #{$header-pane} {
+        --adwaita-tab-bar-height: var(--header-height);
 
-    // the drag space gives way first when the window is narrow
-    .mod-root .mod-top .workspace-tab-header-container-inner::after {
-        content: '';
-        flex: 0 1 $drag-space;
-    }
+        // above the leaf, which reaches up behind it: the view header shows
+        // through and gets the clicks, except on the buttons and tabs; new
+        // tab and tab list are placed from the pane's edge
+        .workspace-tab-header-container {
+            z-index: 2;
+            padding-left: 0;
+            background-color: transparent;
+            pointer-events: none;
 
-    // Obsidian clips each leaf (contain: strict): the leaf reaches up into the
-    // tab bar row, its content moves back down, only the nav buttons stay up
-    .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-container {
-        margin-top: calc(-1 * var(--header-height));
-
-        .workspace-leaf-content {
-            margin-top: var(--header-height);
-            overflow: visible;
-
-            .view-header-left {
-                app-region: drag;
-                margin-top: calc(-1 * var(--header-height));
-
-                // from the content's edge (without Obsidian's view header padding)
-                margin-left: calc(-1 * var(--size-4-3));
-                padding: 0 $drag-space;
-                height: var(--header-height);
-
-                .view-header-nav-buttons {
-                    app-region: no-drag;
-                }
+            > :not(.workspace-tab-header-spacer) {
+                pointer-events: auto;
             }
+        }
+
+        .workspace-tab-header-container-inner {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            height: var(--adwaita-tab-bar-height);
+            margin: 0;
+            padding: 0 var(--size-4-2);
+            background-color: var(--tab-container-background);
+        }
+
+        // new tab and tab list after back/forward; the spacer pushes the
+        // right sidebar toggle to the end
+        .workspace-tab-header-new-tab {
+            margin-left: calc(var(--adwaita-header-start) + #{$header-padding + $button-pair});
+        }
+
+        .workspace-tab-header-spacer {
+            flex-grow: 1;
+            order: 1;
+        }
+
+        .workspace-tab-container {
+            margin-top: calc(-1 * var(--header-height));
+        }
+
+        .view-header {
+            height: var(--header-height);
+            flex-shrink: 0;
+            padding: 0 $header-padding 0 0;
+        }
+
+        .view-header-left {
+            padding: 0 0 0 calc(var(--adwaita-header-start) + #{$header-padding});
+
+            // room for new tab and tab list
+            margin-right: $button-pair + 2 * $adw-headerbar-spacing;
+        }
+
+        // the right sidebar toggle (Obsidian pads it and the row), in the top
+        // right pane also the window buttons
+        &:has(> .workspace-tab-header-container > .sidebar-toggle-button.mod-right) .view-header {
+            padding-right: calc(var(--adwaita-window-buttons-end, 0px) + 2 * var(--size-4-2) + #{$button-size + $adw-headerbar-spacing});
+        }
+
+        &.mod-top-right-space {
+            --adwaita-window-buttons-end: var(--frame-right-space);
+        }
+
+        .view-content {
+            margin-top: var(--adwaita-tab-bar-height);
+        }
+
+        // window title: bold, the folder below it dimmed and smaller
+        .view-header-title-container {
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 0;
+
+            .view-header-title {
+                font-weight: bold;
+            }
+
+            .view-header-title-parent {
+                order: 1;
+                padding: 0;
+                line-height: normal;
+                font-size: smaller;
+                opacity: $adw-dim-opacity;
+            }
+
+            .view-header-breadcrumb-separator:last-child {
+                display: none;
+            }
+        }
+    }
+
+    --adwaita-header-start: 0px;
+
+    // a pane without tab bar is closed with "Close all" in its tab list
+    &:not(.adwaita-show-single-tab) #{$header-pane}:has(> .workspace-tab-header-container > .workspace-tab-header-container-inner > .workspace-tab-header:only-child) {
+        --adwaita-tab-bar-height: 0px;
+
+        .workspace-tab-header-container-inner {
+            display: none;
         }
     }
 }
@@ -512,16 +589,10 @@ $scrollbar-size: $adw-scrollbar-indicator-width + 2 * $adw-scrollbar-indicator-m
         }
 
         // sidebar open: Obsidian moves the top-left tab bar after them itself
-        // (--frame-left-space); sidebar collapsed: the main tab bar and nav
-        // buttons start after them
+        // (--frame-left-space); sidebar collapsed: the main header bar starts
+        // after them
         .workspace:not(.is-left-sidedock-open) .mod-root {
-            .workspace-tab-header-container {
-                margin-left: calc(#{$nav-area} - (#{$tab-bar-padding}) + var(--adwaita-window-buttons-space));
-            }
-
-            .workspace-tabs:not(.mod-stacked) .view-header-left {
-                padding-left: calc(#{$drag-space} + var(--adwaita-window-buttons-space));
-            }
+            --adwaita-header-start: var(--adwaita-window-buttons-space);
         }
     }
 
@@ -601,21 +672,19 @@ $scrollbar-size: $adw-scrollbar-indicator-width + 2 * $adw-scrollbar-indicator-m
         }
 
         .workspace-tab-header-new-tab {
-            order: 1;
-            margin-right: var(--size-4-1);
+            margin-right: $adw-headerbar-spacing;
         }
     }
 
-    .workspace-tab-header-tab-list,
     .sidebar-toggle-button.mod-right {
         order: 2;
     }
 
     // AdwTabBar's tab height, centered in the header (its tab box padding)
-    .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header {
+    #{$header-pane} .workspace-tab-header {
         height: $adw-tab-min-height;
         padding: 0;
-        margin: auto 3px auto $tab-margin-start;
+        margin: auto 3px auto 2px;
 
         &.is-active {
             color: var(--tab-text-color-focused);
@@ -712,6 +781,7 @@ $scrollbar-size: $adw-scrollbar-indicator-width + 2 * $adw-scrollbar-indicator-m
     .mod-right-split .workspace-tabs .workspace-tab-header,
     .sidebar-toggle-button .clickable-icon,
     .view-header-nav-buttons .clickable-icon,
+    .mod-root .view-actions .clickable-icon,
     .workspace-tabs .workspace-tab-header-container .clickable-icon {
         height: $button-size;
         min-width: $button-size;
@@ -748,6 +818,8 @@ $scrollbar-size: $adw-scrollbar-indicator-width + 2 * $adw-scrollbar-indicator-m
         lucide-sort-asc: view-sort-ascending,
         lucide-arrow-left: go-previous,
         lucide-arrow-right: go-next,
+        lucide-book-open: view-reveal,
+        lucide-edit-3: document-edit,
     );
 
     // not mapped: lucide-settings (Adwaita has no current gear icon,

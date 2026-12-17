@@ -8,8 +8,14 @@ settings:
         title: Apply on all platforms
         description: By default the Adwaita style is only applied on Linux, so a vault synced to Windows or macOS keeps the native look there.
         type: class-toggle
+    -
+        id: adwaita-show-single-tab
+        title: Show a single tab
+        description: Like libadwaita, the tab bar is hidden with a single tab.
+        type: class-toggle
 */
 :root {
+  --adwaita-icon-document-edit-symbolic: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNnB4IiBoZWlnaHQ9IjE2cHgiIHZpZXdCb3g9IjAgMCAxNiAxNiI+PHBhdGggZmlsbD0iIzJlMzQzNiIgZD0iTTEyLjI3NzM0NC44MzIwMzFjLS41NzgxMjUuMDA3ODEzLTEuMTY3OTY5LjIzMDQ2OS0xLjY5MTQwNi43NTM5MDdsLTkgOUMxLjIxMDkzOCAxMC45NjA5MzggMSAxMS40Njg3NSAxIDEydjNoM2MuNTMxMjUgMCAxLjAzOTA2Mi0uMjEwOTM4IDEuNDE0MDYyLS41ODU5MzhsOS05QzE2LjIwMzEyNSAzLjYyNSAxNC40OTYwOTQgMS4wMjM0MzggMTIuNTIzNDM4Ljg0Mzc1Yy0uMDgyMDMyLS4wMTE3MTktLjE2NDA2My0uMDExNzE5LS4yNDYwOTQtLjAxMTcxOU0xMC41IDQuNDM3NSAxMS41NjI1IDUuNSA0LjUgMTIuNTYyNSAzLjQzNzUgMTEuNXptMCAwIi8+PC9zdmc+");
   --adwaita-icon-document-new-symbolic: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNnB4IiBoZWlnaHQ9IjE2cHgiIHZpZXdCb3g9IjAgMCAxNiAxNiI+PHBhdGggZmlsbD0iIzJlMzQzNiIgZD0iTTQgMEMyLjM1NTQ2OSAwIDEgMS4zNTU0NjkgMSAzdjEwYzAgMS42NDQ1MzEgMS4zNTU0NjkgMyAzIDNoM2MuNTUwNzgxIDAgMS0uNDQ5MjE5IDEtMXMtLjQ0OTIxOS0xLTEtMUg0Yy0uNTcwMzEyIDAtMS0uNDI5Njg4LTEtMVYzYzAtLjU3MDMxMi40Mjk2ODgtMSAxLTFoNS41ODU5MzhMMTMgNS40MTQwNjJWNmMwIC41NTA3ODEuNDQ5MjE5IDEgMSAxczEtLjQ0OTIxOSAxLTFWNWMwLS4yNjU2MjUtLjEwNTQ2OS0uNTE5NTMxLS4yOTI5NjktLjcwNzAzMWwtNC00QzEwLjUxOTUzMS4xMDU0NjkgMTAuMjY1NjI1IDAgMTAgMHptNyA4djNIOHYyaDN2M2gydi0zaDN2LTJoLTNWOHptMCAwIi8+PC9zdmc+");
   --adwaita-icon-folder-new-symbolic: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNnB4IiBoZWlnaHQ9IjE2cHgiIHZpZXdCb3g9IjAgMCAxNiAxNiI+PHBhdGggZmlsbD0iIzJlMzQzNiIgZD0iTTMgMUMxLjM1NTQ2OSAxIDAgMi4zNTU0NjkgMCA0djhjMCAxLjY0NDUzMSAxLjM1NTQ2OSAzIDMgM2gzYy41NTA3ODEgMCAxLS40NDkyMTkgMS0xcy0uNDQ5MjE5LTEtMS0xSDNjLS41NjI1IDAtMS0uNDM3NS0xLTFWNWgxMWMuNTYyNSAwIDEgLjQzNzUgMSAxdjFjMCAuNTUwNzgxLjQ0OTIxOSAxIDEgMXMxLS40NDkyMTkgMS0xVjZjMC0xLjY0NDUzMS0xLjM1NTQ2OS0zLTMtM0g5LjQxNDA2Mkw3LjcwNzAzMSAxLjI5Mjk2OUM3LjUxOTUzMSAxLjEwNTQ2OSA3LjI2NTYyNSAxIDcgMXptMCAyaDMuNTg1OTM4bDEgMUgyYzAtLjU2MjUuNDM3NS0xIDEtMW04IDV2M0g4djJoM3YzaDJ2LTNoM3YtMmgtM1Y4em0wIDAiLz48L3N2Zz4=");
   --adwaita-icon-folder-symbolic: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNnB4IiBoZWlnaHQ9IjE2cHgiIHZpZXdCb3g9IjAgMCAxNiAxNiI+PHBhdGggZmlsbD0iIzJlMzQzNiIgZD0iTTIuOTY4NzUgMS4wMDM5MDZjLTEuNjQ0NTMxIDAtMyAxLjM1NTQ2OS0zIDN2OGMwIDEuNjQ0NTMyIDEuMzU1NDY5IDMgMyAzaDEwYzEuNjQ0NTMxIDAgMy0xLjM1NTQ2OCAzLTN2LTZjMC0xLjY0NDUzMS0xLjM1NTQ2OS0zLTMtM0g5LjM4MjgxMkw3LjY3NTc4MSAxLjI5Njg3NWMtLjE4NzUtLjE4NzUtLjQ0MTQwNi0uMjkyOTY5LS43MDcwMzEtLjI5Mjk2OXptMCAyaDMuNTg1OTM4bDEgMUgxLjk2ODc1YzAtLjU2MjUuNDM3NS0xIDEtMW0tMSAyaDExYy41NjI1IDAgMSAuNDM3NSAxIDF2NmMwIC41NjI1LS40Mzc1IDEtMSAxaC0xMGMtLjU2MjUgMC0xLS40Mzc1LTEtMXptMCAwIi8+PC9zdmc+");
@@ -21,6 +27,7 @@ settings:
   --adwaita-icon-tab-new-symbolic: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNnB4IiBoZWlnaHQ9IjE2cHgiIHZpZXdCb3g9IjAgMCAxNiAxNiI+PGcgZmlsbD0iIzJlMzQzNiI+PHBhdGggZD0iTTMgMEMxLjM1NTQ2OSAwIDAgMS4zNTU0NjkgMCAzdjEwYzAgMS42NDQ1MzEgMS4zNTU0NjkgMyAzIDNoMTBjMS42NDQ1MzEgMCAzLTEuMzU1NDY5IDMtM1YzYzAtMS42NDQ1MzEtMS4zNTU0NjktMy0zLTN6bTAgMmgxMGMuNTcwMzEyIDAgMSAuNDI5Njg4IDEgMXYxMGMwIC41NzAzMTItLjQyOTY4OCAxLTEgMUgzYy0uNTcwMzEyIDAtMS0uNDI5Njg4LTEtMVYzYzAtLjU3MDMxMi40Mjk2ODgtMSAxLTFtMCAwIi8+PHBhdGggZD0iTTcgNHYzSDR2MmgzdjNoMlY5aDNWN0g5VjR6bTAgMCIvPjwvZz48L3N2Zz4=");
   --adwaita-icon-user-bookmarks-symbolic: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNnB4IiBoZWlnaHQ9IjE2cHgiIHZpZXdCb3g9IjAgMCAxNiAxNiI+PHBhdGggZmlsbD0iIzJlMzQzNiIgZD0iTTQuOTY4NzUuMDAzOTA2Yy0xLjMzMjAzMSAwLTIuMjczNDM4LjgxNjQwNi0yLjY0NDUzMSAxLjU1NDY4OC0uMzcxMDk0LjczODI4MS0uMzU1NDY5IDEuNDQ1MzEyLS4zNTU0NjkgMS40NDUzMTJMMiAxNS40NzY1NjJsNS45OTYwOTQtMi40MDIzNDNMMTQgMTUuNDc2NTYyIDEzLjk2ODc1IDNjMC0uMDAzOTA2LjAxMTcxOS0uNzA3MDMxLS4zNTU0NjktMS40NDE0MDYtLjM3MTA5My0uNzM4MjgyLTEuMzEyNS0xLjU1NDY4OC0yLjY0NDUzMS0xLjU1NDY4OHptMCAyaDZjLjY5NTMxMi4wMTE3MTkgMS4wMDM5MDYuMzY3MTg4IDEgMWwuMDIzNDM4IDkuNTE5NTMyLTMuOTk2MDk0LTEuNjAxNTYzLTQuMDAzOTA2IDEuNjAxNTYzTDMuOTY4NzUgM2MtLjAwNzgxMi0uNjQ4NDM4LjM5ODQzOC0uOTk2MDk0IDEtLjk5NjA5NG0wIDAiLz48L3N2Zz4=");
   --adwaita-icon-view-more-symbolic: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNnB4IiBoZWlnaHQ9IjE2cHgiIHZpZXdCb3g9IjAgMCAxNiAxNiI+PHBhdGggZmlsbD0iIzJlMzQzNiIgZD0iTTcuOTk2MDk0IDBjLTEuMTA1NDY5IDAtMiAuODk0NTMxLTIgMnMuODk0NTMxIDIgMiAyYzEuMTAxNTYyIDAgMi0uODk0NTMxIDItMnMtLjg5ODQzOC0yLTItMm0wIDZjLTEuMTA1NDY5IDAtMiAuODk0NTMxLTIgMnMuODk0NTMxIDIgMiAyYzEuMTAxNTYyIDAgMi0uODk0NTMxIDItMnMtLjg5ODQzOC0yLTItMm0wIDZjLTEuMTA1NDY5IDAtMiAuODk0NTMxLTIgMnMuODk0NTMxIDIgMiAyYzEuMTAxNTYyIDAgMi0uODk0NTMxIDItMnMtLjg5ODQzOC0yLTItMm0wIDAiLz48L3N2Zz4=");
+  --adwaita-icon-view-reveal-symbolic: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNnB4IiBoZWlnaHQ9IjE2cHgiIHZpZXdCb3g9IjAgMCAxNiAxNiI+PHBhdGggZmlsbD0iIzJlMzQzNiIgZD0iTTggMkM0LjM1MTU2MiAyLjAwMzkwNiAxLjE2Nzk2OSA0LjQ3NjU2Mi4yNjE3MTkgOC4wMDc4MTIgMS4xNzU3ODEgMTEuNTM1MTU2IDQuMzU5Mzc1IDEzLjk5NjA5NCA4IDE0YzMuNjQ4NDM4LS4wMDM5MDYgNi44MzIwMzEtMi40NzY1NjIgNy43MzgyODEtNi4wMTE3MTlDMTQuODI0MjE5IDQuNDY0ODQ0IDExLjY0MDYyNSAyLjAwMzkwNiA4IDJtMCAyYzIuMjEwOTM4IDAgNCAxLjc4OTA2MiA0IDRzLTEuNzg5MDYyIDQtNCA0LTQtMS43ODkwNjItNC00IDEuNzg5MDYyLTQgNC00bTAgMmMtMS4xMDU0NjkgMC0yIC44OTQ1MzEtMiAycy44OTQ1MzEgMiAyIDIgMi0uODk0NTMxIDItMi0uODk0NTMxLTItMi0ybTAgMCIvPjwvc3ZnPg==");
   --adwaita-icon-view-sort-ascending-symbolic: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNnB4IiBoZWlnaHQ9IjE2cHgiIHZpZXdCb3g9IjAgMCAxNiAxNiI+PGcgZmlsbD0iIzJlMzQzNiI+PHBhdGggZD0iTTYuNSA2Yy0uMjc3MzQ0IDAtLjUuMjIyNjU2LS41LjV2MWMwIC4yNzczNDQuMjIyNjU2LjUuNS41aDVjLjI3NzM0NCAwIC41LS4yMjI2NTYuNS0uNXYtMWMwLS4yNzczNDQtLjIyMjY1Ni0uNS0uNS0uNXptMCAzYy0uMjc3MzQ0IDAtLjUuMjIyNjU2LS41LjV2MWMwIC4yNzczNDQuMjIyNjU2LjUuNS41aDdjLjI3NzM0NCAwIC41LS4yMjI2NTYuNS0uNXYtMWMwLS4yNzczNDQtLjIyMjY1Ni0uNS0uNS0uNXptMCAzYy0uMjc3MzQ0IDAtLjUuMjIyNjU2LS41LjV2MWMwIC4yNzczNDQuMjIyNjU2LjUuNS41aDljLjI3NzM0NCAwIC41LS4yMjI2NTYuNS0uNXYtMWMwLS4yNzczNDQtLjIyMjY1Ni0uNS0uNS0uNXptMCAwIi8+PHBhdGggZD0iTTMgMTZjLS41NTA3ODEgMC0xLS40NDkyMTktMS0xVjRIMFYzaC4wMDc4MTNjLS4wMDM5MDctLjI2NTYyNS4xMDE1NjItLjUxOTUzMS4yODUxNTYtLjcwNzAzMWwyLTJjLjM5MDYyNS0uMzkwNjI1IDEuMDIzNDM3LS4zOTA2MjUgMS40MTQwNjIgMGwyIDJjLjE4MzU5NC4xODc1LjI4OTA2My40NDE0MDYuMjg5MDYzLjcwNzAzMUg2djFINHYxMWMwIC41NTA3ODEtLjQ0OTIxOSAxLTEgMW0wIDAiLz48L2c+PC9zdmc+");
   --adwaita-icon-window-close-symbolic: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNnB4IiBoZWlnaHQ9IjE2cHgiIHZpZXdCb3g9IjAgMCAxNiAxNiI+PHBhdGggZmlsbD0iIzJlMzQzNiIgZD0iTTQgNGgxLjAzMTI1Yy4yNTM5MDYuMDExNzE5LjUxMTcxOS4xMjg5MDYuNjg3NS4zMTI1TDggNi41OTM3NWwyLjMxMjUtMi4yODEyNWMuMjY1NjI1LS4yMzA0NjkuNDQ1MzEyLS4zMDQ2ODguNjg3NS0uMzEyNWgxdjFjMCAuMjg1MTU2LS4wMzUxNTYuNTUwNzgxLS4yNS43NUw5LjQ2ODc1IDguMDMxMjVsMi4yNSAyLjI1Yy4xODc1LjE4NzUuMjgxMjUuNDUzMTI1LjI4MTI1LjcxODc1djFoLTFjLS4yNjU2MjUgMC0uNTMxMjUtLjA5Mzc1LS43MTg3NS0uMjgxMjVMOCA5LjQzNzVsLTIuMjgxMjUgMi4yODEyNUM1LjUzMTI1IDExLjkwNjI1IDUuMjY1NjI1IDEyIDUgMTJINHYtMWMwLS4yNjU2MjUuMDkzNzUtLjUzMTI1LjI4MTI1LS43MTg3NWwyLjI4MTI1LTIuMjVMNC4yODEyNSA1Ljc1QzQuMDcwMzEyIDUuNTU0Njg4IDMuOTc2NTYyIDUuMjgxMjUgNCA1em0wIDAiLz48L3N2Zz4=");
   --adwaita-icon-window-maximize-symbolic: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNnB4IiBoZWlnaHQ9IjE2cHgiIHZpZXdCb3g9IjAgMCAxNiAxNiI+PHBhdGggZmlsbD0iIzJlMzQzNiIgZD0iTTMuOTg4MjgxIDMuOTkyMTg4djguMDExNzE4SDEyVjMuOTkyMTg4em0yIDJIMTB2NC4wMTE3MThINS45ODgyODF6bTAgMCIvPjwvc3ZnPg==");
@@ -191,10 +198,10 @@ body.adwaita-all-platforms {
   --tab-text-color-focused: color-mix(in srgb, var(--adwaita-headerbar-fg-color) 50%, transparent);
   --tab-text-color-focused-active-current: color-mix(in srgb, var(--adwaita-headerbar-fg-color) 50%, transparent);
 }
-body.mod-linux .workspace-tabs.mod-top .workspace-tab-header-container, body.mod-linux .sidebar-toggle-button, body.mod-linux .view-header-nav-buttons, body.mod-linux .titlebar-button-container,
+body.mod-linux .workspace-tabs.mod-top .workspace-tab-header-container, body.mod-linux .sidebar-toggle-button, body.mod-linux .mod-root .view-header, body.mod-linux .titlebar-button-container,
 body.adwaita-all-platforms .workspace-tabs.mod-top .workspace-tab-header-container,
 body.adwaita-all-platforms .sidebar-toggle-button,
-body.adwaita-all-platforms .view-header-nav-buttons,
+body.adwaita-all-platforms .mod-root .view-header,
 body.adwaita-all-platforms .titlebar-button-container {
   --icon-color: var(--adwaita-headerbar-fg-color);
   --icon-color-hover: var(--adwaita-headerbar-fg-color);
@@ -203,10 +210,10 @@ body.adwaita-all-platforms .titlebar-button-container {
   --tab-text-color-focused-active-current: var(--adwaita-headerbar-fg-color);
   transition: filter 200ms ease-out;
 }
-body.mod-linux:not(.is-focused) .workspace-tabs.mod-top .workspace-tab-header-container, body.mod-linux:not(.is-focused) .sidebar-toggle-button, body.mod-linux:not(.is-focused) .view-header-nav-buttons, body.mod-linux:not(.is-focused) .titlebar-button-container,
+body.mod-linux:not(.is-focused) .workspace-tabs.mod-top .workspace-tab-header-container, body.mod-linux:not(.is-focused) .sidebar-toggle-button, body.mod-linux:not(.is-focused) .mod-root .view-header, body.mod-linux:not(.is-focused) .titlebar-button-container,
 body.adwaita-all-platforms:not(.is-focused) .workspace-tabs.mod-top .workspace-tab-header-container,
 body.adwaita-all-platforms:not(.is-focused) .sidebar-toggle-button,
-body.adwaita-all-platforms:not(.is-focused) .view-header-nav-buttons,
+body.adwaita-all-platforms:not(.is-focused) .mod-root .view-header,
 body.adwaita-all-platforms:not(.is-focused) .titlebar-button-container {
   --tab-text-color: var(--adwaita-headerbar-fg-color);
   filter: opacity(0.5);
@@ -479,36 +486,102 @@ body.adwaita-all-platforms.is-popout-modal .vertical-tab-header {
   border-right: 1px solid var(--sidebar-border-color);
 }
 
-body.mod-linux .mod-root .workspace-tab-header-container,
-body.adwaita-all-platforms .mod-root .workspace-tab-header-container {
-  z-index: 2;
-  margin-left: calc(128px - (var(--size-4-2) + var(--size-2-3) + 2px));
+body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked),
+body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked) {
+  --adwaita-tab-bar-height: var(--header-height);
 }
-body.mod-linux .mod-root .mod-top .workspace-tab-header-container-inner::after,
-body.adwaita-all-platforms .mod-root .mod-top .workspace-tab-header-container-inner::after {
-  content: "";
-  flex: 0 1 30px;
+body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header-container,
+body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header-container {
+  z-index: 2;
+  padding-left: 0;
+  background-color: transparent;
+  pointer-events: none;
+}
+body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header-container > :not(.workspace-tab-header-spacer),
+body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header-container > :not(.workspace-tab-header-spacer) {
+  pointer-events: auto;
+}
+body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header-container-inner,
+body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header-container-inner {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: var(--adwaita-tab-bar-height);
+  margin: 0;
+  padding: 0 var(--size-4-2);
+  background-color: var(--tab-container-background);
+}
+body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header-new-tab,
+body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header-new-tab {
+  margin-left: calc(var(--adwaita-header-start) + 81px);
+}
+body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header-spacer,
+body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header-spacer {
+  flex-grow: 1;
+  order: 1;
 }
 body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-container,
 body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-container {
   margin-top: calc(-1 * var(--header-height));
 }
-body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-container .workspace-leaf-content,
-body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-container .workspace-leaf-content {
-  margin-top: var(--header-height);
-  overflow: visible;
-}
-body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-container .workspace-leaf-content .view-header-left,
-body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-container .workspace-leaf-content .view-header-left {
-  app-region: drag;
-  margin-top: calc(-1 * var(--header-height));
-  margin-left: calc(-1 * var(--size-4-3));
-  padding: 0 30px;
+body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked) .view-header,
+body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked) .view-header {
   height: var(--header-height);
+  flex-shrink: 0;
+  padding: 0 7px 0 0;
 }
-body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-container .workspace-leaf-content .view-header-left .view-header-nav-buttons,
-body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-container .workspace-leaf-content .view-header-left .view-header-nav-buttons {
-  app-region: no-drag;
+body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked) .view-header-left,
+body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked) .view-header-left {
+  padding: 0 0 0 calc(var(--adwaita-header-start) + 7px);
+  margin-right: 86px;
+}
+body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked):has(> .workspace-tab-header-container > .sidebar-toggle-button.mod-right) .view-header,
+body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked):has(> .workspace-tab-header-container > .sidebar-toggle-button.mod-right) .view-header {
+  padding-right: calc(var(--adwaita-window-buttons-end, 0px) + 2 * var(--size-4-2) + 40px);
+}
+body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked).mod-top-right-space,
+body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked).mod-top-right-space {
+  --adwaita-window-buttons-end: var(--frame-right-space);
+}
+body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked) .view-content,
+body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked) .view-content {
+  margin-top: var(--adwaita-tab-bar-height);
+}
+body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked) .view-header-title-container,
+body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked) .view-header-title-container {
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0;
+}
+body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked) .view-header-title-container .view-header-title,
+body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked) .view-header-title-container .view-header-title {
+  font-weight: bold;
+}
+body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked) .view-header-title-container .view-header-title-parent,
+body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked) .view-header-title-container .view-header-title-parent {
+  order: 1;
+  padding: 0;
+  line-height: normal;
+  font-size: smaller;
+  opacity: 55%;
+}
+body.mod-linux .mod-root .workspace-tabs:not(.mod-stacked) .view-header-title-container .view-header-breadcrumb-separator:last-child,
+body.adwaita-all-platforms .mod-root .workspace-tabs:not(.mod-stacked) .view-header-title-container .view-header-breadcrumb-separator:last-child {
+  display: none;
+}
+body.mod-linux,
+body.adwaita-all-platforms {
+  --adwaita-header-start: 0px;
+}
+body.mod-linux:not(.adwaita-show-single-tab) .mod-root .workspace-tabs:not(.mod-stacked):has(> .workspace-tab-header-container > .workspace-tab-header-container-inner > .workspace-tab-header:only-child),
+body.adwaita-all-platforms:not(.adwaita-show-single-tab) .mod-root .workspace-tabs:not(.mod-stacked):has(> .workspace-tab-header-container > .workspace-tab-header-container-inner > .workspace-tab-header:only-child) {
+  --adwaita-tab-bar-height: 0px;
+}
+body.mod-linux:not(.adwaita-show-single-tab) .mod-root .workspace-tabs:not(.mod-stacked):has(> .workspace-tab-header-container > .workspace-tab-header-container-inner > .workspace-tab-header:only-child) .workspace-tab-header-container-inner,
+body.adwaita-all-platforms:not(.adwaita-show-single-tab) .mod-root .workspace-tabs:not(.mod-stacked):has(> .workspace-tab-header-container > .workspace-tab-header-container-inner > .workspace-tab-header:only-child) .workspace-tab-header-container-inner {
+  display: none;
 }
 
 body.mod-linux .menu,
@@ -589,13 +662,9 @@ body.mod-linux.gnome-window-buttons-left .side-dock-ribbon.mod-primary .sidebar-
 body.adwaita-all-platforms.gnome-window-buttons-left .side-dock-ribbon.mod-primary .sidebar-toggle-button.mod-left {
   left: var(--adwaita-window-buttons-space);
 }
-body.mod-linux.gnome-window-buttons-left .workspace:not(.is-left-sidedock-open) .mod-root .workspace-tab-header-container,
-body.adwaita-all-platforms.gnome-window-buttons-left .workspace:not(.is-left-sidedock-open) .mod-root .workspace-tab-header-container {
-  margin-left: calc(128px - (var(--size-4-2) + var(--size-2-3) + 2px) + var(--adwaita-window-buttons-space));
-}
-body.mod-linux.gnome-window-buttons-left .workspace:not(.is-left-sidedock-open) .mod-root .workspace-tabs:not(.mod-stacked) .view-header-left,
-body.adwaita-all-platforms.gnome-window-buttons-left .workspace:not(.is-left-sidedock-open) .mod-root .workspace-tabs:not(.mod-stacked) .view-header-left {
-  padding-left: calc(30px + var(--adwaita-window-buttons-space));
+body.mod-linux.gnome-window-buttons-left .workspace:not(.is-left-sidedock-open) .mod-root,
+body.adwaita-all-platforms.gnome-window-buttons-left .workspace:not(.is-left-sidedock-open) .mod-root {
+  --adwaita-header-start: var(--adwaita-window-buttons-space);
 }
 body.mod-linux .titlebar-button-container.mod-right,
 body.adwaita-all-platforms .titlebar-button-container.mod-right {
@@ -722,12 +791,9 @@ body.adwaita-all-platforms .workspace-tab-header-container .workspace-tab-header
 }
 body.mod-linux .workspace-tab-header-container .workspace-tab-header-new-tab,
 body.adwaita-all-platforms .workspace-tab-header-container .workspace-tab-header-new-tab {
-  order: 1;
-  margin-right: var(--size-4-1);
+  margin-right: 6px;
 }
-body.mod-linux .workspace-tab-header-tab-list,
 body.mod-linux .sidebar-toggle-button.mod-right,
-body.adwaita-all-platforms .workspace-tab-header-tab-list,
 body.adwaita-all-platforms .sidebar-toggle-button.mod-right {
   order: 2;
 }
@@ -819,11 +885,13 @@ body.mod-linux .mod-left-split .workspace-tabs .workspace-tab-header,
 body.mod-linux .mod-right-split .workspace-tabs .workspace-tab-header,
 body.mod-linux .sidebar-toggle-button .clickable-icon,
 body.mod-linux .view-header-nav-buttons .clickable-icon,
+body.mod-linux .mod-root .view-actions .clickable-icon,
 body.mod-linux .workspace-tabs .workspace-tab-header-container .clickable-icon,
 body.adwaita-all-platforms .mod-left-split .workspace-tabs .workspace-tab-header,
 body.adwaita-all-platforms .mod-right-split .workspace-tabs .workspace-tab-header,
 body.adwaita-all-platforms .sidebar-toggle-button .clickable-icon,
 body.adwaita-all-platforms .view-header-nav-buttons .clickable-icon,
+body.adwaita-all-platforms .mod-root .view-actions .clickable-icon,
 body.adwaita-all-platforms .workspace-tabs .workspace-tab-header-container .clickable-icon {
   height: 34px;
   min-width: 34px;
@@ -1031,6 +1099,40 @@ body.adwaita-all-platforms .workspace-tab-header-inner-icon:has(> svg.lucide-arr
   content: "";
   background-color: currentColor !important;
   mask-image: var(--adwaita-icon-go-next-symbolic);
+  width: 16px;
+  height: 16px;
+  margin: auto;
+}
+body.mod-linux .clickable-icon:has(> svg.lucide-book-open) svg,
+body.mod-linux .workspace-tab-header-inner-icon:has(> svg.lucide-book-open) svg,
+body.adwaita-all-platforms .clickable-icon:has(> svg.lucide-book-open) svg,
+body.adwaita-all-platforms .workspace-tab-header-inner-icon:has(> svg.lucide-book-open) svg {
+  display: none;
+}
+body.mod-linux .clickable-icon:has(> svg.lucide-book-open)::after,
+body.mod-linux .workspace-tab-header-inner-icon:has(> svg.lucide-book-open)::after,
+body.adwaita-all-platforms .clickable-icon:has(> svg.lucide-book-open)::after,
+body.adwaita-all-platforms .workspace-tab-header-inner-icon:has(> svg.lucide-book-open)::after {
+  content: "";
+  background-color: currentColor !important;
+  mask-image: var(--adwaita-icon-view-reveal-symbolic);
+  width: 16px;
+  height: 16px;
+  margin: auto;
+}
+body.mod-linux .clickable-icon:has(> svg.lucide-edit-3) svg,
+body.mod-linux .workspace-tab-header-inner-icon:has(> svg.lucide-edit-3) svg,
+body.adwaita-all-platforms .clickable-icon:has(> svg.lucide-edit-3) svg,
+body.adwaita-all-platforms .workspace-tab-header-inner-icon:has(> svg.lucide-edit-3) svg {
+  display: none;
+}
+body.mod-linux .clickable-icon:has(> svg.lucide-edit-3)::after,
+body.mod-linux .workspace-tab-header-inner-icon:has(> svg.lucide-edit-3)::after,
+body.adwaita-all-platforms .clickable-icon:has(> svg.lucide-edit-3)::after,
+body.adwaita-all-platforms .workspace-tab-header-inner-icon:has(> svg.lucide-edit-3)::after {
+  content: "";
+  background-color: currentColor !important;
+  mask-image: var(--adwaita-icon-document-edit-symbolic);
   width: 16px;
   height: 16px;
   margin: auto;

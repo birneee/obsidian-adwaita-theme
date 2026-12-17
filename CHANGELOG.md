@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- **Header bar like GNOME apps** (Text Editor, Files): it shows the note's
+  title and folder, and the window can be dragged by it. The tabs move to a
+  tab bar below, like AdwTabBar.
+- **The tab bar is hidden with a single tab**, like libadwaita's default
+  (#23). A pane without tab bar is closed with "Close all" in its tab list.
+  The option **Show a single tab** brings it back.
+- **Adwaita icons for the view actions**: reading view and editing view.
+
 ## 1.0.0
 
 A big update: a new layout like current GNOME apps, colors and icons from

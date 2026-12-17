@@ -15,3 +15,5 @@ places/user-bookmarks-symbolic.svg
 actions/document-new-symbolic.svg
 actions/folder-new-symbolic.svg
 actions/view-sort-ascending-symbolic.svg
+actions/view-reveal-symbolic.svg
+actions/document-edit-symbolic.svg

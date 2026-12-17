@@ -7,3 +7,4 @@ The theme works without any setup. With the [Style Settings](https://github.com/
 To make everything bigger or smaller, zoom the whole window (`Ctrl +` / `Ctrl -`).
 
 - **Apply on all platforms**: By default the Adwaita style is only applied on Linux, so a vault synced to Windows or macOS keeps the native look there.
+- **Show a single tab**: Like libadwaita, the tab bar is hidden with a single tab.
