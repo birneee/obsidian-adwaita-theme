@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0
 
 - **Header bar like GNOME apps** (Text Editor, Files): it shows the note's
   title and folder, and the window can be dragged by it. The tabs move to a
